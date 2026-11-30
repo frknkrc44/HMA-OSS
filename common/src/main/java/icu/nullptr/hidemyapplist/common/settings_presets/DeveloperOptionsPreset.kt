@@ -31,6 +31,18 @@ class DeveloperOptionsPreset : BasePreset(NAME) {
             "0",
             Constants.SETTINGS_SECURE,
         ),
+        ReplacementItem(
+            "adb_allowed_connection_time",
+            null,
+        ),
+        ReplacementItem(
+            "verifier_verify_adb_installs",
+            null,
+        ),
+        ReplacementItem(
+            "wifi_scan_throttle_enabled",
+            "0",
+        ),
         /*
         ReplacementItem(
             "debug.force_rtl",
