@@ -11,7 +11,6 @@ import org.frknkrc44.hma_oss.zygote.util.ManifestHidden
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
 import org.frknkrc44.hma_oss.zygote.util.SystemConfigUtils.systemPermissions
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
-import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PERMISSION_MANAGER_SERVICE_CLASS
 
 class PermissionManagerHook : PmsHookTargetBase() {
@@ -28,37 +27,6 @@ class PermissionManagerHook : PmsHookTargetBase() {
 
     override fun load() {
         hooker.apply {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                hookAfter(
-                    PERMISSION_MANAGER_SERVICE_CLASS,
-                    "checkPermission",
-                ) { methodName, frame, returnValue ->
-                    if (returnValue.result == PackageManager.PERMISSION_DENIED) return@hookAfter
-
-                    applyPackageHiding(
-                        methodName,
-                        returnValue,
-                        {
-                            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
-                                frame.getArgument(3) as? Int
-                            } else {
-                                Binder.getCallingUid()
-                            }
-                        },
-                        {
-                            val packageNameIndex = when (Build.VERSION.SDK_INT) {
-                                Build.VERSION_CODES.Q, Build.VERSION_CODES.R -> 2
-                                else -> 1
-                            }
-
-                            frame.getArgument(packageNameIndex) as? String
-                        },
-                        ::getPackagesForUidLocal,
-                        PackageManager.PERMISSION_DENIED
-                    )
-                }
-            }
-
             hookAfter(
                 PERMISSION_MANAGER_SERVICE_CLASS,
                 "checkUidPermission",
