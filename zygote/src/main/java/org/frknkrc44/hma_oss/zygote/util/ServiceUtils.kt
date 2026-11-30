@@ -11,6 +11,7 @@ import android.os.ServiceManager
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import com.v7878.unsafe.Reflection
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.JsonConfig
 import icu.nullptr.hidemyapplist.common.PropertyUtils
@@ -54,7 +55,7 @@ object ServiceUtils {
     fun getPackageNameFromPackageSettings(packageSettings: Any?): String? {
         if (packageSettings == null) return null
 
-        val accessor = packageNameAccessors.getOrPut(packageSettings.javaClass) {
+        val accessor = packageNameAccessors.computeIfAbsent(packageSettings.javaClass) {
             resolvePackageNameAccessor(packageSettings.javaClass)
         }
         return runCatching { accessor(packageSettings) }.getOrNull()
@@ -62,9 +63,12 @@ object ServiceUtils {
 
     private fun resolvePackageNameAccessor(clazz: Class<*>): (Any) -> String? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val method = runCatching { clazz.getMethod("getPackageName") }.getOrNull()
-            if (method != null) {
-                return { method.invoke(it) as? String }
+            val handle = runCatching {
+                Reflection.unreflect(clazz.getMethod("getPackageName"))
+            }.getOrNull()
+
+            if (handle != null) {
+                return { handle.invoke(it) as? String }
             }
 
             logW(TAG) { "@resolvePackageNameAccessor: Cannot find the accessor, trying alt method" }

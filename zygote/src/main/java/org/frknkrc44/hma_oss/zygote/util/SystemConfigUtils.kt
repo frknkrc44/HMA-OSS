@@ -3,12 +3,12 @@ package org.frknkrc44.hma_oss.zygote.util
 import android.util.ArraySet
 import android.util.SparseArray
 import com.v7878.unsafe.Reflection.getDeclaredMethod
-import org.frknkrc44.hma_oss.zygote.service.SystemServerHook
+import org.frknkrc44.hma_oss.zygote.service.SystemServerHook.classLoader
 
 @Suppress("PrivateApi", "UNCHECKED_CAST")
 object SystemConfigUtils {
     private val systemConfig by lazy {
-        val clazz = SystemServerHook.classLoader!!.loadClass("com.android.server.SystemConfig")
+        val clazz = classLoader.loadClass("com.android.server.SystemConfig")
         getDeclaredMethod(clazz, "getInstance").invoke(null)
     }
 

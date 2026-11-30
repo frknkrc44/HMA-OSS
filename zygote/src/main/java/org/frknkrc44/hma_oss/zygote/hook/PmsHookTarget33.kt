@@ -6,7 +6,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.v7878.unsafe.Reflection.getDeclaredMethod
 import icu.nullptr.hidemyapplist.common.OSUtils
-import org.frknkrc44.hma_oss.zygote.service.SystemServerHook
+import org.frknkrc44.hma_oss.zygote.service.SystemServerHook.classLoader
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackageNameFromPackageSettings
@@ -25,7 +25,7 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
 
     protected open val getPackagesForUidMethod: Method by lazy {
         getDeclaredMethod(
-            SystemServerHook.classLoader!!.loadClass(COMPUTER_CLASS),
+            classLoader.loadClass(COMPUTER_CLASS),
             "getPackagesForUid",
             Int::class.java,
         )

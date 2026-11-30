@@ -17,14 +17,15 @@ import kotlin.concurrent.thread
 object SystemServerHook {
     private const val TAG = "SystemServerHook"
 
-    var classLoader: ClassLoader? = null
+    @Volatile
+    lateinit var classLoader: ClassLoader
 
     @JvmStatic
     fun init() {
         logI(TAG) { "Trying to invoke universal mode" }
 
         thread {
-            while (classLoader == null) {
+            while (!this::classLoader.isInitialized) {
                 try {
                     Looper.getMainLooper()?.thread?.contextClassLoader?.apply {
                         loadClass(SYSTEM_SERVER_CLASS)
