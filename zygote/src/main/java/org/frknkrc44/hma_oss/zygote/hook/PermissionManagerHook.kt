@@ -12,7 +12,6 @@ import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
 import org.frknkrc44.hma_oss.zygote.util.SystemConfigUtils.systemPermissions
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
-import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_ENGINE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PERMISSION_MANAGER_SERVICE_CLASS
 
 class PermissionManagerHook : PmsHookTargetBase() {
@@ -29,39 +28,45 @@ class PermissionManagerHook : PmsHookTargetBase() {
 
     override fun load() {
         hooker.apply {
-            hookBefore(
-                PERMISSION_MANAGER_SERVICE_CLASS,
-                "checkPermission",
-            ) { methodName, frame, returnValue ->
-                applyPackageHiding(
-                    methodName,
-                    returnValue,
-                    {
-                        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
-                            frame.getArgument(3) as? Int
-                        } else {
-                            Binder.getCallingUid()
-                        }
-                    },
-                    {
-                        val packageNameIndex = when (Build.VERSION.SDK_INT) {
-                            Build.VERSION_CODES.Q, Build.VERSION_CODES.R -> 2
-                            else -> 1
-                        }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                hookAfter(
+                    PERMISSION_MANAGER_SERVICE_CLASS,
+                    "checkPermission",
+                ) { methodName, frame, returnValue ->
+                    if (returnValue.result == PackageManager.PERMISSION_DENIED) return@hookAfter
 
-                        frame.getArgument(packageNameIndex) as? String
-                    },
-                    ::getPackagesForUidLocal,
-                    PackageManager.PERMISSION_DENIED
-                )
+                    applyPackageHiding(
+                        methodName,
+                        returnValue,
+                        {
+                            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+                                frame.getArgument(3) as? Int
+                            } else {
+                                Binder.getCallingUid()
+                            }
+                        },
+                        {
+                            val packageNameIndex = when (Build.VERSION.SDK_INT) {
+                                Build.VERSION_CODES.Q, Build.VERSION_CODES.R -> 2
+                                else -> 1
+                            }
+
+                            frame.getArgument(packageNameIndex) as? String
+                        },
+                        ::getPackagesForUidLocal,
+                        PackageManager.PERMISSION_DENIED
+                    )
+                }
             }
 
-            hookBefore(
-                arrayOf(COMPUTER_ENGINE_CLASS, PERMISSION_MANAGER_SERVICE_CLASS),
-                arrayOf("checkUidPermission"),
+            hookAfter(
+                PERMISSION_MANAGER_SERVICE_CLASS,
+                "checkUidPermission",
             ) { methodName, frame, returnValue ->
+                if (returnValue.result == PackageManager.PERMISSION_DENIED) return@hookAfter
+
                 val args = frame.dumpArgs()
-                val permissionName = args.firstOrNullWithType<String>() ?: return@hookBefore
+                val permissionName = args.firstOrNullWithType<String>() ?: return@hookAfter
                 val uid = args.firstWithType<Int>()
 
                 applyPackageHidingLambda(
