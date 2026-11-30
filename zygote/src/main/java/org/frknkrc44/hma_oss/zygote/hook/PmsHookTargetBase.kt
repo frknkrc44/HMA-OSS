@@ -16,10 +16,25 @@ abstract class PmsHookTargetBase : IFrameworkHook {
     inline fun applyPackageHiding(
         methodName: String,
         returnValue: ReturnValue,
+        crossinline findCallingUid: () -> Int?,
+        crossinline findTargetApp: () -> String?,
+        crossinline findCallingApps: (IPackageManager, Int) -> Array<String>?,
+        valueForHiding: Any?,
+    ) = applyPackageHidingLambda(
+        methodName,
+        returnValue,
+        findCallingUid,
+        findTargetApp,
+        findCallingApps,
+    ) { valueForHiding }
+
+    inline fun applyPackageHidingLambda(
+        methodName: String,
+        returnValue: ReturnValue,
         findCallingUid: () -> Int?,
         findTargetApp: () -> String?,
         findCallingApps: (IPackageManager, Int) -> Array<String>?,
-        valueForHiding: Any?,
+        generateValueForHiding: () -> Any?,
     ) {
         val callingUid = findCallingUid()
         if (callingUid == null || callingUid == Constants.UID_SYSTEM) return
@@ -27,7 +42,7 @@ abstract class PmsHookTargetBase : IFrameworkHook {
         val targetApp = findTargetApp() ?: return
         logV(TAG) { "@$methodName incoming query: $callingUid => $targetApp" }
         if (dataHolder.shouldHideFromUid(callingUid, targetApp) == true) {
-            returnValue.result = valueForHiding
+            returnValue.result = generateValueForHiding()
             service.increasePMFilterCount(callingUid)
             logD(TAG) { "@$methodName caller cache: $callingUid, target: $targetApp" }
             return
@@ -36,7 +51,7 @@ abstract class PmsHookTargetBase : IFrameworkHook {
         val caller = callingApps?.firstOrNull { service.shouldHide(it, targetApp) }
         if (caller != null) {
             logD(TAG) { "@$methodName caller: $callingUid $caller, target: $targetApp" }
-            returnValue.result = valueForHiding
+            returnValue.result = generateValueForHiding()
             val last = lastFilteredApp.getAndSet(caller)
             if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
             dataHolder.putShouldHideUidCache(callingUid, caller, targetApp)
