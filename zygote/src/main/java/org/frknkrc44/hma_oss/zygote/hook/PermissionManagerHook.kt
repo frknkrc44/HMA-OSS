@@ -13,6 +13,18 @@ import org.frknkrc44.hma_oss.zygote.util.SystemConfigUtils.systemPermissions
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PERMISSION_MANAGER_SERVICE_CLASS
 
+/**
+ * History of the `checkUidPermission` hook, and why not required after Android 17 QPR2
+ *
+ * We checked the Android source code and found two different scenarios:
+ * - Android 10?-14: `sharedUid != null` packages got detected, such as Termux
+ * - Android 15-17 QPR1: all packages got detected
+ *
+ * ? this module's responsibility area, maybe valid for more but not checked
+ *
+ * Google implemented `withFilteredSnapshot` for `checkUidPermission` in Android 17 QPR2 Beta6
+ * to fix this issue, but 17 QPR1- is still affected, and this module will keep the hook for them.
+ */
 class PermissionManagerHook : PmsHookTargetBase() {
     override val TAG = "PermissionManagerHook"
 
