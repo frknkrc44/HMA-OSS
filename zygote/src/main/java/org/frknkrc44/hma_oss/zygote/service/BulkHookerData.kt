@@ -22,7 +22,5 @@ data class HookElement(
     val methodName: String,
     val argumentCount: Int = -1,
 ) {
-    var method: Executable? = null
-    var memoryAddresses: Pair<Long, Long>? = null
     var hookFinished: Boolean = false
 }
