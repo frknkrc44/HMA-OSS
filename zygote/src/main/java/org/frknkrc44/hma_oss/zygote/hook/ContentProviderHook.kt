@@ -174,9 +174,11 @@ class ContentProviderHook : IFrameworkHook {
                         val replacement = service.getSpoofedSetting(caller, name, overriddenDatabase)
                         if (replacement != null) {
                             logD(TAG) { "@spoofSettings CALL $name in $database replaced for $caller" }
-                            returnValue.result = Bundle().apply {
+
+                            val returnVal = returnValue.result as? Bundle
+                            (if (returnVal != null) Bundle(returnVal) else Bundle()).apply {
                                 putString(Settings.NameValueTable.VALUE, replacement.value)
-                                putInt("_generation_index", -1)
+                                returnValue.result = this
                             }
 
                             service.increaseSettingsFilterCount(caller)
