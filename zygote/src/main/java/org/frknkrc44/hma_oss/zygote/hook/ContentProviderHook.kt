@@ -209,16 +209,12 @@ class ContentProviderHook : IFrameworkHook {
                             val dbName = getOverriddenDatabaseName(database, key)
 
                             val repl = service.getSpoofedSetting(caller, key, dbName)
-
-                            out.add(if (repl != null) {
-                                logD(TAG) { "@spoofSettings LIST_CALL $key in $database replaced for $caller" }
-
-                                filteredEntryCount++
-
-                                "$key=${repl.value}"
+                            if (repl == null) {
+                                out.add(line)
                             } else {
-                                line
-                            })
+                                filteredEntryCount++
+                                if (repl.value != null) out.add("$key=${repl.value}")
+                            }
                         }
 
                         if (filteredEntryCount > 0) {
