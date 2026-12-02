@@ -4,8 +4,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
 import com.v7878.unsafe.invoke.EmulatedStackFrame
-import icu.nullptr.hidemyapplist.common.Utils.generateRandomHex
-import org.frknkrc44.hma_oss.common.BuildConfig
 import org.frknkrc44.hma_oss.zygote.service.ReturnValue
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
@@ -77,23 +75,17 @@ class BroadcastHook : IFrameworkHook {
         val caller = getObjectField(record, "callerPackage") as? String ?: return
         val component = getObjectField(record, "targetComp") as? ComponentName ?: return
         val targetApp = component.packageName
+        val receivers = runCatching {
+            getObjectField(record, "receivers") as? List<*>
+        }.getOrNull()
+
+        // ignore the broadcasts for replacement if they have no receivers
+        if (receivers.isNullOrEmpty()) return
 
         if (service.shouldHideActivityLaunch(caller, targetApp)) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM &&
-                methodName == "enqueueOrderedBroadcastLocked") {
-                // ignore the broadcasts for replacement if they have no receivers
-                val receivers = runCatching {
-                    getObjectField(record, "receivers") as? List<*>
-                }.getOrNull()
-                if (receivers.isNullOrEmpty()) return
-            }
-
             logD(TAG) { "@$methodName: insecure query from $caller, target: $component" }
 
-            (getObjectField(record, "intent") as Intent).apply {
-                this.component = null
-                this.`package` = "${BuildConfig.APP_PACKAGE_NAME}.${generateRandomHex(4)}"
-            }
+            (receivers as MutableList<*>).clear()
 
             service.increaseALFilterCount(caller)
         }
