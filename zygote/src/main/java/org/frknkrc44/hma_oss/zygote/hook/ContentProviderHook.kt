@@ -75,6 +75,7 @@ class ContentProviderHook : IFrameworkHook {
                 logD(TAG) { "@spoofSettings QUERY received caller: $caller, database: $database" }
 
                 val result = returnValue.result as? Cursor ?: return@hookAfter
+                val hadRows = result.count > 0
 
                 val columns = mutableMapOf<String, MutableList<String?>>().apply {
                     for (i in 0 ..< result.columnCount) {
@@ -130,12 +131,40 @@ class ContentProviderHook : IFrameworkHook {
                 }
 
                 if (filteredEntryCount < 1) {
+                    if (!hadRows && singleName != null) {
+                        val dbName = getOverriddenDatabaseName(database, singleName)
+                        val replacement = service.getSpoofedSetting(caller, singleName, dbName)
+                        if (replacement?.value != null) {
+                            keyColumn?.add(replacement.name)
+                            valueColumn.add(replacement.value)
+
+                            if (columns.size > 2) {
+                                for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
+                                    columns[otherCol]!!.add(null)
+                                }
+                            }
+
+                            result.close()
+                            service.increaseSettingsFilterCount(caller)
+
+                            returnValue.result = MatrixCursor(columns.keys.toTypedArray(), columns.size).apply {
+                                val size = columns.values.firstOrNull()?.size ?: 0
+                                for (i in 0 ..< size) {
+                                    val inner = mutableListOf<String?>()
+                                    columns.values.forEach { inner.add(it[i]) }
+                                    addRow(inner)
+                                }
+                            }
+                        }
+
+                        return@hookAfter
+                    }
+
                     result.moveToFirst()
                     return@hookAfter
                 }
 
                 result.close()
-
                 service.increaseSettingsFilterCount(caller, filteredEntryCount)
 
                 returnValue.result = MatrixCursor(columns.keys.toTypedArray(), columns.size).apply {
