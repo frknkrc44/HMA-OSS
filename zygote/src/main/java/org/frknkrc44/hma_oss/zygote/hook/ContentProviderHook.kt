@@ -4,10 +4,11 @@ import android.content.AttributionSource
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import android.os.Binder
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstWithType
+import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.ContentProviderUtils.getOverriddenDatabaseName
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils
@@ -182,14 +183,16 @@ class ContentProviderHook : IFrameworkHook {
         }
     }
 
-    private fun getCallingPackages(args: Array<Any?>): Array<String> = try {
+    private fun getCallingPackages(args: Array<Any?>): Array<String> {
+        val callingUid = Binder.getCallingUid()
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val attrSource = args.firstWithType<AttributionSource>()
-            arrayOf(attrSource.packageName!!)
-        } else {
-            arrayOf(args.firstWithType<String>())
+            val attrSource = args.firstOrNullWithType<AttributionSource>()
+            if (attrSource?.uid == callingUid && attrSource.packageName != null) {
+                return arrayOf(attrSource.packageName!!)
+            }
         }
-    } catch (_: Throwable) {
-        ServiceUtils.getPackagesForUidLocal(pms)
+
+        return ServiceUtils.getPackagesForUidLocal(pms, callingUid)
     }
 }
