@@ -1,6 +1,7 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
 import android.content.AttributionSource
+import android.content.ContentResolver
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
@@ -20,6 +21,7 @@ class ContentProviderHook : IFrameworkHook {
 
     companion object {
         private val NV_PAIR = arrayOf("name", "value")
+        private val ARG_SEL_REGEX = Regex("""(?i)(?<![\w.$])(\w+)\s*==?\s*\?""")
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -47,102 +49,93 @@ class ContentProviderHook : IFrameworkHook {
                 val projection = args[uriIdx + 1] as? Array<String>
                 val projArgs = args[uriIdx + 2] as? Bundle
 
+                val singleName = if (segments.size >= 2) {
+                    segments[1]
+                } else {
+                    val sel = projArgs?.getString(ContentResolver.QUERY_ARG_SQL_SELECTION)
+                    val selArgs = projArgs?.getStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS)
+
+                    if (sel == null || selArgs.isNullOrEmpty()) {
+                        null
+                    } else {
+                        findNameMatchFromArgs(sel, selArgs)
+                    }
+                }
+
                 logD(TAG) {
                     "@spoofSettings QUERY in ${callingApps.contentToString()}: $uri, ${projection?.contentToString()}, $projArgs"
                 }
 
-                var database = segments[0]
+                val database = segments[0]
 
-                if (segments.size >= 2) {
-                    val name = segments[1]
+                logD(TAG) { "@spoofSettings QUERY received caller: $caller, database: $database" }
 
-                    logD(TAG) { "@spoofSettings QUERY received caller: $caller, database: $database, name: $name, args: $projArgs" }
+                val result = returnValue.result as? Cursor ?: return@hookAfter
 
-                    database = getOverriddenDatabaseName(database, name)
+                val columns = mutableMapOf<String, MutableList<String?>>().apply {
+                    for (i in 0 ..< result.columnCount) {
+                        put(result.getColumnName(i), mutableListOf())
+                    }
+                }
 
-                    val replacement = service.getSpoofedSetting(caller, name, database)
-                    if (replacement != null) {
-                        val columnNames = projection ?: arrayOf("name", "value")
-                        val nameInColumns = "name" in columnNames
-                        val valueInColumns = "value" in columnNames
+                logD(TAG) { "@spoofSetting QUERY columns: ${columns.keys}" }
 
-                        val returnedArray = when {
-                            nameInColumns && valueInColumns -> arrayOf(replacement.name, replacement.value)
-                            valueInColumns -> arrayOf(replacement.value)
-                            nameInColumns -> arrayOf(replacement.name)
-                            else -> return@hookAfter
-                        }
+                val keyColumn = columns["name"]
+                val valueColumn = columns["value"] ?: return@hookAfter
 
+                if (singleName == null && keyColumn == null) {
+                    logD(TAG) {
+                        "@spoofSettings QUERY invalid query: $caller ($keyColumn, $valueColumn)"
+                    }
+                    return@hookAfter
+                }
+
+                var filteredEntryCount = 0
+
+                while (result.moveToNext()) {
+                    val name = if (keyColumn != null) {
+                        result.getString(columns.keys.indexOf("name"))
+                    } else {
+                        singleName ?: continue
+                    }
+
+                    keyColumn?.add(name)
+
+                    val dbName = getOverriddenDatabaseName(database, name)
+                    val replacement = service.getSpoofedSetting(caller, name, dbName)
+                    val value = if (replacement != null) {
                         logD(TAG) { "@spoofSettings QUERY $name in $database replaced for $caller" }
-                        returnValue.result = MatrixCursor(columnNames, 1).apply {
-                            addRow(returnedArray)
-                        }
 
-                        service.increaseSettingsFilterCount(caller)
-                    }
-                } else {
-                    logD(TAG) { "@spoofSettings LIST_QUERY received caller: $caller, database: $database" }
+                        filteredEntryCount++
 
-                    val result = returnValue.result as? Cursor ?: return@hookAfter
-
-                    val columns = mutableMapOf<String, MutableList<String?>>().apply {
-                        for (i in 0 ..< result.columnCount) {
-                            put(result.getColumnName(i), mutableListOf())
-                        }
+                        replacement.value
+                    } else {
+                        result.getString(columns.keys.indexOf("value"))
                     }
 
-                    logD(TAG) { "@spoofSetting LIST_QUERY columns: ${columns.keys}" }
+                    valueColumn.add(value)
 
-                    val keyColumn = columns["name"]
-                    val valueColumn = columns["value"]
+                    if (columns.size > 2) {
+                        for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
+                            val other = result.getString(columns.keys.indexOf(otherCol))
 
-                    if (keyColumn == null || valueColumn == null) {
-                        logD(TAG) { "@spoofSettings LIST_QUERY invalid query: $caller ($keyColumn, $valueColumn)" }
-                        return@hookAfter
-                    }
-
-                    var filteredEntryCount = 0
-
-                    while (result.moveToNext()) {
-                        val name = result.getString(columns.keys.indexOf("name"))
-                        keyColumn.add(name)
-
-                        val dbName = getOverriddenDatabaseName(database, name)
-                        val replacement = service.getSpoofedSetting(caller, name, dbName)
-                        val value = if (replacement != null) {
-                            logD(TAG) { "@spoofSettings QUERY $name in $database replaced for $caller" }
-
-                            filteredEntryCount++
-
-                            replacement.value
-                        } else {
-                            result.getString(columns.keys.indexOf("value"))
-                        }
-
-                        valueColumn.add(value)
-
-                        if (columns.size > 2) {
-                            for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
-                                val other = result.getString(columns.keys.indexOf(otherCol))
-
-                                columns[otherCol]!!.add(other)
-                            }
+                            columns[otherCol]!!.add(other)
                         }
                     }
+                }
 
-                    service.increaseSettingsFilterCount(caller, filteredEntryCount)
+                service.increaseSettingsFilterCount(caller, filteredEntryCount)
 
-                    returnValue.result = MatrixCursor(columns.keys.toTypedArray(), columns.size).apply {
-                        val size = columns.values.first().size
-                        for (i in 0 ..< size) {
-                            val innerList = mutableListOf<String?>()
+                returnValue.result = MatrixCursor(columns.keys.toTypedArray(), columns.size).apply {
+                    val size = columns.values.first().size
+                    for (i in 0 ..< size) {
+                        val innerList = mutableListOf<String?>()
 
-                            columns.values.forEach { colVal ->
-                                innerList.add(colVal[i])
-                            }
-
-                            addRow(innerList)
+                        columns.values.forEach { colVal ->
+                            innerList.add(colVal[i])
                         }
+
+                        addRow(innerList)
                     }
                 }
             }
@@ -200,5 +193,58 @@ class ContentProviderHook : IFrameworkHook {
         }
 
         return ServiceUtils.getPackagesForUidLocal(pms, callingUid)
+    }
+
+    // SQLite killed my mind after that line
+    private fun findNameMatchFromArgs(selection: String, args: Array<String>): String? {
+        val selectionMod = fixSelectionQuery(selection)
+        val matches = ARG_SEL_REGEX.findAll(selectionMod).toList()
+        val out = LinkedHashMap<String, String>()
+        for (m in matches) {
+            val col = m.groupValues[1].lowercase()
+            val idx = selectionMod.substring(0, m.range.first + m.value.indexOf('?')).count { it == '?' }
+            if (idx in args.indices) out[col] = args[idx]
+        }
+
+        return out["name"]
+    }
+
+    private fun fixSelectionQuery(selection: String): String {
+        val builder = StringBuilder()
+        var inQuote = false
+        var i = 0
+        var quote = '\u0000'
+
+        while (i < selection.length) {
+            val chara = selection[i]
+            if (inQuote) {
+                if (chara == quote) {
+                    if (i + 1 < selection.length && selection[i + 1] == quote) {
+                        builder.append("  ")
+                        i += 2
+                    } else {
+                        inQuote = false
+                        builder.append(' ')
+                        i++
+                    }
+                } else {
+                    builder.append(' ')
+                    i++
+                }
+            } else {
+                when (chara) {
+                    '\'', '"' -> {
+                        inQuote = true
+                        quote = chara
+                        builder.append(' ')
+                    }
+                    else -> builder.append(chara)
+                }
+
+                i++
+            }
+        }
+
+        return builder.toString()
     }
 }
