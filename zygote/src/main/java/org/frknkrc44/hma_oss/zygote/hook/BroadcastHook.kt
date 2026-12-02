@@ -7,6 +7,7 @@ import com.v7878.unsafe.invoke.EmulatedStackFrame
 import org.frknkrc44.hma_oss.zygote.service.ReturnValue
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.callMethodWithTypes
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getObjectField
@@ -21,9 +22,11 @@ import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.USB_FUNCTION_ADB
 class BroadcastHook : IFrameworkHook {
     override val TAG = "BroadcastHook"
 
+    private val modernHooks = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+
     override fun load() {
         hooker.apply {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            if (modernHooks) {
                 hookBefore(
                     BROADCAST_PROCESS_QUEUE_CLASS,
                     "enqueueOutgoingBroadcast",
@@ -85,10 +88,28 @@ class BroadcastHook : IFrameworkHook {
         if (service.shouldHideActivityLaunch(caller, targetApp)) {
             logD(TAG) { "@$methodName: insecure query from $caller, target: $component" }
 
-            (receivers as MutableList<*>).clear()
+            if (modernHooks) {
+                for (i in receivers.indices) skipDelivery(record, i)
+            } else {
+                (receivers as MutableList<*>).clear()
+            }
 
             service.increaseALFilterCount(caller)
         }
+    }
+
+    private fun skipDelivery(record: Any, index: Int) {
+        callMethodWithTypes(
+            record,
+            "setDeliveryState",
+            arrayOf(
+                Int::class.javaPrimitiveType!!,
+                Int::class.javaPrimitiveType!!,
+                String::class.java,
+                Int::class.javaPrimitiveType!!,
+            ),
+            arrayOf(index, 2, "sender policy", -1)
+        )
     }
 
     private fun changeUsbStateBroadcast(intent: Intent) {

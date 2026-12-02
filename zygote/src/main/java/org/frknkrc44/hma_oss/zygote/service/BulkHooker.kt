@@ -201,16 +201,12 @@ class BulkHooker {
         frame.setReturnValue(value.result)
     }
 
-    private fun applyHook(
-        clazz: String,
-        element: HookElement,
-        loader: ClassLoader? = SystemServerHook.classLoader,
-    ): Boolean {
+    private fun applyHook(clazz: String, element: HookElement): Boolean {
         // do not apply next hooks when the previous hook was crashed
         if (hooksWasCrashed) return false
 
         var curClazz = try {
-            Class.forName(clazz, true, loader)
+            SystemServerHook.classLoader.loadClass(clazz)
         } catch (ex: ClassNotFoundException) {
             logE(ZygoteEntry.TAG, ex) { "Class $clazz not found" }
             return false
@@ -260,11 +256,10 @@ class BulkHooker {
         clazzNames: Array<String>,
         methodNames: Array<String>,
         argumentCount: Int = PARAMETER_COUNT_UNKNOWN,
-        loader: ClassLoader? = SystemServerHook.classLoader,
     ): Executable? {
         for (clazz in clazzNames) {
             var curClazz = try {
-                Class.forName(clazz, true, loader)
+                SystemServerHook.classLoader.loadClass(clazz)
             } catch (ex: ClassNotFoundException) {
                 logD(ZygoteEntry.TAG, ex) { "Class $clazz not found" }
                 continue
