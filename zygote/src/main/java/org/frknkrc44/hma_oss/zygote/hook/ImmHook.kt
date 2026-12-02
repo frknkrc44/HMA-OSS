@@ -216,8 +216,12 @@ class ImmHook : IFrameworkHook {
         if (caller != null) {
             logD(TAG) { "@$methodName: spoofed input method subtype for ${callingApps.contentToString()}" }
 
-            // TODO: Find a method to get exact value for spoofed input method
-            returnValue.result = null
+            val fakeIMInfo = getFakeInputMethodInfo(caller)
+            returnValue.result = if (fakeIMInfo.subtypeCount > 0) {
+                fakeIMInfo.getSubtypeAt(0)
+            } else {
+                null
+            }
             service.increaseSettingsFilterCount(caller)
         }
     }
@@ -233,17 +237,25 @@ class ImmHook : IFrameworkHook {
         if (caller != null) {
             logD(TAG) { "@$methodName: spoofed input method subtype for ${callingApps.contentToString()}" }
 
-            // TODO: Find a method to get exact list for spoofed input method
-            Collections.emptyList<InputMethodSubtype>().let { list ->
-                val returnType = frame.returnType
-                returnValue.result = if (returnType.simpleName == "InputMethodSubtypeSafeList") {
-                    returnType.getDeclaredMethod(
-                        "create",
-                        List::class.java,
-                    ).apply { isAccessible = true }.invoke(null, list)
-                } else {
-                    list
+            val returnType = frame.returnType
+            val fakeIMInfo = getFakeInputMethodInfo(caller)
+            val list = if (fakeIMInfo.subtypeCount > 0) {
+                buildList {
+                    for (i in 0 until fakeIMInfo.subtypeCount) {
+                        add(fakeIMInfo.getSubtypeAt(i))
+                    }
                 }
+            } else {
+                Collections.emptyList()
+            }
+
+            returnValue.result = if (returnType.simpleName == "InputMethodSubtypeSafeList") {
+                returnType.getDeclaredMethod(
+                    "create",
+                    List::class.java,
+                ).apply { isAccessible = true }.invoke(null, list)
+            } else {
+                list
             }
 
             service.increaseSettingsFilterCount(caller)
