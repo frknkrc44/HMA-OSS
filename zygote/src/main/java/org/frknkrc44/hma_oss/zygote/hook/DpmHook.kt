@@ -43,7 +43,7 @@ class DpmHook : IFrameworkHook {
                     logD(TAG) { "@$methodName: $amount entries filtered for $callingUid ($caller)" }
                     val last = lastDPMApp.getAndSet(caller)
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
-                    returnValue.result = filtered
+                    returnValue.result = filtered.ifEmpty { null }
                     (result - filtered.toSet()).forEach {
                         dataHolder.putShouldHideUidCache(callingUid, caller, it.packageName)
                     }
