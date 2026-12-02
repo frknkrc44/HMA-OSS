@@ -30,7 +30,6 @@ import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.GBOARD_CLASS_NAME
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.GBOARD_PACKAGE_NAME
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.IMM_IMPL_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.IMM_SERVICE_CLASS
-import java.util.Collections
 
 class ImmHook : IFrameworkHook {
     override val TAG = "ImmHook"
@@ -239,11 +238,13 @@ class ImmHook : IFrameworkHook {
             logD(TAG) { "@$methodName: spoofed input method subtype for ${callingApps.contentToString()}" }
 
             val fakeIMInfo = getFakeInputMethodInfo(caller)
-            returnValue.result = if (fakeIMInfo.subtypeCount > 0) {
-                fakeIMInfo.getSubtypeAt(0)
-            } else {
-                null
-            }
+            val enabled = runCatching {
+                imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
+            }.getOrNull()
+
+            returnValue.result = enabled?.firstOrNull()
+                ?: if (fakeIMInfo.subtypeCount > 0) fakeIMInfo.getSubtypeAt(0) else null
+
             service.increaseSettingsFilterCount(caller)
         }
     }
@@ -261,15 +262,21 @@ class ImmHook : IFrameworkHook {
 
             val returnType = frame.returnType
             val fakeIMInfo = getFakeInputMethodInfo(caller)
-            val list = if (fakeIMInfo.subtypeCount > 0) {
-                buildList {
+            val list = buildSet {
+                if (fakeIMInfo.subtypeCount > 0) {
                     for (i in 0 until fakeIMInfo.subtypeCount) {
                         add(fakeIMInfo.getSubtypeAt(i))
                     }
                 }
-            } else {
-                Collections.emptyList()
-            }
+
+                imManager?.enabledInputMethodList?.forEach {
+                    if (it.subtypeCount > 0) {
+                        for (i in 0 until it.subtypeCount) {
+                            add(it.getSubtypeAt(i))
+                        }
+                    }
+                }
+            }.toList()
 
             returnValue.result = if (returnType.simpleName == "InputMethodSubtypeSafeList") {
                 returnType.getDeclaredMethod(

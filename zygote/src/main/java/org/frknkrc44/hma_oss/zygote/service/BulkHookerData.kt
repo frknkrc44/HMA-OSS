@@ -1,8 +1,6 @@
 package org.frknkrc44.hma_oss.zygote.service
 
-import android.util.Pair
 import com.v7878.vmtools.HookTransformer
-import java.lang.reflect.Executable
 
 class ReturnValue(initialValue: Any? = null) {
     var replace: Boolean = false
