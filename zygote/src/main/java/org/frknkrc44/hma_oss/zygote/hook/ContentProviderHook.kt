@@ -23,6 +23,9 @@ class ContentProviderHook : IFrameworkHook {
     companion object {
         private val NV_PAIR = arrayOf("name", "value")
         private val ARG_SEL_REGEX = Regex("""(?i)(?<![\w.$])(\w+)\s*==?\s*\?""")
+        private val LITERAL_SEL_REGEX = Regex(
+        """(?i)(?<![\w.$])(\w+)\s*==?\s*(?:'((?:[^']|'')*)'|"((?:[^"]|"")*)")"""
+        )
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -56,10 +59,10 @@ class ContentProviderHook : IFrameworkHook {
                     val sel = projArgs?.getString(ContentResolver.QUERY_ARG_SQL_SELECTION)
                     val selArgs = projArgs?.getStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS)
 
-                    if (sel == null || selArgs.isNullOrEmpty()) {
+                    if (sel == null) {
                         null
                     } else {
-                        findNameMatchFromArgs(sel, selArgs)
+                        findNameMatchFromArgs(sel, selArgs ?: emptyArray())
                     }
                 }
 
@@ -246,14 +249,25 @@ class ContentProviderHook : IFrameworkHook {
     private fun findNameMatchFromArgs(selection: String, args: Array<String>): String? {
         val selectionMod = fixSelectionQuery(selection)
         val matches = ARG_SEL_REGEX.findAll(selectionMod).toList()
-        val out = LinkedHashMap<String, String>()
-        for (m in matches) {
-            val col = m.groupValues[1].lowercase()
-            val idx = selectionMod.substring(0, m.range.first + m.value.indexOf('?')).count { it == '?' }
-            if (idx in args.indices) out[col] = args[idx]
+        if (matches.isNotEmpty()) {
+            val out = LinkedHashMap<String, String>()
+            for (m in matches) {
+                val col = m.groupValues[1].lowercase()
+                val idx = selectionMod.substring(0, m.range.first + m.value.indexOf('?')).count { it == '?' }
+                if (idx in args.indices) out[col] = args[idx]
+            }
+            out["name"]?.let { return it }
         }
 
-        return out["name"]
+        var name: String? = null
+        for (m in LITERAL_SEL_REGEX.findAll(selection)) {
+            if (!m.groupValues[1].equals("name", ignoreCase = true)) continue
+            val single = m.groups[2]
+            name = single?.value?.replace("''", "'")
+                ?: m.groups[3]?.value?.replace("\"\"", "\"")
+        }
+
+        return name
     }
 
     private fun fixSelectionQuery(selection: String): String {
