@@ -99,8 +99,6 @@ class ContentProviderHook : IFrameworkHook {
                         singleName ?: continue
                     }
 
-                    keyColumn?.add(name)
-
                     val dbName = getOverriddenDatabaseName(database, name)
                     val replacement = service.getSpoofedSetting(caller, name, dbName)
                     val value = if (replacement != null) {
@@ -113,6 +111,9 @@ class ContentProviderHook : IFrameworkHook {
                         result.getString(columns.keys.indexOf("value"))
                     }
 
+                    if (value == null) continue
+
+                    keyColumn?.add(name)
                     valueColumn.add(value)
 
                     if (columns.size > 2) {
