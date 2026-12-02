@@ -9,6 +9,7 @@ import android.os.Binder
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import icu.nullptr.hidemyapplist.common.Utils.startsWithMultiple
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.ContentProviderUtils.getOverriddenDatabaseName
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
@@ -125,6 +126,13 @@ class ContentProviderHook : IFrameworkHook {
                     }
                 }
 
+                if (filteredEntryCount < 1) {
+                    result.moveToFirst()
+                    return@hookAfter
+                }
+
+                result.close()
+
                 service.increaseSettingsFilterCount(caller, filteredEntryCount)
 
                 returnValue.result = MatrixCursor(columns.keys.toTypedArray(), columns.size).apply {
@@ -150,14 +158,16 @@ class ContentProviderHook : IFrameworkHook {
                 val caller = callingApps.firstOrNull { service.isAnySettingsReplacementsEnabled(it) }
                 if (caller == null) return@hookAfter
 
-                val nameIdx = args.indexOfLast { it is String }
-                if (nameIdx < 2) return@hookAfter
+                val methodIdx = args.indexOfFirst {
+                    it is String && it.startsWithMultiple("GET_", "LIST_")
+                }
+                if (methodIdx < 1) return@hookAfter
+                val method = args[methodIdx] as String
 
-                val authority = args[nameIdx - 2]
+                val authority = args[methodIdx - 1]
                 if (authority != "settings") return@hookAfter
 
-                val name = args[nameIdx] as? String
-                val method = args[nameIdx - 1] as? String
+                val name = args[methodIdx + 1] as? String
 
                 logD(TAG) { "@spoofSettings CALL received caller: ${callingApps.contentToString()}, method: $method, name: $name" }
 
@@ -176,6 +186,42 @@ class ContentProviderHook : IFrameworkHook {
                             }
 
                             service.increaseSettingsFilterCount(caller)
+                        }
+                    }
+                    "LIST_global", "LIST_secure", "LIST_system" -> {
+                        val returnVal = returnValue.result as? Bundle ?: return@hookAfter
+                        val lines = returnVal.getStringArrayList("result_settings_list") ?: return@hookAfter
+
+                        val out = ArrayList<String>(lines.size)
+                        val database = method.substring(method.indexOf('_') + 1)
+                        var filteredEntryCount = 0
+                        for (line in lines) {
+                            val sep = line.indexOf('=')
+                            if (sep <= 0) {
+                                out.add(line)
+                                continue
+                            }
+
+                            val key = line.substring(0, sep)
+                            val dbName = getOverriddenDatabaseName(database, key)
+
+                            val repl = service.getSpoofedSetting(caller, key, dbName)
+
+                            out.add(if (repl != null) {
+                                logD(TAG) { "@spoofSettings LIST_CALL $key in $database replaced for $caller" }
+
+                                filteredEntryCount++
+
+                                "$key=${repl.value}"
+                            } else {
+                                line
+                            })
+                        }
+
+                        if (filteredEntryCount > 0) {
+                            service.increaseSettingsFilterCount(caller, filteredEntryCount)
+                            returnVal.putStringArrayList("result_settings_list", out)
+                            returnValue.result = returnVal
                         }
                     }
                 }
