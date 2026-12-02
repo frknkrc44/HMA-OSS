@@ -146,17 +146,17 @@ class ContentProviderHook : IFrameworkHook {
                 }
             }
 
-            hookBefore(
+            hookAfter(
                 CONTENT_PROVIDER_TRANSPORT_CLASS,
                 "call",
             ) { _, frame, returnValue ->
                 val args = frame.dumpArgs()
                 val callingApps = getCallingPackages(args)
                 val caller = callingApps.firstOrNull { service.isAnySettingsReplacementsEnabled(it) }
-                if (caller == null) return@hookBefore
+                if (caller == null) return@hookAfter
 
                 val nameIdx = args.indexOfLast { it is String }
-                if (nameIdx < 1) return@hookBefore
+                if (nameIdx < 1) return@hookAfter
                 val name = args[nameIdx] as? String
                 val method = args[nameIdx - 1] as? String
 
