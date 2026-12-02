@@ -12,6 +12,7 @@ interface IFrameworkHook {
     val hooker get() = service.hooker
     val dataHolder get() = service.dataHolder
     val pms get() = service.pms
+    val pmn get() = service.pmn
     val config get() = service.getConfig()
     val systemApps get() = service.systemApps
 

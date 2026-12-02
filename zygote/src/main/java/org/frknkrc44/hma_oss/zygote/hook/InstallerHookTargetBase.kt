@@ -34,9 +34,9 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
 
     override fun load() {
         hooker.apply {
-            if (service.pmn != null) {
+            if (pmn != null) {
                 hookBefore(
-                    service.pmn!!.javaClass.name,
+                    pmn!!.javaClass.name,
                     "getInstallerForPackage",
                 ) { methodName, frame, returnValue ->
                     applyInstallerHiding(
