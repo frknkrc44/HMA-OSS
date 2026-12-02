@@ -157,7 +157,11 @@ class ContentProviderHook : IFrameworkHook {
                 if (caller == null) return@hookAfter
 
                 val nameIdx = args.indexOfLast { it is String }
-                if (nameIdx < 1) return@hookAfter
+                if (nameIdx < 2) return@hookAfter
+
+                val authority = args[nameIdx - 2]
+                if (authority != "settings") return@hookAfter
+
                 val name = args[nameIdx] as? String
                 val method = args[nameIdx - 1] as? String
 
