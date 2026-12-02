@@ -11,6 +11,8 @@ import org.frknkrc44.hma_oss.zygote.util.ManifestHidden
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
 import org.frknkrc44.hma_oss.zygote.util.SystemConfigUtils.systemPermissions
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ACTIVITY_MANAGER_SERVICE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PERMISSION_MANAGER_SERVICE_CLASS
 
 /**
@@ -39,6 +41,26 @@ class PermissionManagerHook : PmsHookTargetBase() {
 
     override fun load() {
         hooker.apply {
+            hookAfter(
+                arrayOf(ACTIVITY_MANAGER_SERVICE_CLASS),
+                arrayOf("checkPermissionForDevice", "checkPermission")
+            ) { methodName, frame, returnValue ->
+                if ((returnValue.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAfter
+                val permissionName = frame.getArgument(1) as? String ?: return@hookAfter
+                val targetUid = frame.getArgument(3) as? Int ?: return@hookAfter
+
+                applyPackageHidingLambda(
+                    methodName,
+                    returnValue,
+                    { Binder.getCallingUid() },
+                    { getPackagesForUidLocal(pms, targetUid).firstOrNull() },
+                    ::getPackagesForUidLocal,
+                    {
+                        returnSystemUidGrantedPermission(targetUid, permissionName)
+                    },
+                )
+            }
+
             hookAfter(
                 PERMISSION_MANAGER_SERVICE_CLASS,
                 "checkUidPermission",
