@@ -14,16 +14,21 @@ import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.findConstructor
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_ENGINE_CLASS
+import java.lang.reflect.Constructor
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 open class InstallerHookTarget33 : InstallerHookTargetBase() {
     override val TAG = "InstallerHookTarget33"
 
-    override val fakeSystemPackageInstallSourceInfo: Any by lazy {
+    override val packageInstallSourceInfoConstructor: Constructor<*> by lazy {
         findConstructor(
             "android.content.pm.InstallSourceInfo",
             5,
-        )!!.newInstance(
+        )!!
+    }
+
+    override val fakeSystemPackageInstallSourceInfo: Any by lazy {
+        packageInstallSourceInfoConstructor.newInstance(
             null,
             null,
             null,
@@ -32,14 +37,11 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
         )
     }
 
-    override val fakeUserPackageInstallSourceInfo: Any by lazy {
-        findConstructor(
-            "android.content.pm.InstallSourceInfo",
-            5,
-        )!!.newInstance(
+    override fun fakeUserPackageInstallSourceInfo(caller: String, callingUserId: Int): Any? {
+        return packageInstallSourceInfoConstructor.newInstance(
             VENDING_PACKAGE_NAME,
             psPackageInfo?.signingInfo,
-            VENDING_PACKAGE_NAME,
+            getOriginatingPackageName(caller, callingUserId),
             VENDING_PACKAGE_NAME,
             PackageInstaller.PACKAGE_SOURCE_STORE,
         )
@@ -73,8 +75,8 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
                             }
                         ) as? String
                     }
-                ) {
-                    when (it) {
+                ) { _, _, ret ->
+                    when (ret) {
                         FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = callingUid == psPackageInfo?.applicationInfo?.uid
                         FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = false
                     }
@@ -89,9 +91,9 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
                     methodName,
                     Binder.getCallingUid(),
                     { frame.getArgument(1) as? String }
-                ) {
-                    when (it) {
-                        FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = fakeUserPackageInstallSourceInfo
+                ) { caller, callingUser, ret ->
+                    when (ret) {
+                        FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = fakeUserPackageInstallSourceInfo(caller, callingUser)
                         FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = fakeSystemPackageInstallSourceInfo
                     }
                 }
@@ -105,8 +107,8 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
                     methodName,
                     Binder.getCallingUid(),
                     { frame.dumpArgs().firstOrNullWithType() },
-                ) {
-                    when (it) {
+                ) { _, _, ret ->
+                    when (ret) {
                         FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = VENDING_PACKAGE_NAME
                         FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = null
                     }

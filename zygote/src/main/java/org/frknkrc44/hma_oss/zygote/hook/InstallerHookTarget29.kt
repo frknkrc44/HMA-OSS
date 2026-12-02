@@ -4,13 +4,15 @@ import android.os.Binder
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.Constants.VENDING_PACKAGE_NAME
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
+import java.lang.reflect.Constructor
 
 open class InstallerHookTarget29 : InstallerHookTargetBase() {
     override val TAG = "InstallerHookTarget29"
 
     // not required until SDK 30
+    override val packageInstallSourceInfoConstructor: Constructor<*>? = null
     override val fakeSystemPackageInstallSourceInfo: Any? = null
-    override val fakeUserPackageInstallSourceInfo: Any? = null
+    override fun fakeUserPackageInstallSourceInfo(caller: String, callingUserId: Int): Any? = null
 
     override fun load() {
         super.load()
@@ -24,8 +26,8 @@ open class InstallerHookTarget29 : InstallerHookTargetBase() {
                     methodName,
                     Binder.getCallingUid(),
                     { frame.getArgument(1) as? String },
-                ) {
-                    when (it) {
+                ) { _, _, ret ->
+                    when (ret) {
                         Constants.FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = VENDING_PACKAGE_NAME
                         Constants.FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = null
                     }
