@@ -41,7 +41,7 @@ class DeveloperOptionsPreset : BasePreset(NAME) {
         ),
         ReplacementItem(
             "wifi_scan_throttle_enabled",
-            "0",
+            "1",
         ),
         /*
         ReplacementItem(
