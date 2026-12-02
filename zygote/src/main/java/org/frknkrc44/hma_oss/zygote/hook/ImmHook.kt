@@ -8,12 +8,12 @@ import android.os.Build
 import android.provider.Settings
 import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
-import android.view.inputmethod.InputMethodSubtype
 import com.v7878.unsafe.invoke.EmulatedStackFrame
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.Utils.getCallingUser
 import icu.nullptr.hidemyapplist.common.Utils.getPackageUidCompat
 import icu.nullptr.hidemyapplist.common.settings_presets.InputMethodPreset
+import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
 import org.frknkrc44.hma_oss.zygote.service.ReturnValue
 import org.frknkrc44.hma_oss.zygote.util.ContextUtils.application
 import org.frknkrc44.hma_oss.zygote.util.ContextUtils.packageManager
@@ -207,6 +207,28 @@ class ImmHook : IFrameworkHook {
                 subtypeListHook(methodName, frame, returnValue)
             }
         }
+    }
+
+    override fun handleSettings(
+        caller: String,
+        replacementItem: ReplacementItem
+    ): ReplacementItem? {
+        when (replacementItem.name) {
+            Settings.Secure.ENABLED_INPUT_METHODS -> {
+                val fakeIMInfo = getFakeInputMethodComponent(caller)
+                if (!isIMExists(fakeIMInfo.packageName)) {
+                    warnNotInstalledKeyboard("handleSettings", fakeIMInfo.packageName)
+                }
+
+                return ReplacementItem(
+                    replacementItem.name,
+                    fakeIMInfo.flattenToString(),
+                    replacementItem.database,
+                )
+            }
+        }
+
+        return null
     }
 
     private fun subtypeHook(methodName: String, returnValue: ReturnValue) {

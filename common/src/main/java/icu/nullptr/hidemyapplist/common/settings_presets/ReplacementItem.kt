@@ -8,6 +8,7 @@ data class ReplacementItem(
     val name: String,
     val value: String?,
     val database: String = Constants.SETTINGS_GLOBAL,
+    val connectedHook: String? = null,
 ) {
     override fun toString() = "ReplacementItem { " +
             "'name': '$name', " +

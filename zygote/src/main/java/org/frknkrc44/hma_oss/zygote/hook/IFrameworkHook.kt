@@ -1,5 +1,6 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
+import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
 import org.frknkrc44.hma_oss.zygote.service.UserService
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 
@@ -24,4 +25,6 @@ interface IFrameworkHook {
 
         load()
     }
+
+    fun handleSettings(caller: String, replacementItem: ReplacementItem): ReplacementItem? = null
 }

@@ -27,6 +27,8 @@ import icu.nullptr.hidemyapplist.common.Utils.generateRandomString
 import icu.nullptr.hidemyapplist.common.Utils.getInstalledApplicationsCompat
 import icu.nullptr.hidemyapplist.common.Utils.getPackageInfoCompat
 import icu.nullptr.hidemyapplist.common.Utils.isSystemApp
+import icu.nullptr.hidemyapplist.common.settings_presets.BasePreset
+import icu.nullptr.hidemyapplist.common.settings_presets.InputMethodPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
 import org.frknkrc44.hma_oss.common.BuildConfig
 import org.frknkrc44.hma_oss.zygote.hook.AccessibilityHook
@@ -387,6 +389,19 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     fun isAppDataIsolationExcluded(packageName: String?) =
         getScope(packageName)?.excludeVoldIsolation ?: false
 
+    fun getConnectedHookResult(
+        preset: BasePreset,
+        caller: String,
+        replacement: ReplacementItem,
+    ): ReplacementItem? {
+        return when (preset.name) {
+            InputMethodPreset.NAME -> frameworkHooks.first {
+                ImmHook::class.isInstance(it)
+            }.handleSettings(caller, replacement)
+            else -> null
+        }
+    }
+
     fun getSpoofedSetting(caller: String?, name: String?, database: String): ReplacementItem? {
         if (caller == null || name == null) return null
 
@@ -409,7 +424,12 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         if (presets.isNotEmpty()) {
             for (presetName in presets) {
                 val preset = SettingsPresets.instance.getPresetByName(presetName)
-                val replacement = preset?.getSpoofedValue(name)
+                var replacement = preset?.getSpoofedValue(name)
+                if (replacement?.connectedHook != null) {
+                    val hookRepl = getConnectedHookResult(preset!!, caller, replacement)
+
+                    hookRepl?.let { replacement = hookRepl }
+                }
                 if (replacement?.database == database) return replacement
             }
         }
