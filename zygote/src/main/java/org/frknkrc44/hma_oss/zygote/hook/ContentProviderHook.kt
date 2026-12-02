@@ -165,7 +165,8 @@ class ContentProviderHook : IFrameworkHook {
                 when (method) {
                     "GET_global", "GET_secure", "GET_system" -> {
                         val database = method.substring(method.indexOf('_') + 1)
-                        val replacement = service.getSpoofedSetting(caller, name, database)
+                        val overriddenDatabase = getOverriddenDatabaseName(database, name!!)
+                        val replacement = service.getSpoofedSetting(caller, name, overriddenDatabase)
                         if (replacement != null) {
                             logD(TAG) { "@spoofSettings CALL $name in $database replaced for $caller" }
                             returnValue.result = Bundle().apply {
