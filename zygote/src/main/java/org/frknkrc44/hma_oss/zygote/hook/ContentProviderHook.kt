@@ -115,8 +115,9 @@ class ContentProviderHook : IFrameworkHook {
 
                 var filteredEntryCount = 0
 
+                // how am I supposed to prepare this messy code?
                 if (completeRows != null) {
-                    for ((_, name, value) in completeRows.sortedBy { it.second }) {
+                    for ((name, value) in completeRows.sortedBy { it.first }) {
                         val dbName = getOverriddenDatabaseName(database, name)
                         val replacement = service.getSpoofedSetting(caller, name, dbName)
 
@@ -312,12 +313,11 @@ class ContentProviderHook : IFrameworkHook {
     @SuppressLint("Range")
     private fun callCrossCheck(uri: Uri, queryArgs: Bundle?) = binderLocalScope {
         val query = contentResolver.query(
-            uri, arrayOf("_id", "name", "value"), queryArgs, null)
+            uri, arrayOf("name", "value"), queryArgs, null)
 
-        mutableListOf<Triple<Int, String, String>>().apply {
+        mutableListOf<Pair<String, String>>().apply {
             while (query?.moveToNext() ?: false) {
-                add(Triple(
-                    query.getInt(query.getColumnIndex("_id")),
+                add(Pair(
                     query.getString(query.getColumnIndex("name")),
                     query.getString(query.getColumnIndex("value")),
                 ))
