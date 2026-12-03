@@ -131,6 +131,18 @@ class ContentProviderHook : IFrameworkHook {
                         }
                     }
 
+                    if (columns.size == 1 && ("name" in columns || "value" in columns))  {
+                        val present = completeRows.mapTo(HashSet()) { it.second }
+
+                        for (name in service.getSpoofedSettingNames(caller, database)) {
+                            if (name in present) continue
+                            val repl = service.getSpoofedSetting(caller, name, database) ?: continue
+                            val value = repl.value ?: continue
+                            columns["name"]?.add(name)
+                            columns["value"]?.add(value)
+                        }
+                    }
+
                     if (filteredEntryCount > 0) {
                         service.increaseSettingsFilterCount(caller, filteredEntryCount)
                     }
@@ -258,6 +270,19 @@ class ContentProviderHook : IFrameworkHook {
                             } else {
                                 filteredEntryCount++
                                 if (repl.value != null) out.add("$key=${repl.value}")
+                            }
+                        }
+
+                        val present = out.mapNotNull { line ->
+                            line.substringBefore('=').takeIf { '=' in line }
+                        }.toHashSet()
+
+                        for (name in service.getSpoofedSettingNames(caller, database)) {
+                            if (name in present) continue
+                            val repl = service.getSpoofedSetting(caller, name, database) ?: continue
+                            if (repl.value != null) {
+                                out.add("$name=${repl.value}")
+                                filteredEntryCount++
                             }
                         }
 

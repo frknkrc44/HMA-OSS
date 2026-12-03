@@ -458,6 +458,30 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         return null
     }
 
+    fun getSpoofedSettingNames(caller: String?, database: String): List<String> {
+        if (caller == null) return emptyList()
+        val appConfig = getScope(caller) ?: return emptyList()
+        val config = getConfig()
+        val names = LinkedHashSet<String>()
+
+        appConfig.extraSettings.settingsList.forEach {
+            if (it.database == database) names.add(it.name)
+        }
+
+        appConfig.applySettingTemplates.forEach {
+            t -> config.settingsTemplates[t]?.settingsList?.forEach {
+                if (it.database == database) names.add(it.name)
+            }
+        }
+
+        appConfig.applySettingsPresets.forEach {
+            p -> SettingsPresets.instance.getPresetByName(p)?.settingsKVPairs?.forEach {
+                if (it.database == database) names.add(it.name)
+            }
+        }
+        return names.toList()
+    }
+
     fun isAppInGMSIgnoredPackages(caller: String, query: String) =
         (caller in Constants.gmsPackages) && RiskyPackageUtils.instance.appHasGMSConnection(query)
 
