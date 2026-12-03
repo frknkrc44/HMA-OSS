@@ -5,5 +5,7 @@ import android.app.ActivityThread
 object ContextUtils {
     val application get() = ActivityThread.currentActivityThread().application!!
 
+    val contentResolver get() = application.contentResolver!!
+
     val packageManager get() = application.packageManager!!
 }

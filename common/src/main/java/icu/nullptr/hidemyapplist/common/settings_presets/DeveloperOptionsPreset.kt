@@ -12,15 +12,15 @@ class DeveloperOptionsPreset : BasePreset(NAME) {
     override val settingsKVPairs = listOf(
         ReplacementItem(
             Settings.Global.ADB_ENABLED,
-            "0",
+            null,
         ),
         ReplacementItem(
             "adb_wifi_enabled",
-            "0",
+            null,
         ),
         ReplacementItem(
             Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
-            "0",
+            null,
         ),
         ReplacementItem(
             "hidden_api_policy",
@@ -28,7 +28,7 @@ class DeveloperOptionsPreset : BasePreset(NAME) {
         ),
         ReplacementItem(
             Settings.Secure.ALLOW_MOCK_LOCATION,
-            "0",
+            null,
             Constants.SETTINGS_SECURE,
         ),
         ReplacementItem(
@@ -41,7 +41,7 @@ class DeveloperOptionsPreset : BasePreset(NAME) {
         ),
         ReplacementItem(
             "wifi_scan_throttle_enabled",
-            "1",
+            null,
         ),
         /*
         ReplacementItem(

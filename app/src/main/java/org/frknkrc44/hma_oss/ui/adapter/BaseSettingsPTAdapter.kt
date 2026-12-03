@@ -1,6 +1,7 @@
 package org.frknkrc44.hma_oss.ui.adapter
 
 import android.view.ViewGroup
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
@@ -35,17 +36,22 @@ abstract class BaseSettingsPTAdapter() : RecyclerView.Adapter<BaseSettingsPTAdap
                 with(binding.enabled) {
                     isVisible = true
                     text = item.database
+                }
+
+                with(binding.packageName) {
                     if (item.connectToHook) {
-                        compoundDrawablePadding = 8.dpToPx.toInt()
+                        text = null
+                        compoundDrawablePadding = 0
                         setCompoundDrawablesWithIntrinsicBounds(
                             0,
                             0,
                             R.drawable.plug_connect_24px,
                             0,
                         )
+                    } else {
+                        text = item.value ?: "null"
                     }
                 }
-                binding.packageName.text = item.value ?: "null"
 
                 binding.root.setOnClickListener { onItemClick(item) }
             }

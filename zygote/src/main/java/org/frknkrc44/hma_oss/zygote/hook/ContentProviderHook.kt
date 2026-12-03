@@ -1,5 +1,6 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
+import android.annotation.SuppressLint
 import android.content.AttributionSource
 import android.content.ContentResolver
 import android.database.Cursor
@@ -12,8 +13,10 @@ import android.provider.Settings
 import icu.nullptr.hidemyapplist.common.Utils.startsWithMultiple
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.ContentProviderUtils.getOverriddenDatabaseName
+import org.frknkrc44.hma_oss.zygote.util.ContextUtils.contentResolver
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils
+import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.CONTENT_PROVIDER_TRANSPORT_CLASS
 
@@ -86,23 +89,68 @@ class ContentProviderHook : IFrameworkHook {
                 logD(TAG) { "@spoofSetting QUERY columns: ${columns.keys}" }
 
                 val keyColumn = columns["name"]
-                val valueColumn = columns["value"] ?: return@hookAfter
+                val valueColumn = columns["value"]
 
-                if (singleName == null && keyColumn == null) {
+                if (singleName == null && keyColumn == null && valueColumn == null) {
                     logD(TAG) {
                         "@spoofSettings QUERY invalid query: $caller ($keyColumn, $valueColumn)"
                     }
                     return@hookAfter
                 }
 
+                val completeRows = if (singleName == null && (keyColumn == null || valueColumn == null)) {
+                    callCrossCheck(uri, projArgs)
+                } else null
+
+                fun resolveKey(key: String): String? {
+                    val index = columns.keys.indexOf(key)
+                    if (index >= 0) return result.getString(index)
+
+                    return when(key) {
+                        "name" -> keyColumn?.get(result.position)
+                        "value" -> valueColumn?.get(result.position)
+                        else -> null
+                    }
+                }
+
                 var filteredEntryCount = 0
 
-                while (result.moveToNext()) {
-                    val name = if (keyColumn != null) {
-                        result.getString(columns.keys.indexOf("name"))
-                    } else {
-                        singleName ?: continue
+                if (completeRows != null) {
+                    for ((_, name, value) in completeRows.sortedBy { it.second }) {
+                        val dbName = getOverriddenDatabaseName(database, name)
+                        val replacement = service.getSpoofedSetting(caller, name, dbName)
+
+                        val outValue = if (replacement != null) {
+                            logD(TAG) { "@spoofSettings SK_QUERY $name in $database replaced for $caller" }
+                            filteredEntryCount++
+                            replacement.value
+                        } else {
+                            value
+                        }
+                        if (outValue == null) continue
+
+                        keyColumn?.add(name)
+                        valueColumn?.add(outValue)
                     }
+
+                    if (filteredEntryCount > 0) {
+                        service.increaseSettingsFilterCount(caller, filteredEntryCount)
+                    }
+
+                    val size = columns.values.firstOrNull()?.size ?: 0
+                    returnValue.result = MatrixCursor(columns.keys.toTypedArray(), size).apply {
+                        for (i in 0 until size) {
+                            val inner = mutableListOf<String?>()
+                            columns.values.forEach { inner.add(it[i]) }
+                            addRow(inner)
+                        }
+                    }
+
+                    return@hookAfter
+                }
+
+                while (result.moveToNext()) {
+                    val name = singleName ?: resolveKey("name") ?: continue
 
                     val dbName = getOverriddenDatabaseName(database, name)
                     val replacement = service.getSpoofedSetting(caller, name, dbName)
@@ -113,13 +161,13 @@ class ContentProviderHook : IFrameworkHook {
 
                         replacement.value
                     } else {
-                        result.getString(columns.keys.indexOf("value"))
+                        resolveKey("value")
                     }
 
                     if (value == null) continue
 
                     keyColumn?.add(name)
-                    valueColumn.add(value)
+                    valueColumn?.add(value)
 
                     if (columns.size > 2) {
                         for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
@@ -136,7 +184,7 @@ class ContentProviderHook : IFrameworkHook {
                         val replacement = service.getSpoofedSetting(caller, singleName, dbName)
                         if (replacement?.value != null) {
                             keyColumn?.add(replacement.name)
-                            valueColumn.add(replacement.value)
+                            valueColumn?.add(replacement.value)
 
                             if (columns.size > 2) {
                                 for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
@@ -258,6 +306,24 @@ class ContentProviderHook : IFrameworkHook {
                     }
                 }
             }
+        }
+    }
+
+    @SuppressLint("Range")
+    private fun callCrossCheck(uri: Uri, queryArgs: Bundle?) = binderLocalScope {
+        val query = contentResolver.query(
+            uri, arrayOf("_id", "name", "value"), queryArgs, null)
+
+        mutableListOf<Triple<Int, String, String>>().apply {
+            while (query?.moveToNext() ?: false) {
+                add(Triple(
+                    query.getInt(query.getColumnIndex("_id")),
+                    query.getString(query.getColumnIndex("name")),
+                    query.getString(query.getColumnIndex("value")),
+                ))
+            }
+
+            query?.close()
         }
     }
 
