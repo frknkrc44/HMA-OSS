@@ -34,6 +34,7 @@ class ContentProviderHook : IFrameworkHook {
     @Suppress("UNCHECKED_CAST")
     override fun load() {
         hooker.apply {
+            // This code is so messy that I AM barely able to handle
             hookAfter(
                 CONTENT_PROVIDER_TRANSPORT_CLASS,
                 "query",
@@ -80,7 +81,7 @@ class ContentProviderHook : IFrameworkHook {
                 val result = returnValue.result as? Cursor ?: return@hookAfter
                 val hadRows = result.count > 0
 
-                val columns = mutableMapOf<String, MutableList<String?>>().apply {
+                val columns = mutableMapOf<String, MutableList<Any?>>().apply {
                     for (i in 0 ..< result.columnCount) {
                         put(result.getColumnName(i), mutableListOf())
                     }
@@ -107,17 +108,16 @@ class ContentProviderHook : IFrameworkHook {
                     if (index >= 0) return result.getString(index)
 
                     return when(key) {
-                        "name" -> keyColumn?.get(result.position)
-                        "value" -> valueColumn?.get(result.position)
+                        "name" -> keyColumn?.get(result.position) as? String
+                        "value" -> valueColumn?.get(result.position) as? String
                         else -> null
                     }
                 }
 
                 var filteredEntryCount = 0
 
-                // how am I supposed to prepare this messy code?
                 if (completeRows != null) {
-                    for ((name, value) in completeRows.sortedBy { it.first }) {
+                    for ((id, name, value) in completeRows) {
                         val dbName = getOverriddenDatabaseName(database, name)
                         val replacement = service.getSpoofedSetting(caller, name, dbName)
 
@@ -130,8 +130,16 @@ class ContentProviderHook : IFrameworkHook {
                         }
                         if (outValue == null) continue
 
-                        keyColumn?.add(name)
-                        valueColumn?.add(outValue)
+                        for (col in columns.keys) {
+                            columns[col]!!.add(
+                                when (col) {
+                                    "name" -> name
+                                    "value" -> outValue
+                                    "_id" -> id
+                                    else -> null
+                                }
+                            )
+                        }
                     }
 
                     if (filteredEntryCount > 0) {
@@ -141,7 +149,7 @@ class ContentProviderHook : IFrameworkHook {
                     val size = columns.values.firstOrNull()?.size ?: 0
                     returnValue.result = MatrixCursor(columns.keys.toTypedArray(), size).apply {
                         for (i in 0 until size) {
-                            val inner = mutableListOf<String?>()
+                            val inner = mutableListOf<Any?>()
                             columns.values.forEach { inner.add(it[i]) }
                             addRow(inner)
                         }
@@ -172,7 +180,11 @@ class ContentProviderHook : IFrameworkHook {
 
                     if (columns.size > 2) {
                         for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
-                            val other = result.getString(columns.keys.indexOf(otherCol))
+                            val other = if (otherCol == "_id") {
+                                result.getLong(columns.keys.indexOf(otherCol))
+                            } else {
+                                result.getString(columns.keys.indexOf(otherCol))
+                            }
 
                             columns[otherCol]!!.add(other)
                         }
@@ -203,7 +215,7 @@ class ContentProviderHook : IFrameworkHook {
                             returnValue.result = MatrixCursor(columns.keys.toTypedArray(), columns.size).apply {
                                 val size = columns.values.firstOrNull()?.size ?: 0
                                 for (i in 0 ..< size) {
-                                    val inner = mutableListOf<String?>()
+                                    val inner = mutableListOf<Any?>()
                                     columns.values.forEach { inner.add(it[i]) }
                                     addRow(inner)
                                 }
@@ -221,10 +233,9 @@ class ContentProviderHook : IFrameworkHook {
                 service.increaseSettingsFilterCount(caller, filteredEntryCount)
 
                 returnValue.result = MatrixCursor(columns.keys.toTypedArray(), columns.size).apply {
-                    val size = columns.values.first().size
+                    val size = columns.values.firstOrNull()?.size ?: 0
                     for (i in 0 ..< size) {
-                        val innerList = mutableListOf<String?>()
-
+                        val innerList = mutableListOf<Any?>()
                         columns.values.forEach { colVal ->
                             innerList.add(colVal[i])
                         }
@@ -313,17 +324,29 @@ class ContentProviderHook : IFrameworkHook {
     @SuppressLint("Range")
     private fun callCrossCheck(uri: Uri, queryArgs: Bundle?) = binderLocalScope {
         val query = contentResolver.query(
-            uri, arrayOf("name", "value"), queryArgs, null)
+            uri,
+            arrayOf("_id", "name", "value"),
+            queryArgs,
+            null
+        ) ?: return@binderLocalScope emptyList()
 
-        mutableListOf<Pair<String, String>>().apply {
-            while (query?.moveToNext() ?: false) {
-                add(Pair(
-                    query.getString(query.getColumnIndex("name")),
-                    query.getString(query.getColumnIndex("value")),
-                ))
+        query.use {
+            val idIdx = query.getColumnIndex("_id")
+            val nameIdx = query.getColumnIndex("name")
+            val valIdx = query.getColumnIndex("value")
+
+            fun getStrIfNonNull(idx: Int) =
+                if (idx >= 0 && !query.isNull(idx)) query.getString(idx) else null
+
+            mutableListOf<Triple<Long, String, String>>().apply {
+                while (query.moveToNext()) {
+                    val name = getStrIfNonNull(nameIdx) ?: continue
+                    val value = getStrIfNonNull(valIdx) ?: continue
+                    val id = if (idIdx >= 0) query.getLong(idIdx) else 0L
+
+                    add(Triple(id, name, value))
+                }
             }
-
-            query?.close()
         }
     }
 
