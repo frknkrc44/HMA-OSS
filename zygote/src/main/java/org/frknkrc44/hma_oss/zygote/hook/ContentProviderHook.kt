@@ -13,18 +13,17 @@ import android.provider.Settings
 import icu.nullptr.hidemyapplist.common.Utils.startsWithMultiple
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.ContentProviderUtils.getOverriddenDatabaseName
-import org.frknkrc44.hma_oss.zygote.util.ContextUtils.contentResolver
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.setArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.CONTENT_PROVIDER_TRANSPORT_CLASS
 
 class ContentProviderHook : IFrameworkHook {
     override val TAG = "ContentProviderHook"
 
     companion object {
-        private val NV_PAIR = arrayOf("name", "value")
+        private const val PLACEHOLDER_ID = 1L
         private val ARG_SEL_REGEX = Regex("""(?i)(?<![\w.$])(\w+)\s*==?\s*\?""")
         private val LITERAL_SEL_REGEX = Regex(
         """(?i)(?<![\w.$])(\w+)\s*==?\s*(?:'((?:[^']|'')*)'|"((?:[^"]|"")*)")"""
@@ -35,109 +34,130 @@ class ContentProviderHook : IFrameworkHook {
     override fun load() {
         hooker.apply {
             // This code is so messy that I AM barely able to handle
-            hookAfter(
+            hookBeforeNAfter(
                 CONTENT_PROVIDER_TRANSPORT_CLASS,
                 "query",
-            ) { _, frame, returnValue ->
-                val args = frame.dumpArgs()
-                val caller = getCallingPackages(args).firstOrNull {
-                    service.isAnySettingsReplacementsEnabled(it)
-                } ?: return@hookAfter
+                hookBefore = hookBefore@{ _, frame, hookData ->
+                    val args = frame.dumpArgs()
+                    val caller = getCallingPackages(args).firstOrNull {
+                        service.isAnySettingsReplacementsEnabled(it)
+                    } ?: return@hookBefore
 
-                val uriIdx = args.indexOfFirst { it is Uri }
-                if (uriIdx < 0) return@hookAfter
-                val uri = args[uriIdx] as Uri
+                    val uriIdx = args.indexOfFirst { it is Uri }
+                    if (uriIdx < 0) return@hookBefore
+                    val uri = args[uriIdx] as Uri
 
-                if (uri.authority != "settings") return@hookAfter
+                    if (uri.authority != "settings") return@hookBefore
 
-                val segments = uri.pathSegments
-                if (segments.isEmpty()) return@hookAfter
+                    val segments = uri.pathSegments.ifEmpty { return@hookBefore }
 
-                val projection = args[uriIdx + 1] as? Array<String>
-                val projArgs = args[uriIdx + 2] as? Bundle
+                    val projection = args[uriIdx + 1] as? Array<String> ?: return@hookBefore
+                    val projArgs = args[uriIdx + 2] as? Bundle
 
-                val singleName = if (segments.size >= 2) {
-                    segments[1]
-                } else {
-                    val sel = projArgs?.getString(ContentResolver.QUERY_ARG_SQL_SELECTION)
-                    val selArgs = projArgs?.getStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS)
-
-                    if (sel == null) {
-                        null
+                    val singleName = if (segments.size >= 2) {
+                        segments[1]
                     } else {
-                        findNameMatchFromArgs(sel, selArgs ?: emptyArray())
-                    }
-                }
-
-                logD(TAG) {
-                    "@spoofSettings QUERY in $caller: $uri, ${projection?.contentToString()}, $projArgs"
-                }
-
-                val database = segments[0]
-
-                logD(TAG) { "@spoofSettings QUERY received caller: $caller, database: $database" }
-
-                val result = returnValue.result as? Cursor ?: return@hookAfter
-                val hadRows = result.count > 0
-
-                val columns = mutableMapOf<String, MutableList<Any?>>().apply {
-                    for (i in 0 ..< result.columnCount) {
-                        put(result.getColumnName(i), mutableListOf())
-                    }
-                }
-
-                logD(TAG) { "@spoofSetting QUERY columns: ${columns.keys}" }
-
-                val keyColumn = columns["name"]
-                val valueColumn = columns["value"]
-
-                if (singleName == null && keyColumn == null && valueColumn == null) {
-                    logD(TAG) {
-                        "@spoofSettings QUERY invalid query: $caller ($keyColumn, $valueColumn)"
-                    }
-                    return@hookAfter
-                }
-
-                val completeRows = if (singleName == null && (keyColumn == null || valueColumn == null)) {
-                    callCrossCheck(uri, projArgs)
-                } else null
-
-                fun resolveStr(key: String) = result.getString(columns.keys.indexOf(key))
-
-                var filteredEntryCount = 0
-
-                if (completeRows != null) {
-                    for ((id, name, value) in completeRows) {
-                        val (replaced, spoofed) = resolveSetting(caller, database, name)
-
-                        val outValue = if (replaced) {
-                            logD(TAG) { "@spoofSettings SK_QUERY $name in $database replaced for $caller" }
-                            filteredEntryCount++
-                            spoofed
-                        } else {
-                            value
-                        }
-                        if (outValue == null) continue
-
-                        for (col in columns.keys) {
-                            columns[col]!!.add(
-                                when (col) {
-                                    "name" -> name
-                                    "value" -> outValue
-                                    "_id" -> id
-                                    else -> null
-                                }
+                        projArgs?.getString(ContentResolver.QUERY_ARG_SQL_SELECTION)?.let {
+                            findNameMatchFromArgs(
+                                it,
+                                projArgs.getStringArray(
+                                    ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS) ?: emptyArray()
                             )
                         }
                     }
 
-                    if (columns.size == 1 && ("name" in columns || "value" in columns))  {
-                        val present = completeRows.mapTo(HashSet()) { it.second }
+                    val hasName = "name" in projection
+                    val hasValue = "value" in projection
+                    if (!hasName && !hasValue) {
+                        logD(TAG) { "@spoofSettings QUERY-b invalid query: $caller" }
 
+                        return@hookBefore
+                    }
+
+                    hookData.sharedData["caller"] = caller
+                    hookData.sharedData["database"] = segments[0]
+                    hookData.sharedData["origProj"] = projection
+                    hookData.sharedData["singleName"] = singleName
+
+                    logD(TAG) {
+                        "@spoofSettings QUERY-b in $caller: $uri, ${projection.contentToString()}, $projArgs"
+                    }
+
+                    if (!hasName || !hasValue) {
+                        val cols = projection.toMutableSet()
+
+                        if (!hasName) cols += "name"
+                        if (!hasValue) cols += "value"
+
+                        frame.setArgument(uriIdx + 1, cols.toTypedArray())
+                    }
+                },
+                hookAfter = hookAfter@{ _, _, hookData ->
+                    val result = hookData.result as? Cursor ?: return@hookAfter
+
+                    val caller = hookData.sharedData["caller"] as? String ?: return@hookAfter
+                    val database = hookData.sharedData["database"] as? String ?: return@hookAfter
+                    val origProj = hookData.sharedData["origProj"] as? Array<String> ?: return@hookAfter
+                    val singleName = hookData.sharedData["singleName"] as? String
+
+                    val nameIdx = result.getColumnIndex("name")
+                    val valueIdx = result.getColumnIndex("value")
+                    if (nameIdx < 0 || valueIdx < 0) return@hookAfter
+
+                    val columns = linkedMapOf<String, MutableList<Any?>>().apply {
+                        origProj.forEach { put(it, mutableListOf()) }
+                    }
+
+                    var filteredEntryCount = 0
+                    val seenNames = HashSet<String>()
+                    val hadRows = result.count > 0
+                    result.use {
+                        while (it.moveToNext()) {
+                            val name = it.getString(nameIdx) ?: continue
+                            seenNames.add(name)
+                            val (replaced, spoofed) = resolveSetting(caller, database, name)
+                            val outValue = if (replaced) {
+                                logD(TAG) { "@spoofSettings SK_QUERY $name in $database replaced for $caller" }
+                                filteredEntryCount++
+                                spoofed
+                            } else {
+                                it.getString(valueIdx)
+                            }
+
+                            if (outValue == null && singleName != null) continue
+
+                            columns.keys.forEach { key ->
+                                val colVal = when (key) {
+                                    "name" -> name
+                                    "value" -> outValue
+                                    else -> resolveColumnValue(result, key)
+                                }
+
+                                columns[key]?.add(colVal)
+                            }
+                        }
+                    }
+
+                    if (!hadRows && columns.values.firstOrNull()?.isEmpty() != false && singleName != null) {
+                        val (_, spoofed) = resolveSetting(caller, database, singleName)
+                        if (spoofed != null) {
+                            columns.keys.forEach { key ->
+                                val colVal = when (key) {
+                                    "name" -> singleName
+                                    "value" -> spoofed
+                                    "_id" -> PLACEHOLDER_ID
+                                    else -> null
+                                }
+
+                                columns[key]?.add(colVal)
+                            }
+                        }
+                    }
+
+                    if (singleName == null && columns.size == 1 && ("name" in columns || "value" in columns)) {
                         for (name in service.getSpoofedSettingNames(caller, database)) {
-                            if (name in present) continue
-                            val repl = service.getSpoofedSetting(caller, name, database) ?: continue
-                            val value = repl.value ?: continue
+                            if (name in seenNames) continue
+                            val value = service.getSpoofedSetting(caller, name, database)?.value ?: continue
                             columns["name"]?.add(name)
                             columns["value"]?.add(value)
                         }
@@ -147,71 +167,14 @@ class ContentProviderHook : IFrameworkHook {
                         service.increaseSettingsFilterCount(caller, filteredEntryCount)
                     }
 
-                    returnValue.result = buildCursor(columns)
-
-                    return@hookAfter
-                }
-
-                while (result.moveToNext()) {
-                    val name = singleName ?: resolveStr("name") ?: continue
-                    val (replaced, spoofed) = resolveSetting(caller, database, name)
-
-                    val value = if (replaced) {
-                        logD(TAG) { "@spoofSettings QUERY $name in $database replaced for $caller" }
-
-                        filteredEntryCount++
-
-                        spoofed
-                    } else {
-                        resolveStr("value")
-                    }
-
-                    if (value == null) continue
-
-                    keyColumn?.add(name)
-                    valueColumn?.add(value)
-
-                    appendOtherColumns(columns) {
-                        if (it == "_id") {
-                            result.getLong(columns.keys.indexOf(it))
-                        } else {
-                            result.getString(columns.keys.indexOf(it))
-                        }
-                    }
-                }
-
-                if (filteredEntryCount < 1) {
-                    if (!hadRows && singleName != null) {
-                        val (replaced, spoofed) = resolveSetting(caller, database, singleName)
-                        if (replaced && spoofed != null) {
-                            keyColumn?.add(singleName)
-                            valueColumn?.add(spoofed)
-
-                            appendOtherColumns(columns) { if (it == "_id") 1L else null }
-
-                            result.close()
-                            service.increaseSettingsFilterCount(caller)
-
-                            returnValue.result = buildCursor(columns)
-                        }
-
-                        return@hookAfter
-                    }
-
-                    result.moveToFirst()
-                    return@hookAfter
-                }
-
-                result.close()
-                service.increaseSettingsFilterCount(caller, filteredEntryCount)
-
-                returnValue.result = buildCursor(columns)
-            }
+                    hookData.result = buildCursor(columns)
+                },
+            )
 
             hookAfter(
                 CONTENT_PROVIDER_TRANSPORT_CLASS,
                 "call",
-            ) { _, frame, returnValue ->
+            ) { _, frame, hookData ->
                 val args = frame.dumpArgs()
                 val callingApps = getCallingPackages(args)
                 val caller = callingApps.firstOrNull { service.isAnySettingsReplacementsEnabled(it) }
@@ -238,17 +201,17 @@ class ContentProviderHook : IFrameworkHook {
                         if (replacement != null) {
                             logD(TAG) { "@spoofSettings CALL $name in $database replaced for $caller" }
 
-                            val returnVal = returnValue.result as? Bundle
+                            val returnVal = hookData.result as? Bundle
                             (if (returnVal != null) Bundle(returnVal) else Bundle()).apply {
                                 putString(Settings.NameValueTable.VALUE, replacement.value)
-                                returnValue.result = this
+                                hookData.result = this
                             }
 
                             service.increaseSettingsFilterCount(caller)
                         }
                     }
                     "LIST_global", "LIST_secure", "LIST_system" -> {
-                        val returnVal = returnValue.result as? Bundle ?: return@hookAfter
+                        val returnVal = hookData.result as? Bundle ?: return@hookAfter
                         val lines = returnVal.getStringArrayList("result_settings_list") ?: return@hookAfter
 
                         val out = ArrayList<String>(lines.size)
@@ -289,7 +252,7 @@ class ContentProviderHook : IFrameworkHook {
                         if (filteredEntryCount > 0) {
                             service.increaseSettingsFilterCount(caller, filteredEntryCount)
                             returnVal.putStringArrayList("result_settings_list", out)
-                            returnValue.result = returnVal
+                            hookData.result = returnVal
                         }
                     }
                 }
@@ -312,43 +275,17 @@ class ContentProviderHook : IFrameworkHook {
         return (repl != null) to repl?.value
     }
 
-    private inline fun appendOtherColumns(
-        columns: Map<String, MutableList<Any?>>,
-        onOtherCol: (String) -> Any?,
-    ) {
-        if (columns.size > 2) {
-            for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
-                columns[otherCol]!!.add(onOtherCol(otherCol))
-            }
-        }
-    }
-
     @SuppressLint("Range")
-    private fun callCrossCheck(uri: Uri, queryArgs: Bundle?) = binderLocalScope {
-        val query = contentResolver.query(
-            uri,
-            arrayOf("_id", "name", "value"),
-            queryArgs,
-            null
-        ) ?: return@binderLocalScope emptyList()
+    private fun resolveColumnValue(cursor: Cursor, col: String): Any? {
+        val idx = cursor.getColumnIndex(col)
+        if (idx < 0 || cursor.isNull(idx)) return null
 
-        query.use {
-            val idIdx = query.getColumnIndex("_id")
-            val nameIdx = query.getColumnIndex("name")
-            val valIdx = query.getColumnIndex("value")
-
-            fun getStrIfNonNull(idx: Int) =
-                if (idx >= 0 && !query.isNull(idx)) query.getString(idx) else null
-
-            mutableListOf<Triple<Long, String, String>>().apply {
-                while (query.moveToNext()) {
-                    val name = getStrIfNonNull(nameIdx) ?: continue
-                    val value = getStrIfNonNull(valIdx) ?: continue
-                    val id = if (idIdx >= 0) query.getLong(idIdx) else 0L
-
-                    add(Triple(id, name, value))
-                }
-            }
+        return when (cursor.getType(idx)) {
+            Cursor.FIELD_TYPE_INTEGER -> cursor.getLong(idx)
+            Cursor.FIELD_TYPE_STRING  -> cursor.getString(idx)
+            Cursor.FIELD_TYPE_FLOAT   -> cursor.getDouble(idx)
+            Cursor.FIELD_TYPE_BLOB    -> cursor.getBlob(idx)
+            else -> null
         }
     }
 

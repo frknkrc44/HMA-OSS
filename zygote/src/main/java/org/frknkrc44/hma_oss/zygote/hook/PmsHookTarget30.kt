@@ -20,10 +20,10 @@ class PmsHookTarget30 : PmsHookTarget29N30() {
             hookBefore(
                 PACKAGE_MANAGER_SERVICE_CLASS,
                 "getPackageSetting",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyPackageHiding(
                     methodName,
-                    returnValue,
+                    hookData,
                     { Binder.getCallingUid() },
                     { frame.getArgument(1) as? String },
                     ::getPackagesForUidLocal,
@@ -34,10 +34,10 @@ class PmsHookTarget30 : PmsHookTarget29N30() {
             hookBefore(
                 APPS_FILTER_CLASS,
                 "shouldFilterApplication",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyPackageHiding(
                     methodName,
-                    returnValue,
+                    hookData,
                     { frame.getArgument(1) as Int },
                     { getPackageNameFromPackageSettings(frame.getArgument(3)) },
                     ::getPackagesForUidLocal,

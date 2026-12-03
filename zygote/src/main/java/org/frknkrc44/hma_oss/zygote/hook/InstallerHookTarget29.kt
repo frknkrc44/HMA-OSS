@@ -26,15 +26,15 @@ open class InstallerHookTarget29 : InstallerHookTargetBase() {
             hookBefore(
                 pms.javaClass.name,
                 "getInstallerPackageName",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyInstallerHiding(
                     methodName,
                     Binder.getCallingUid(),
                     { frame.getArgument(1) as? String },
                 ) { _, _, ret ->
                     when (ret) {
-                        Constants.FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = VENDING_PACKAGE_NAME
-                        Constants.FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = null
+                        Constants.FAKE_INSTALLATION_SOURCE_USER -> hookData.result = VENDING_PACKAGE_NAME
+                        Constants.FAKE_INSTALLATION_SOURCE_SYSTEM -> hookData.result = null
                     }
                 }
             }
@@ -42,13 +42,13 @@ open class InstallerHookTarget29 : InstallerHookTargetBase() {
             hookAfter(
                 PACKAGE_INSTALLER_SERVICE_CLASS,
                 "getAllSessions",
-            ) { methodName, _, returnValue ->
+            ) { methodName, _, hookData ->
                 val caller = getPackagesForUidLocal(pms).firstOrNull {
                     service.isHookEnabled(it)
                 } ?: return@hookAfter
 
                 @Suppress("UNCHECKED_CAST")
-                val session = returnValue.result as? ParceledListSlice<PackageInstaller.SessionInfo> ?: return@hookAfter
+                val session = hookData.result as? ParceledListSlice<PackageInstaller.SessionInfo> ?: return@hookAfter
                 val filtered = session.list.filterNot {
                     service.shouldHideMultiple(caller,
                         it.appPackageName, it.installerPackageName)
@@ -57,7 +57,7 @@ open class InstallerHookTarget29 : InstallerHookTargetBase() {
                 val filterCount = session.list.size - filtered.size
                 if (filterCount > 0) {
                     logD(TAG) { "@$methodName: $filterCount entries hidden from $caller" }
-                    returnValue.result = ParceledListSlice(filtered)
+                    hookData.result = ParceledListSlice(filtered)
                     service.increasePMFilterCount(caller, filterCount)
                 }
             }

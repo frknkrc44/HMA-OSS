@@ -46,16 +46,16 @@ class InstallerHookTarget30 : InstallerHookTarget29() {
             hookBefore(
                 pms.javaClass.name,
                 "getInstallSourceInfo",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyInstallerHiding(
                     methodName,
                     Binder.getCallingUid(),
                     { frame.getArgument(1) as? String }
                 ) { caller, callingUser, ret ->
                     when (ret) {
-                        FAKE_INSTALLATION_SOURCE_USER -> returnValue.result =
+                        FAKE_INSTALLATION_SOURCE_USER -> hookData.result =
                             fakeUserPackageInstallSourceInfo(caller, callingUser)
-                        FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result =
+                        FAKE_INSTALLATION_SOURCE_SYSTEM -> hookData.result =
                             fakeSystemPackageInstallSourceInfo
                     }
                 }

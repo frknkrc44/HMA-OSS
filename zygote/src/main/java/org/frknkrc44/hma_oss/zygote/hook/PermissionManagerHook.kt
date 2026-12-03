@@ -44,14 +44,14 @@ class PermissionManagerHook : PmsHookTargetBase() {
             hookAfter(
                 arrayOf(ACTIVITY_MANAGER_SERVICE_CLASS),
                 arrayOf("checkPermissionForDevice", "checkPermission")
-            ) { methodName, frame, returnValue ->
-                if ((returnValue.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAfter
+            ) { methodName, frame, hookData ->
+                if ((hookData.result as? Int) != PackageManager.PERMISSION_GRANTED) return@hookAfter
                 val permissionName = frame.getArgument(1) as? String ?: return@hookAfter
                 val targetUid = frame.getArgument(3) as? Int ?: return@hookAfter
 
                 applyPackageHidingLambda(
                     methodName,
-                    returnValue,
+                    hookData,
                     { Binder.getCallingUid() },
                     { getPackagesForUidLocal(pms, targetUid).firstOrNull() },
                     ::getPackagesForUidLocal,
@@ -64,8 +64,8 @@ class PermissionManagerHook : PmsHookTargetBase() {
             hookAfter(
                 PERMISSION_MANAGER_SERVICE_CLASS,
                 "checkUidPermission",
-            ) { methodName, frame, returnValue ->
-                if (returnValue.result == PackageManager.PERMISSION_DENIED) return@hookAfter
+            ) { methodName, frame, hookData ->
+                if (hookData.result == PackageManager.PERMISSION_DENIED) return@hookAfter
 
                 val args = frame.dumpArgs()
                 val permissionName = args.firstOrNullWithType<String>() ?: return@hookAfter
@@ -73,7 +73,7 @@ class PermissionManagerHook : PmsHookTargetBase() {
 
                 applyPackageHidingLambda(
                     methodName,
-                    returnValue,
+                    hookData,
                     {
                         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
                             args[4] as? Int

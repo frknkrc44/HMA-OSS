@@ -43,9 +43,9 @@ class ActivityHook : IFrameworkHook {
             hookAfter(
                 aPRFClazz,
                 "applyPostResolutionFilter",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 @Suppress("UNCHECKED_CAST") // I know what I do
-                val list = returnValue.result as? List<ResolveInfo>
+                val list = hookData.result as? List<ResolveInfo>
                 if (list.isNullOrEmpty()) return@hookAfter
 
                 val callingUid = frame.dumpArgs().firstWithType<Int>()
@@ -70,7 +70,7 @@ class ActivityHook : IFrameworkHook {
 
                     val removed = list.size - filteredList.size
                     if (removed > 0) {
-                        returnValue.result = filteredList
+                        hookData.result = filteredList
 
                         // one ui uses the list it passed in instead of the returned one,
                         // so drop the entries from that object too
@@ -94,7 +94,7 @@ class ActivityHook : IFrameworkHook {
                         hookBefore(
                             ACTIVITY_STARTER_CLASS,
                             "executeRequest",
-                        ) { _, frame, returnValue ->
+                        ) { _, frame, hookData ->
                             val request = frame.getArgument(1) ?: return@hookBefore
                             val caller = getObjectField(request, "callingPackage") as? String ?: return@hookBefore
                             val intent = getObjectField(request, "intent") as? Intent ?: return@hookBefore
@@ -102,7 +102,7 @@ class ActivityHook : IFrameworkHook {
 
                             if (service.shouldHideActivityLaunch(caller, targetApp)) {
                                 logD(TAG) { "@executeRequest: insecure query from $caller, target: ${intent.component}" }
-                                returnValue.result = fakeReturnCode
+                                hookData.result = fakeReturnCode
                                 service.increaseALFilterCount(caller)
                             }
                         }
@@ -110,7 +110,7 @@ class ActivityHook : IFrameworkHook {
                         hookBefore(
                             ACTIVITY_STARTER_CLASS,
                             "startActivity",
-                        ) { _, frame, returnValue ->
+                        ) { _, frame, hookData ->
                             val args = frame.dumpArgs()
                             val caller = args.firstOrNullWithType<String>() ?: return@hookBefore
                             val intent = args.firstOrNullWithType<Intent>() ?: return@hookBefore
@@ -118,7 +118,7 @@ class ActivityHook : IFrameworkHook {
 
                             if (service.shouldHideActivityLaunch(caller, targetApp)) {
                                 logD(TAG) { "@startActivity: insecure query from $caller, target: ${intent.component}" }
-                                returnValue.result = fakeReturnCode
+                                hookData.result = fakeReturnCode
                                 service.increaseALFilterCount(caller)
                             }
                         }
@@ -127,7 +127,7 @@ class ActivityHook : IFrameworkHook {
                     hookBefore(
                         ACTIVITY_STARTER_CLASS,
                         "execute",
-                    ) { _, frame, returnValue ->
+                    ) { _, frame, hookData ->
                         val request = getObjectField(frame.thisObject, "mRequest") ?: return@hookBefore
                         val caller = getObjectField(request, "callingPackage") as? String ?: return@hookBefore
                         val intent = getObjectField(request, "intent") as? Intent ?: return@hookBefore
@@ -135,7 +135,7 @@ class ActivityHook : IFrameworkHook {
 
                         if (service.shouldHideActivityLaunch(caller, targetApp)) {
                             logD(TAG) { "@executeRequest: insecure query from $caller, target: ${intent.component}" }
-                            returnValue.result = fakeReturnCode
+                            hookData.result = fakeReturnCode
                             service.increaseALFilterCount(caller)
                         }
                     }

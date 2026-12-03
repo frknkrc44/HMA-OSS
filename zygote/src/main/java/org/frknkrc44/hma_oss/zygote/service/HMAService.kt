@@ -468,14 +468,14 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             if (it.database == database) names.add(it.name)
         }
 
-        appConfig.applySettingTemplates.forEach {
-            t -> config.settingsTemplates[t]?.settingsList?.forEach {
+        appConfig.applySettingTemplates.forEach { template ->
+            config.settingsTemplates[template]?.settingsList?.forEach {
                 if (it.database == database) names.add(it.name)
             }
         }
 
-        appConfig.applySettingsPresets.forEach {
-            p -> SettingsPresets.instance.getPresetByName(p)?.settingsKVPairs?.forEach {
+        appConfig.applySettingsPresets.forEach { preset ->
+            SettingsPresets.instance.getPresetByName(preset)?.settingsKVPairs?.forEach {
                 if (it.database == database) names.add(it.name)
             }
         }

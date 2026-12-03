@@ -13,9 +13,9 @@ class AccountManagerHook : IFrameworkHook {
             hookAfter(
                 ACCOUNT_MANAGER_SERVICE_CLASS,
                 "getAuthenticatorTypes",
-            ) { methodName, _, returnValue ->
+            ) { methodName, _, hookData ->
                 @Suppress("UNCHECKED_CAST")
-                val result = returnValue.result as? Array<AuthenticatorDescription> ?: return@hookAfter
+                val result = hookData.result as? Array<AuthenticatorDescription> ?: return@hookAfter
                 val caller = getPackagesForUidLocal(pms).firstOrNull {
                     service.isHookEnabled(it)
                 } ?: return@hookAfter
@@ -27,7 +27,7 @@ class AccountManagerHook : IFrameworkHook {
                 val filterCount = result.size - filtered.size
                 if (filterCount > 0) {
                     logD(TAG) { "@$methodName: $filterCount entries hidden from $caller" }
-                    returnValue.result = filtered.toTypedArray()
+                    hookData.result = filtered.toTypedArray()
                     service.increasePMFilterCount(caller, filterCount)
                 }
             }

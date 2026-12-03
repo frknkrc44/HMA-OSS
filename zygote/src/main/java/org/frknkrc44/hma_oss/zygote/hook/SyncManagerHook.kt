@@ -14,13 +14,13 @@ class SyncManagerHook : IFrameworkHook {
             hookAfter(
                 SYNC_MANAGER_CLASS,
                 "getSyncAdapterTypes",
-            ) { methodName, _, returnValue ->
+            ) { methodName, _, hookData ->
                 val caller = getPackagesForUidLocal(pms).firstOrNull {
                     service.isHookEnabled(it)
                 } ?: return@hookAfter
 
                 @Suppress("UNCHECKED_CAST")
-                val result = returnValue.result as? Array<SyncAdapterType> ?: return@hookAfter
+                val result = hookData.result as? Array<SyncAdapterType> ?: return@hookAfter
 
                 val filtered = result.filterNot {
                     val packageName = callMethod(it, "getPackageName") as? String
@@ -29,7 +29,7 @@ class SyncManagerHook : IFrameworkHook {
 
                 val filterCount = result.size - filtered.size
                 if (filterCount > 0) {
-                    returnValue.result = filtered.toTypedArray()
+                    hookData.result = filtered.toTypedArray()
                     logD(TAG) { "@$methodName: $filterCount entries hidden from $caller" }
                     service.increasePMFilterCount(caller, filterCount)
                 }

@@ -22,10 +22,10 @@ class PmsHookTarget34 : PmsHookTarget33() {
             hookAfter(
                 arrayOf(PACKAGE_MANAGER_SERVICE_CLASS),
                 arrayOf("getArchivedPackageInternal", "getArchivedPackage"),
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyPackageHiding(
                     methodName,
-                    returnValue,
+                    hookData,
                     { Binder.getCallingUid() },
                     { frame.getArgument(1) as? String },
                     ::getPackagesForUidLocal,

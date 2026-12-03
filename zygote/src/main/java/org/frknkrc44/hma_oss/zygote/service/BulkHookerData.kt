@@ -2,9 +2,11 @@ package org.frknkrc44.hma_oss.zygote.service
 
 import com.v7878.vmtools.HookTransformer
 
-class ReturnValue(initialValue: Any? = null) {
+class HookData(initialValue: Any? = null) {
     var replace: Boolean = false
         private set
+
+    val sharedData = mutableMapOf<String, Any?>()
 
     var result: Any? = initialValue
         set(newValue) {

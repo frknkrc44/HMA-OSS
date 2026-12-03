@@ -4,7 +4,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
 import com.v7878.unsafe.invoke.EmulatedStackFrame
-import org.frknkrc44.hma_oss.zygote.service.ReturnValue
+import org.frknkrc44.hma_oss.zygote.service.HookData
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.callMethodWithTypes
@@ -72,7 +72,7 @@ class BroadcastHook : IFrameworkHook {
     private fun enqueueBroadcastLocked(
         methodName: String,
         frame: EmulatedStackFrame,
-        @Suppress("unused") returnValue: ReturnValue,
+        @Suppress("unused") hookData: HookData,
     ) {
         val record = frame.getArgument(1) ?: return
         val caller = getObjectField(record, "callerPackage") as? String ?: return

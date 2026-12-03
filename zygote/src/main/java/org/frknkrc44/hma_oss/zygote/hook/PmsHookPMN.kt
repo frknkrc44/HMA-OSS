@@ -14,14 +14,14 @@ class PmsHookPMN : IFrameworkHook {
             hookAfter(
                 pmn!!.javaClass.name,
                 "getNamesForUids",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 val callers = getPackagesForUidLocal(pms)
                 if (callers.isEmpty()) return@hookAfter
 
                 val uids = frame.getArgument(1) as? IntArray ?: return@hookAfter
 
                 @Suppress("UNCHECKED_CAST")
-                val names = returnValue.result as? Array<String?> ?: return@hookAfter
+                val names = hookData.result as? Array<String?> ?: return@hookAfter
 
                 logD(TAG) {
                     "@$methodName: ${callers.contentToString()} requested info, " +

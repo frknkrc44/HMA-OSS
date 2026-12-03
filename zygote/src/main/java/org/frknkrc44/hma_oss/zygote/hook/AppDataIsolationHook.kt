@@ -181,7 +181,7 @@ class AppDataIsolationHook : IFrameworkHook {
                 hookAfter(
                     PROCESS_LIST_CLASS,
                     "needsStorageDataIsolation",
-                ) { _, frame, returnValue ->
+                ) { _, frame, hookData ->
                     if (config.altVoldAppDataIsolation) {
                         val app = frame.firstArgWithSimpleName("ProcessRecord")!!
                         val uid = runCatching {
@@ -212,17 +212,17 @@ class AppDataIsolationHook : IFrameworkHook {
                                 getBooleanField(app, "appZygote", processRecordIntClass)
                             }
 
-                            logD(TAG) { "@needsStorageDataIsolation $uid and ${apps.contentToString()} - $processName value without override: ${returnValue.result}, mount node: $mountNode, isolated: $isolated, appZygote: $appZygote" }
+                            logD(TAG) { "@needsStorageDataIsolation $uid and ${apps.contentToString()} - $processName value without override: ${hookData.result}, mount node: $mountNode, isolated: $isolated, appZygote: $appZygote" }
                         }
 
                         // Do not isolate this module for safety
                         if (apps.contains(BuildConfig.APP_PACKAGE_NAME)) {
-                            returnValue.result = false
+                            hookData.result = false
                             return@hookAfter
                         }
 
                         if (apps.any { service.isAppDataIsolationExcluded(it) }) {
-                            returnValue.result = false
+                            hookData.result = false
                             return@hookAfter
                         }
 
@@ -231,7 +231,7 @@ class AppDataIsolationHook : IFrameworkHook {
                             logD(TAG) { "@needsStorageDataIsolation $uid and ${apps.contentToString()} - isSystemApp: $isSystemApp" }
 
                             if (isSystemApp) {
-                                returnValue.result = false
+                                hookData.result = false
                                 return@hookAfter
                             }
                         }

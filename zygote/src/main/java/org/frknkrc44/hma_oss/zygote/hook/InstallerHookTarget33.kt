@@ -56,7 +56,7 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
             hookBefore(
                 COMPUTER_ENGINE_CLASS,
                 "isCallerInstallerOfRecord",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 val args = frame.dumpArgs()
                 val callingUid = args.lastWithType<Int>()
 
@@ -77,8 +77,8 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
                     }
                 ) { _, _, ret ->
                     when (ret) {
-                        FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = callingUid == psPackageInfo?.applicationInfo?.uid
-                        FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = false
+                        FAKE_INSTALLATION_SOURCE_USER -> hookData.result = callingUid == psPackageInfo?.applicationInfo?.uid
+                        FAKE_INSTALLATION_SOURCE_SYSTEM -> hookData.result = false
                     }
                 }
             }
@@ -86,15 +86,15 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
             hookBefore(
                 COMPUTER_ENGINE_CLASS,
                 "getInstallSourceInfo",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyInstallerHiding(
                     methodName,
                     Binder.getCallingUid(),
                     { frame.getArgument(1) as? String }
                 ) { caller, callingUser, ret ->
                     when (ret) {
-                        FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = fakeUserPackageInstallSourceInfo(caller, callingUser)
-                        FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = fakeSystemPackageInstallSourceInfo
+                        FAKE_INSTALLATION_SOURCE_USER -> hookData.result = fakeUserPackageInstallSourceInfo(caller, callingUser)
+                        FAKE_INSTALLATION_SOURCE_SYSTEM -> hookData.result = fakeSystemPackageInstallSourceInfo
                     }
                 }
             }
@@ -102,15 +102,15 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
             hookBefore(
                 COMPUTER_ENGINE_CLASS,
                 "getInstallerPackageName",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyInstallerHiding(
                     methodName,
                     Binder.getCallingUid(),
                     { frame.dumpArgs().firstOrNullWithType() },
                 ) { _, _, ret ->
                     when (ret) {
-                        FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = VENDING_PACKAGE_NAME
-                        FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = null
+                        FAKE_INSTALLATION_SOURCE_USER -> hookData.result = VENDING_PACKAGE_NAME
+                        FAKE_INSTALLATION_SOURCE_SYSTEM -> hookData.result = null
                     }
                 }
             }

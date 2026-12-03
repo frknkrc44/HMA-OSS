@@ -38,15 +38,15 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
                 hookBefore(
                     pmn!!.javaClass.name,
                     "getInstallerForPackage",
-                ) { methodName, frame, returnValue ->
+                ) { methodName, frame, hookData ->
                     applyInstallerHiding(
                         methodName,
                         Binder.getCallingUid(),
                         { frame.getArgument(1) as? String },
                     ) { _, _, ret ->
                         when (ret) {
-                            Constants.FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = VENDING_PACKAGE_NAME
-                            Constants.FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = "preload"
+                            Constants.FAKE_INSTALLATION_SOURCE_USER -> hookData.result = VENDING_PACKAGE_NAME
+                            Constants.FAKE_INSTALLATION_SOURCE_SYSTEM -> hookData.result = "preload"
                         }
                     }
                 }

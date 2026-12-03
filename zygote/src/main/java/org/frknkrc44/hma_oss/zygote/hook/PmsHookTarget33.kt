@@ -39,10 +39,10 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                 hookAfter(
                     COMPUTER_ENGINE_CLASS,
                     "generatePackageInfo",
-                ) { methodName, frame, returnValue ->
+                ) { methodName, frame, hookData ->
                     applyPackageHiding(
                         methodName,
-                        returnValue,
+                        hookData,
                         { Binder.getCallingUid() },
                         { getPackageNameFromPackageSettings(frame.getArgument(1)) },
                         ::getPackagesForUidLocal,
@@ -53,10 +53,10 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                 hookBefore(
                     COMPUTER_ENGINE_CLASS,
                     "addPackageHoldingPermissions",
-                ) { methodName, frame, returnValue ->
+                ) { methodName, frame, hookData ->
                     applyPackageHiding(
                         methodName,
-                        returnValue,
+                        hookData,
                         { Binder.getCallingUid() },
                         { getPackageNameFromPackageSettings(frame.getArgument(2)) },
                         ::getPackagesForUidLocal,
@@ -68,12 +68,12 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
             hookAfter(
                 COMPUTER_ENGINE_CLASS,
                 "getPackageInfoInternal",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 val args = frame.dumpArgs()
 
                 applyPackageHiding(
                     methodName,
-                    returnValue,
+                    hookData,
                     { args.firstOrNullWithType() },
                     { args.firstOrNullWithType() },
                     ::getPackagesForUidLocal,
@@ -84,12 +84,12 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
             hookAfter(
                 COMPUTER_ENGINE_CLASS,
                 "getApplicationInfoInternal",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 val args = frame.dumpArgs()
 
                 applyPackageHiding(
                     methodName,
-                    returnValue,
+                    hookData,
                     { args.firstOrNullWithType() },
                     { args.firstOrNullWithType() },
                     ::getPackagesForUidLocal,
@@ -100,10 +100,10 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
             hookBefore(
                 APPS_FILTER_IMPL_CLASS,
                 "shouldFilterApplication",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyPackageHiding(
                     methodName,
-                    returnValue,
+                    hookData,
                     { frame.getArgument(2) as? Int },
                     { getPackageNameFromPackageSettings(frame.getArgument(4)) },
                     { _, it ->

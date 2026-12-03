@@ -33,9 +33,9 @@ class UsageStatsHook : IFrameworkHook {
             hookAfter(
                 USAGE_STATS_BINDER_SERVICE_CLASS,
                 "queryUsageStats",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 @Suppress("UNCHECKED_CAST")
-                val result = returnValue.result as? ParceledListSlice<UsageStats> ?: return@hookAfter
+                val result = hookData.result as? ParceledListSlice<UsageStats> ?: return@hookAfter
 
                 val args = frame.dumpArgs()
                 val caller = args.lastOrNullWithType<String>() ?: return@hookAfter
@@ -56,7 +56,7 @@ class UsageStatsHook : IFrameworkHook {
 
                     service.increasePMFilterCount(caller, count)
 
-                    returnValue.result = ParceledListSlice(filtered)
+                    hookData.result = ParceledListSlice(filtered)
                 }
             }
 
@@ -65,8 +65,8 @@ class UsageStatsHook : IFrameworkHook {
                 hookAfter(
                     USAGE_STATS_BINDER_SERVICE_CLASS,
                     helperMethod,
-                ) { methodName, frame, returnValue ->
-                    val result = returnValue.result as? UsageEvents ?: return@hookAfter
+                ) { methodName, frame, hookData ->
+                    val result = hookData.result as? UsageEvents ?: return@hookAfter
                     val args = frame.dumpArgs()
 
                     applyUsageEventsHiding(
@@ -80,8 +80,8 @@ class UsageStatsHook : IFrameworkHook {
                 hookAfter(
                     USAGE_STATS_BINDER_SERVICE_CLASS,
                     "queryEvents",
-                ) { methodName, frame, returnValue ->
-                    val result = returnValue.result as? UsageEvents ?: return@hookAfter
+                ) { methodName, frame, hookData ->
+                    val result = hookData.result as? UsageEvents ?: return@hookAfter
                     val args = frame.dumpArgs()
 
                     applyUsageEventsHiding(
@@ -94,8 +94,8 @@ class UsageStatsHook : IFrameworkHook {
                     hookAfter(
                         USAGE_STATS_BINDER_SERVICE_CLASS,
                         "queryEventsWithFilter",
-                    ) { methodName, frame, returnValue ->
-                        val result = returnValue.result as? UsageEvents ?: return@hookAfter
+                    ) { methodName, frame, hookData ->
+                        val result = hookData.result as? UsageEvents ?: return@hookAfter
                         val args = frame.dumpArgs()
 
                         applyUsageEventsHiding(
@@ -108,8 +108,8 @@ class UsageStatsHook : IFrameworkHook {
                 hookAfter(
                     USAGE_STATS_BINDER_SERVICE_CLASS,
                     "queryEventsForUser",
-                ) { methodName, frame, returnValue ->
-                    val result = returnValue.result as? UsageEvents ?: return@hookAfter
+                ) { methodName, frame, hookData ->
+                    val result = hookData.result as? UsageEvents ?: return@hookAfter
                     val args = frame.dumpArgs()
 
                     applyUsageEventsHiding(
@@ -122,8 +122,8 @@ class UsageStatsHook : IFrameworkHook {
             hookAfter(
                 USAGE_STATS_BINDER_SERVICE_CLASS,
                 "queryEventsForPackageForUser",
-            ) { methodName, frame, returnValue ->
-                val result = returnValue.result as? UsageEvents ?: return@hookAfter
+            ) { methodName, frame, hookData ->
+                val result = hookData.result as? UsageEvents ?: return@hookAfter
                 val args = frame.dumpArgs()
 
                 applyUsageEventsHiding(
@@ -135,7 +135,7 @@ class UsageStatsHook : IFrameworkHook {
             hookAfter(
                 USAGE_STATS_BINDER_SERVICE_CLASS,
                 "getAppStandbyBucket",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 val caller = getPackagesForUidLocal(pms).firstOrNull {
                     service.isHookEnabled(it)
                 } ?: return@hookAfter
@@ -147,7 +147,7 @@ class UsageStatsHook : IFrameworkHook {
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
                     logD(TAG) { "@$methodName: insecure query from $caller" }
                     service.increasePMFilterCount(caller)
-                    returnValue.throwable =
+                    hookData.throwable =
                         IllegalArgumentException("Cannot get standby bucket for non existent package ($query)")
                 }
             }
@@ -155,9 +155,9 @@ class UsageStatsHook : IFrameworkHook {
             hookAfter(
                 USAGE_STATS_BINDER_SERVICE_CLASS,
                 "getAppStandbyBuckets",
-            ) { methodName, _, returnValue ->
+            ) { methodName, _, hookData ->
                 @Suppress("UNCHECKED_CAST") // I know what I do
-                val result = returnValue.result as? ParceledListSlice<AppStandbyInfo> ?: return@hookAfter
+                val result = hookData.result as? ParceledListSlice<AppStandbyInfo> ?: return@hookAfter
                 val list = result.list
                 if (list.isEmpty()) return@hookAfter
 
@@ -175,14 +175,14 @@ class UsageStatsHook : IFrameworkHook {
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
                     logD(TAG) { "@$methodName: $count entries hidden from $caller" }
                     service.increasePMFilterCount(caller, count)
-                    returnValue.result = ParceledListSlice(filtered)
+                    hookData.result = ParceledListSlice(filtered)
                 }
             }
 
             hookAfter(
                 USAGE_STATS_BINDER_SERVICE_CLASS,
                 "isAppInactive",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 val caller = getPackagesForUidLocal(pms).firstOrNull {
                     service.isHookEnabled(it)
                 } ?: return@hookAfter
@@ -194,7 +194,7 @@ class UsageStatsHook : IFrameworkHook {
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
                     logD(TAG) { "@$methodName: insecure query from $caller" }
                     service.increasePMFilterCount(caller)
-                    returnValue.result = false
+                    hookData.result = false
                 }
             }
         }

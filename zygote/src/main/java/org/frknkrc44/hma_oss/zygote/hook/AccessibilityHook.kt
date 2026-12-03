@@ -19,12 +19,12 @@ class AccessibilityHook : IFrameworkHook {
                 hookAfter(
                     ACCESSIBILITY_SERVICE_CLASS,
                     "getInstalledAccessibilityServiceList",
-                ) { methodName, _, returnValue ->
+                ) { methodName, _, hookData ->
                     val callingApps = ServiceUtils.getPackagesForUidLocal(pms)
                     if (callingApps.isEmpty()) return@hookAfter
 
                     @Suppress("UNCHECKED_CAST")
-                    val returnedList = returnValue.result as? List<AccessibilityServiceInfo> ?: return@hookAfter
+                    val returnedList = hookData.result as? List<AccessibilityServiceInfo> ?: return@hookAfter
 
                     val caller = callingApps.firstOrNull { callerIsSpoofed(it) } ?: return@hookAfter
 
@@ -35,7 +35,7 @@ class AccessibilityHook : IFrameworkHook {
                     val count = returnedList.size - newList.size
                     if (count > 0) {
                         logD(TAG) { "@$methodName returning filtered list for ${callingApps.contentToString()}" }
-                        returnValue.result = newList
+                        hookData.result = newList
                     }
                 }
             }
@@ -43,7 +43,7 @@ class AccessibilityHook : IFrameworkHook {
             hookBefore(
                 ACCESSIBILITY_SERVICE_CLASS,
                 "getEnabledAccessibilityServiceList",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 val callingApps = ServiceUtils.getPackagesForUidLocal(pms)
                 if (callingApps.isEmpty()) return@hookBefore
 
@@ -52,7 +52,7 @@ class AccessibilityHook : IFrameworkHook {
                     logD(TAG) { "@$methodName returning empty list for ${callingApps.contentToString()}" }
 
                     val returnedList = java.util.ArrayList<AccessibilityServiceInfo>()
-                    returnValue.result = if ("Parcel" in frame.returnType.simpleName) {
+                    hookData.result = if ("Parcel" in frame.returnType.simpleName) {
                         ParceledListSlice(returnedList)
                     } else {
                         returnedList
@@ -63,13 +63,13 @@ class AccessibilityHook : IFrameworkHook {
             hookBefore(
                 ACCESSIBILITY_SERVICE_CLASS,
                 "addClient",
-            ) { _, _, returnValue ->
+            ) { _, _, hookData ->
                 val callingApps = ServiceUtils.getPackagesForUidLocal(pms)
                 if (callingApps.isEmpty()) return@hookBefore
 
                 val caller = callingApps.firstOrNull { callerIsSpoofed(it) }
                 if (caller != null) {
-                    returnValue.result = 0L
+                    hookData.result = 0L
                 }
             }
         }
