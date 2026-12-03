@@ -4,7 +4,9 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
+import icu.nullptr.hidemyapplist.ui.util.dpToPx
 import icu.nullptr.hidemyapplist.ui.view.AppItemView
+import org.frknkrc44.hma_oss.R
 
 abstract class BaseSettingsPTAdapter() : RecyclerView.Adapter<BaseSettingsPTAdapter.ViewHolder>() {
     abstract val items: List<ReplacementItem>
@@ -30,9 +32,21 @@ abstract class BaseSettingsPTAdapter() : RecyclerView.Adapter<BaseSettingsPTAdap
             (itemView as AppItemView).apply {
                 binding.icon.isVisible = false
                 binding.label.text = item.name
-                binding.enabled.isVisible = true
-                binding.enabled.text = item.database
+                with(binding.enabled) {
+                    isVisible = true
+                    text = item.database
+                    if (item.connectToHook) {
+                        compoundDrawablePadding = 8.dpToPx.toInt()
+                        setCompoundDrawablesWithIntrinsicBounds(
+                            0,
+                            0,
+                            R.drawable.plug_connect_24px,
+                            0,
+                        )
+                    }
+                }
                 binding.packageName.text = item.value ?: "null"
+
                 binding.root.setOnClickListener { onItemClick(item) }
             }
         }

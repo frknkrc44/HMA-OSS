@@ -32,6 +32,9 @@ object ZygoteConstants {
     const val PERMISSION_MANAGER_SERVICE_CLASS = "com.android.server.pm.permission.PermissionManagerService"
     const val DEVICE_POLICY_MANAGER_CLASS = "com.android.server.devicepolicy.DevicePolicyManagerService"
     const val DP_OWNERS_CLASS = "com.android.server.devicepolicy.Owners"
+    const val ACCOUNT_MANAGER_SERVICE_CLASS = "com.android.server.accounts.AccountManagerService"
+    const val SYNC_MANAGER_CLASS = "com.android.server.content.SyncManager"
+    const val PACKAGE_INSTALLER_SERVICE_CLASS = "com.android.server.pm.PackageInstallerService"
 
     const val CONSTRUCTOR_METHOD_NAME = "<init>"
 

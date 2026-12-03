@@ -23,7 +23,7 @@ class InputMethodPreset : BasePreset(NAME) {
             Settings.Secure.ENABLED_INPUT_METHODS,
             null,
             Constants.SETTINGS_SECURE,
-            connectedHook = NAME,
+            connectToHook = true,
         )
     )
 }

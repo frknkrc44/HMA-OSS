@@ -2,6 +2,8 @@ package org.frknkrc44.hma_oss.zygote.hook
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.pm.ParceledListSlice
+import android.os.Build
+import icu.nullptr.hidemyapplist.common.Utils.getPackageName
 import icu.nullptr.hidemyapplist.common.settings_presets.AccessibilityPreset
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils
@@ -13,6 +15,31 @@ class AccessibilityHook : IFrameworkHook {
 
     override fun load() {
         hooker.apply {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                hookAfter(
+                    ACCESSIBILITY_SERVICE_CLASS,
+                    "getInstalledAccessibilityServiceList",
+                ) { methodName, _, returnValue ->
+                    val callingApps = ServiceUtils.getPackagesForUidLocal(pms)
+                    if (callingApps.isEmpty()) return@hookAfter
+
+                    @Suppress("UNCHECKED_CAST")
+                    val returnedList = returnValue.result as? List<AccessibilityServiceInfo> ?: return@hookAfter
+
+                    val caller = callingApps.firstOrNull { callerIsSpoofed(it) } ?: return@hookAfter
+
+                    val newList = returnedList.filterNot { accInfo ->
+                        service.shouldHide(caller, accInfo.resolveInfo.getPackageName())
+                    }
+
+                    val count = returnedList.size - newList.size
+                    if (count > 0) {
+                        logD(TAG) { "@$methodName returning filtered list for ${callingApps.contentToString()}" }
+                        returnValue.result = newList
+                    }
+                }
+            }
+
             hookBefore(
                 ACCESSIBILITY_SERVICE_CLASS,
                 "getEnabledAccessibilityServiceList",
