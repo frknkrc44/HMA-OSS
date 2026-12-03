@@ -140,7 +140,11 @@ class ContentProviderHook : IFrameworkHook {
 
                             if (columns.size > 2) {
                                 for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
-                                    columns[otherCol]!!.add(null)
+                                    if (otherCol == "_id") {
+                                        columns[otherCol]!!.add("1")
+                                    } else {
+                                        columns[otherCol]!!.add(null)
+                                    }
                                 }
                             }
 

@@ -5,6 +5,8 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStats
 import android.content.pm.ParceledListSlice
 import android.os.Build
+import com.v7878.unsafe.AndroidUnsafe
+import com.v7878.unsafe.Reflection.fieldOffset
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.lastOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
@@ -21,6 +23,10 @@ class UsageStatsHook : IFrameworkHook {
 
     @PublishedApi
     internal val lastFilteredApp: AtomicReference<String?> = AtomicReference(null)
+
+    private val mEventCountOffset by lazy {
+        fieldOffset(UsageEvents::class.java, "mEventCount")
+    }
 
     override fun load() {
         hooker.apply {
@@ -172,6 +178,25 @@ class UsageStatsHook : IFrameworkHook {
                     returnValue.result = ParceledListSlice(filtered)
                 }
             }
+
+            hookAfter(
+                USAGE_STATS_BINDER_SERVICE_CLASS,
+                "isAppInactive",
+            ) { methodName, frame, returnValue ->
+                val caller = getPackagesForUidLocal(pms).firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAfter
+
+                val query = frame.dumpArgs().firstOrNullWithType<String>() ?: return@hookAfter
+
+                if (service.shouldHide(caller, query)) {
+                    val last = lastFilteredApp.getAndSet(caller)
+                    if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
+                    logD(TAG) { "@$methodName: insecure query from $caller" }
+                    service.increasePMFilterCount(caller)
+                    returnValue.result = false
+                }
+            }
         }
     }
 
@@ -187,12 +212,24 @@ class UsageStatsHook : IFrameworkHook {
         val isHookEnabled = service.isHookEnabled(caller)
         if (!isHookEnabled) return
 
-        val filtered = eventsList.filterTo(mutableListOf()) {
-            !service.shouldHide(caller, it.packageName)
+        val pool = (getObjectField(events, "mStringPool") as? Array<String> ?: emptyArray()).toMutableSet()
+        val poolToRemove = mutableSetOf<String>()
+        val filtered = eventsList.filterNotTo(mutableListOf()) { event ->
+            (service.shouldHide(caller, event.packageName)).apply {
+                if (this) poolToRemove.add(event.packageName)
+            }
         }
 
         val count = eventsList.size - filtered.size
         if (count > 0) {
+            if (poolToRemove.isNotEmpty()) {
+                poolToRemove.forEach { remover ->
+                    pool.removeAll { item ->
+                        item == remover || item.startsWith("${remover}/")
+                    }
+                }
+            }
+
             val last = lastFilteredApp.getAndSet(caller)
             if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
             logD(TAG) { "@$methodName: $count entries hidden from $caller" }
@@ -200,6 +237,8 @@ class UsageStatsHook : IFrameworkHook {
             service.increasePMFilterCount(caller, count)
 
             setObjectField(events, "mEventsToWrite", filtered)
+            AndroidUnsafe.putInt(events, mEventCountOffset, filtered.size)
+            setObjectField(events, "mStringPool", pool.toTypedArray())
         }
     }
 }
