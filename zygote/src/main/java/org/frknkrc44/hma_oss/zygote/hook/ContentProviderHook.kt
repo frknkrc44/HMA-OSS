@@ -40,10 +40,9 @@ class ContentProviderHook : IFrameworkHook {
                 "query",
             ) { _, frame, returnValue ->
                 val args = frame.dumpArgs()
-                val callingApps = getCallingPackages(args)
-
-                val caller = callingApps.firstOrNull { service.isAnySettingsReplacementsEnabled(it) }
-                if (caller == null) return@hookAfter
+                val caller = getCallingPackages(args).firstOrNull {
+                    service.isAnySettingsReplacementsEnabled(it)
+                } ?: return@hookAfter
 
                 val uriIdx = args.indexOfFirst { it is Uri }
                 if (uriIdx < 0) return@hookAfter
@@ -71,7 +70,7 @@ class ContentProviderHook : IFrameworkHook {
                 }
 
                 logD(TAG) {
-                    "@spoofSettings QUERY in ${callingApps.contentToString()}: $uri, ${projection?.contentToString()}, $projArgs"
+                    "@spoofSettings QUERY in $caller: $uri, ${projection?.contentToString()}, $projArgs"
                 }
 
                 val database = segments[0]
@@ -103,28 +102,18 @@ class ContentProviderHook : IFrameworkHook {
                     callCrossCheck(uri, projArgs)
                 } else null
 
-                fun resolveKey(key: String): String? {
-                    val index = columns.keys.indexOf(key)
-                    if (index >= 0) return result.getString(index)
-
-                    return when(key) {
-                        "name" -> keyColumn?.get(result.position) as? String
-                        "value" -> valueColumn?.get(result.position) as? String
-                        else -> null
-                    }
-                }
+                fun resolveStr(key: String) = result.getString(columns.keys.indexOf(key))
 
                 var filteredEntryCount = 0
 
                 if (completeRows != null) {
                     for ((id, name, value) in completeRows) {
-                        val dbName = getOverriddenDatabaseName(database, name)
-                        val replacement = service.getSpoofedSetting(caller, name, dbName)
+                        val (replaced, spoofed) = resolveSetting(caller, database, name)
 
-                        val outValue = if (replacement != null) {
+                        val outValue = if (replaced) {
                             logD(TAG) { "@spoofSettings SK_QUERY $name in $database replaced for $caller" }
                             filteredEntryCount++
-                            replacement.value
+                            spoofed
                         } else {
                             value
                         }
@@ -146,31 +135,23 @@ class ContentProviderHook : IFrameworkHook {
                         service.increaseSettingsFilterCount(caller, filteredEntryCount)
                     }
 
-                    val size = columns.values.firstOrNull()?.size ?: 0
-                    returnValue.result = MatrixCursor(columns.keys.toTypedArray(), size).apply {
-                        for (i in 0 until size) {
-                            val inner = mutableListOf<Any?>()
-                            columns.values.forEach { inner.add(it[i]) }
-                            addRow(inner)
-                        }
-                    }
+                    returnValue.result = buildCursor(columns)
 
                     return@hookAfter
                 }
 
                 while (result.moveToNext()) {
-                    val name = singleName ?: resolveKey("name") ?: continue
+                    val name = singleName ?: resolveStr("name") ?: continue
+                    val (replaced, spoofed) = resolveSetting(caller, database, name)
 
-                    val dbName = getOverriddenDatabaseName(database, name)
-                    val replacement = service.getSpoofedSetting(caller, name, dbName)
-                    val value = if (replacement != null) {
+                    val value = if (replaced) {
                         logD(TAG) { "@spoofSettings QUERY $name in $database replaced for $caller" }
 
                         filteredEntryCount++
 
-                        replacement.value
+                        spoofed
                     } else {
-                        resolveKey("value")
+                        resolveStr("value")
                     }
 
                     if (value == null) continue
@@ -178,48 +159,28 @@ class ContentProviderHook : IFrameworkHook {
                     keyColumn?.add(name)
                     valueColumn?.add(value)
 
-                    if (columns.size > 2) {
-                        for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
-                            val other = if (otherCol == "_id") {
-                                result.getLong(columns.keys.indexOf(otherCol))
-                            } else {
-                                result.getString(columns.keys.indexOf(otherCol))
-                            }
-
-                            columns[otherCol]!!.add(other)
+                    appendOtherColumns(columns) {
+                        if (it == "_id") {
+                            result.getLong(columns.keys.indexOf(it))
+                        } else {
+                            result.getString(columns.keys.indexOf(it))
                         }
                     }
                 }
 
                 if (filteredEntryCount < 1) {
                     if (!hadRows && singleName != null) {
-                        val dbName = getOverriddenDatabaseName(database, singleName)
-                        val replacement = service.getSpoofedSetting(caller, singleName, dbName)
-                        if (replacement?.value != null) {
-                            keyColumn?.add(replacement.name)
-                            valueColumn?.add(replacement.value)
+                        val (replaced, spoofed) = resolveSetting(caller, database, singleName)
+                        if (replaced && spoofed != null) {
+                            keyColumn?.add(singleName)
+                            valueColumn?.add(spoofed)
 
-                            if (columns.size > 2) {
-                                for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
-                                    if (otherCol == "_id") {
-                                        columns[otherCol]!!.add("1")
-                                    } else {
-                                        columns[otherCol]!!.add(null)
-                                    }
-                                }
-                            }
+                            appendOtherColumns(columns) { if (it == "_id") 1L else null }
 
                             result.close()
                             service.increaseSettingsFilterCount(caller)
 
-                            returnValue.result = MatrixCursor(columns.keys.toTypedArray(), columns.size).apply {
-                                val size = columns.values.firstOrNull()?.size ?: 0
-                                for (i in 0 ..< size) {
-                                    val inner = mutableListOf<Any?>()
-                                    columns.values.forEach { inner.add(it[i]) }
-                                    addRow(inner)
-                                }
-                            }
+                            returnValue.result = buildCursor(columns)
                         }
 
                         return@hookAfter
@@ -232,17 +193,7 @@ class ContentProviderHook : IFrameworkHook {
                 result.close()
                 service.increaseSettingsFilterCount(caller, filteredEntryCount)
 
-                returnValue.result = MatrixCursor(columns.keys.toTypedArray(), columns.size).apply {
-                    val size = columns.values.firstOrNull()?.size ?: 0
-                    for (i in 0 ..< size) {
-                        val innerList = mutableListOf<Any?>()
-                        columns.values.forEach { colVal ->
-                            innerList.add(colVal[i])
-                        }
-
-                        addRow(innerList)
-                    }
-                }
+                returnValue.result = buildCursor(columns)
             }
 
             hookAfter(
@@ -317,6 +268,32 @@ class ContentProviderHook : IFrameworkHook {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private fun buildCursor(columns: Map<String, MutableList<Any?>>): MatrixCursor {
+        val size = columns.values.firstOrNull()?.size ?: 0
+        return MatrixCursor(columns.keys.toTypedArray(), size).apply {
+            for (i in 0 until size) {
+                addRow(columns.values.map { it[i] })
+            }
+        }
+    }
+
+    private fun resolveSetting(caller: String, database: String, name: String): Pair<Boolean, String?> {
+        val dbName = getOverriddenDatabaseName(database, name)
+        val repl = service.getSpoofedSetting(caller, name, dbName)
+        return (repl != null) to repl?.value
+    }
+
+    private inline fun appendOtherColumns(
+        columns: Map<String, MutableList<Any?>>,
+        onOtherCol: (String) -> Any?,
+    ) {
+        if (columns.size > 2) {
+            for (otherCol in columns.keys.filter { it !in NV_PAIR }) {
+                columns[otherCol]!!.add(onOtherCol(otherCol))
             }
         }
     }
