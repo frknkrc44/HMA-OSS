@@ -8,7 +8,7 @@ import android.os.Build
 import android.provider.Settings
 import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
-import com.v7878.unsafe.invoke.EmulatedStackFrame
+import android.view.inputmethod.InputMethodSubtype
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.Utils.getCallingUser
 import icu.nullptr.hidemyapplist.common.Utils.getPackageUidCompat
@@ -196,14 +196,37 @@ class ImmHook : IFrameworkHook {
                 subtypeHook(methodName, returnValue)
             }
 
-            hookBefore(
+            hookAfter(
                 arrayOf(IMM_SERVICE_CLASS, IMM_IMPL_CLASS),
                 arrayOf(
                     "getEnabledInputMethodSubtypeListInternal",
                     "getEnabledInputMethodSubtypeList"
                 )
             ) { methodName, frame, returnValue ->
-                subtypeListHook(methodName, frame, returnValue)
+                val caller = getPackagesForUidLocal(pms).firstOrNull {
+                    callerIsSpoofed(it)
+                } ?: return@hookAfter
+
+                logD(TAG) { "@$methodName: spoofed input method subtype for $caller" }
+
+                val imiId = frame.getArgument(1) as? String ?: return@hookAfter
+                val pkg = imiId.substringBefore('/')
+
+                if (service.shouldHide(caller, pkg)) {
+                    val list = emptyList<InputMethodSubtype>()
+
+                    val returnType = frame.returnType
+                    returnValue.result = if (returnType.simpleName == "InputMethodSubtypeSafeList") {
+                        returnType.getDeclaredMethod(
+                            "create",
+                            List::class.java,
+                        ).apply { isAccessible = true }.invoke(null, list)
+                    } else {
+                        list
+                    }
+
+                    service.increaseSettingsFilterCount(caller)
+                }
             }
         }
     }
@@ -244,48 +267,6 @@ class ImmHook : IFrameworkHook {
 
             returnValue.result = enabled?.firstOrNull()
                 ?: if (fakeIMInfo.subtypeCount > 0) fakeIMInfo.getSubtypeAt(0) else null
-
-            service.increaseSettingsFilterCount(caller)
-        }
-    }
-
-    private fun subtypeListHook(
-        methodName: String,
-        frame: EmulatedStackFrame,
-        returnValue: ReturnValue
-    ) {
-        val callingApps = getPackagesForUidLocal(pms)
-
-        val caller = callingApps.firstOrNull { callerIsSpoofed(it) }
-        if (caller != null) {
-            logD(TAG) { "@$methodName: spoofed input method subtype for ${callingApps.contentToString()}" }
-
-            val returnType = frame.returnType
-            val fakeIMInfo = getFakeInputMethodInfo(caller)
-            val list = buildSet {
-                if (fakeIMInfo.subtypeCount > 0) {
-                    for (i in 0 until fakeIMInfo.subtypeCount) {
-                        add(fakeIMInfo.getSubtypeAt(i))
-                    }
-                }
-
-                imManager?.enabledInputMethodList?.forEach {
-                    if (it.subtypeCount > 0) {
-                        for (i in 0 until it.subtypeCount) {
-                            add(it.getSubtypeAt(i))
-                        }
-                    }
-                }
-            }.toList()
-
-            returnValue.result = if (returnType.simpleName == "InputMethodSubtypeSafeList") {
-                returnType.getDeclaredMethod(
-                    "create",
-                    List::class.java,
-                ).apply { isAccessible = true }.invoke(null, list)
-            } else {
-                list
-            }
 
             service.increaseSettingsFilterCount(caller)
         }
