@@ -216,18 +216,19 @@ class UsageStatsHook : IFrameworkHook {
         val poolToRemove = mutableSetOf<String>()
         val filtered = eventsList.filterNotTo(mutableListOf()) { event ->
             (service.shouldHide(caller, event.packageName)).apply {
-                if (this) poolToRemove.add(event.packageName)
+                if (this) {
+                    poolToRemove.add(event.packageName)
+                    event.className?.let { poolToRemove.add(it) }
+                    event.getTaskRootPackage()?.let { poolToRemove.add(it) }
+                    event.getTaskRootClass()?.let { poolToRemove.add(it) }
+                }
             }
         }
 
         val count = eventsList.size - filtered.size
         if (count > 0) {
             if (poolToRemove.isNotEmpty()) {
-                poolToRemove.forEach { remover ->
-                    pool.removeAll { item ->
-                        item == remover || item.startsWith("${remover}/")
-                    }
-                }
+                pool.removeAll(poolToRemove)
             }
 
             val last = lastFilteredApp.getAndSet(caller)
@@ -241,4 +242,10 @@ class UsageStatsHook : IFrameworkHook {
             setObjectField(events, "mStringPool", pool.toTypedArray())
         }
     }
+
+    private fun UsageEvents.Event.getTaskRootPackage() =
+        getObjectField(this, "mTaskRootPackage") as? String
+
+    private fun UsageEvents.Event.getTaskRootClass() =
+        getObjectField(this, "mTaskRootClass") as? String
 }
