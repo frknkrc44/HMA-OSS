@@ -85,16 +85,12 @@ class ContentProviderHook : IFrameworkHook {
                                 it is Bundle && listOf(
                                     ContentResolver.QUERY_ARG_SQL_SELECTION,
                                     ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
-                                    ContentResolver.QUERY_ARG_SQL_SORT_ORDER,
                                     ContentResolver.QUERY_ARG_LIMIT,
                                     ContentResolver.QUERY_ARG_OFFSET
                                 ).any(it::containsKey)
                         ) || (
                                 // string check for selection
                                 !(it as? String).isNullOrEmpty()
-                        ) || (
-                                // sortOrder check for selection
-                                !(args.getOrNull(uriIdx + 4) as? String).isNullOrEmpty()
                         )
                     }
 
@@ -170,9 +166,9 @@ class ContentProviderHook : IFrameworkHook {
 
                             rows.add(names.map { key ->
                                 when (key) {
-                                    KEY_NAME  -> name
+                                    KEY_NAME -> name
                                     KEY_VALUE -> outValue
-                                    else    -> resolveColumnValue(result, key)
+                                    else -> resolveColumnValue(result, key)
                                 }
                             }.toMutableList())
                         }
@@ -183,10 +179,10 @@ class ContentProviderHook : IFrameworkHook {
                         if (spoofed != null) {
                             rows.add(names.map { key ->
                                 when (key) {
-                                    KEY_NAME  -> singleName
+                                    KEY_NAME -> singleName
                                     KEY_VALUE -> spoofed
-                                    KEY_ID   -> PLACEHOLDER_ID
-                                    else    -> null
+                                    KEY_ID -> PLACEHOLDER_ID
+                                    else -> null
                                 }
                             }.toMutableList())
 
@@ -194,17 +190,23 @@ class ContentProviderHook : IFrameworkHook {
                         }
                     }
 
-                    val isSplit = (names.size == 1 && (KEY_NAME in names || KEY_VALUE in names)) ||
-                            (names.size == 2 && KEY_NAME in names && KEY_VALUE in names)
-                    if (singleName == null && isSplit && !hasSelection) {
+                    val canAppend = names.any { it == KEY_ID || it == KEY_NAME || it == KEY_VALUE }
+                    if (singleName == null && canAppend && !hasSelection) {
+                        val idIndex = names.indexOf(KEY_ID)
+                        var lastId = if (idIndex >= 0) {
+                            rows.maxOfOrNull { (it[idIndex] as? Number)?.toLong() ?: 0L } ?: 0L
+                        } else 0L
+
                         for (name in service.getSpoofedSettingNames(caller, database)) {
                             if (name in seenNames) continue
                             val value = service.getSpoofedSetting(caller, name, database)?.value ?: continue
+                            val id = if (idIndex >= 0) ++lastId else null
                             rows.add(names.map { key ->
                                 when (key) {
-                                    KEY_NAME  -> name
+                                    KEY_NAME -> name
                                     KEY_VALUE -> value
-                                    else    -> null
+                                    KEY_ID -> id
+                                    else -> null
                                 }
                             }.toMutableList())
 

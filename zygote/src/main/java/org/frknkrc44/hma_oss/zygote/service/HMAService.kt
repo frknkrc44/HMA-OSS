@@ -458,28 +458,32 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         return null
     }
 
-    fun getSpoofedSettingNames(caller: String?, database: String): List<String> {
-        if (caller == null) return emptyList()
-        val appConfig = getScope(caller) ?: return emptyList()
+    fun getSpoofedSettingNames(caller: String?, database: String): Set<String> {
+        if (caller == null) return emptySet()
         val config = getConfig()
-        val names = LinkedHashSet<String>()
+        val appConfig = config.scope[caller] ?: return emptySet()
 
-        appConfig.extraSettings.settingsList.forEach {
-            if (it.database == database) names.add(it.name)
-        }
+        return dataHolder.spoofedSettingNamesCache.computeIfAbsent("$caller|$database") {
+            val names = LinkedHashSet<String>()
 
-        appConfig.applySettingTemplates.forEach { template ->
-            config.settingsTemplates[template]?.settingsList?.forEach {
+            appConfig.extraSettings.settingsList.forEach {
                 if (it.database == database) names.add(it.name)
             }
-        }
 
-        appConfig.applySettingsPresets.forEach { preset ->
-            SettingsPresets.instance.getPresetByName(preset)?.settingsKVPairs?.forEach {
-                if (it.database == database) names.add(it.name)
+            appConfig.applySettingTemplates.forEach { template ->
+                config.settingsTemplates[template]?.settingsList?.forEach {
+                    if (it.database == database) names.add(it.name)
+                }
             }
+
+            appConfig.applySettingsPresets.forEach { preset ->
+                SettingsPresets.instance.getPresetByName(preset)?.settingsKVPairs?.forEach {
+                    if (it.database == database) names.add(it.name)
+                }
+            }
+
+            names
         }
-        return names.toList()
     }
 
     fun isAppInGMSIgnoredPackages(caller: String, query: String) =
@@ -662,7 +666,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             }
 
             // clear uid cache
-            dataHolder.clearUidCache()
+            dataHolder.clearCaches()
 
             config.set(newConfig)
 
@@ -972,7 +976,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         var cache = getConfig()
         if (cache != loading) {
             loading.cleanRemnantsFromConfig()
-            dataHolder.clearUidCache()
+            dataHolder.clearCaches()
             config.set(loading)
             cache = loading
         }

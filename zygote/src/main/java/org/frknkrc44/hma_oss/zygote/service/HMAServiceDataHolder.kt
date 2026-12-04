@@ -13,6 +13,8 @@ class HMAServiceDataHolder {
 
     private val uidHideCache = ConcurrentHashMap<Int, UidEntry>()
 
+    val spoofedSettingNamesCache = ConcurrentHashMap<String, Set<String>>()
+
     @Volatile
     var presetCache = PresetCache()
         internal set
@@ -55,7 +57,10 @@ class HMAServiceDataHolder {
         }.queries.add(query)
     }
 
-    fun clearUidCache() = uidHideCache.clear()
+    fun clearCaches() {
+        uidHideCache.clear()
+        spoofedSettingNamesCache.clear()
+    }
 
     fun increaseFilterCount(
         uid: Int?,
