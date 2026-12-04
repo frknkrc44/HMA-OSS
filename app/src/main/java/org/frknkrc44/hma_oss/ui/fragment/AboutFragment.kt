@@ -126,6 +126,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             addDevItem(this, R.drawable.cont_fk, "frknkrc44", "HMA-OSS Developer", "https://github.com/frknkrc44", "https://github.com/sponsors/frknkrc44")
             addDevItem(this, R.drawable.cont_oukaromf, "OukaroMF", "HMA-OSS Alt Icon Designer", "https://github.com/OukaroMF")
             addDevItem(this, R.drawable.cont_chunqiu, "longze", "HMA-OSS Contributor")
+            addDevItem(this, R.drawable.cont_zaptyp, "Silvarkyy", "HMA-OSS Contributor", "https://github.com/Zaptyp")
         }
 
         // Original HMA devs
