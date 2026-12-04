@@ -52,10 +52,6 @@ class ContentProviderHook : IFrameworkHook {
                     val segments = uri.pathSegments.ifEmpty { return@hookBefore }
 
                     val projection = args[uriIdx + 1] as? Array<String>
-                    if (projection != null && projection.size != projection.toSet().size) {
-                        logD(TAG) { "@spoofSettings QUERY-b duplicate projection: $caller, ${projection.contentToString()}" }
-                        return@hookBefore
-                    }
                     val projArgs = args[uriIdx + 2] as? Bundle
 
                     val singleName = if (segments.size >= 2) {
@@ -70,8 +66,9 @@ class ContentProviderHook : IFrameworkHook {
                         }
                     }
 
-                    val hasName = projection == null || "name" in projection
-                    val hasValue = projection == null || "value" in projection
+                    val isNoKeysSpecified = projection.isNullOrEmpty()
+                    val hasName = isNoKeysSpecified || "name" in projection
+                    val hasValue = isNoKeysSpecified || "value" in projection
                     if (!hasName && !hasValue) {
                         logD(TAG) { "@spoofSettings QUERY-b invalid query: $caller" }
 
@@ -80,7 +77,7 @@ class ContentProviderHook : IFrameworkHook {
 
                     hookData.sharedData["caller"] = caller
                     hookData.sharedData["database"] = segments[0]
-                    hookData.sharedData["origProj"] = projection
+                    hookData.sharedData["origProj"] = if (isNoKeysSpecified) null else projection
                     hookData.sharedData["singleName"] = singleName
 
                     logD(TAG) {
@@ -88,7 +85,7 @@ class ContentProviderHook : IFrameworkHook {
                     }
 
                     if (projection != null && (!hasName || !hasValue)) {
-                        val cols = projection.toMutableSet()
+                        val cols = projection.toMutableList()
 
                         if (!hasName) cols += "name"
                         if (!hasValue) cols += "value"
@@ -109,9 +106,8 @@ class ContentProviderHook : IFrameworkHook {
                     val valueIdx = result.getColumnIndex("value")
                     if (nameIdx < 0 || valueIdx < 0) return@hookAfter
 
-                    val columns = linkedMapOf<String, MutableList<Any?>>().apply {
-                        origProj.forEach { put(it, mutableListOf()) }
-                    }
+                    val names = origProj.toList()
+                    val rows = ArrayList<MutableList<Any?>>()
 
                     var filteredEntryCount = 0
                     val seenNames = HashSet<String>()
@@ -129,45 +125,46 @@ class ContentProviderHook : IFrameworkHook {
                                 it.getString(valueIdx)
                             }
 
-                            if (outValue == null && (singleName != null || "_id" !in columns)) continue
+                            if (outValue == null && (singleName != null || "_id" !in names)) continue
 
-                            columns.keys.forEach { key ->
-                                val colVal = when (key) {
-                                    "name" -> name
+                            rows.add(names.map { key ->
+                                when (key) {
+                                    "name"  -> name
                                     "value" -> outValue
-                                    else -> resolveColumnValue(result, key)
+                                    else    -> resolveColumnValue(result, key)
                                 }
-
-                                columns[key]?.add(colVal)
-                            }
+                            }.toMutableList())
                         }
                     }
 
-                    if (!hadRows && columns.values.firstOrNull()?.isEmpty() != false && singleName != null) {
+                    if (!hadRows && rows.isEmpty() && singleName != null) {
                         val (_, spoofed) = resolveSetting(caller, database, singleName)
                         if (spoofed != null) {
-                            columns.keys.forEach { key ->
-                                val colVal = when (key) {
-                                    "name" -> singleName
+                            rows.add(names.map { key ->
+                                when (key) {
+                                    "name"  -> singleName
                                     "value" -> spoofed
-                                    "_id" -> PLACEHOLDER_ID
-                                    else -> null
+                                    "_id"   -> PLACEHOLDER_ID
+                                    else    -> null
                                 }
-
-                                columns[key]?.add(colVal)
-                            }
+                            }.toMutableList())
 
                             filteredEntryCount++
                         }
                     }
 
-                    val isSplit = columns.size == 1 || (columns.size == 2 && "name" in columns && "value" in columns)
+                    val isSplit = names.size == 1 || (names.size == 2 && "name" in names && "value" in names)
                     if (singleName == null && isSplit) {
                         for (name in service.getSpoofedSettingNames(caller, database)) {
                             if (name in seenNames) continue
                             val value = service.getSpoofedSetting(caller, name, database)?.value ?: continue
-                            columns["name"]?.add(name)
-                            columns["value"]?.add(value)
+                            rows.add(names.map { key ->
+                                when (key) {
+                                    "name"  -> name
+                                    "value" -> value
+                                    else    -> null
+                                }
+                            }.toMutableList())
 
                             filteredEntryCount++
                         }
@@ -178,7 +175,7 @@ class ContentProviderHook : IFrameworkHook {
                         service.increaseSettingsFilterCount(caller, filteredEntryCount)
                     }
 
-                    hookData.result = buildCursor(columns)
+                    hookData.result = buildCursor(names, rows)
                 },
             )
 
@@ -271,14 +268,10 @@ class ContentProviderHook : IFrameworkHook {
         }
     }
 
-    private fun buildCursor(columns: Map<String, MutableList<Any?>>): MatrixCursor {
-        val size = columns.values.firstOrNull()?.size ?: 0
-        return MatrixCursor(columns.keys.toTypedArray(), size).apply {
-            for (i in 0 until size) {
-                addRow(columns.values.map { it[i] })
-            }
+    private fun buildCursor(names: List<String>, rows: List<List<Any?>>) =
+        MatrixCursor(names.toTypedArray(), rows.size).apply {
+            rows.forEach { addRow(it) }
         }
-    }
 
     private fun resolveSetting(caller: String, database: String, name: String): Pair<Boolean, String?> {
         val dbName = getOverriddenDatabaseName(database, name)
