@@ -50,6 +50,10 @@ class AppDataIsolationHook : IFrameworkHook {
         (!PropertyUtils.isVoldAppDataIsolationEnabled && it.altVoldAppDataIsolation)
     }
 
+    private val shouldSkipLegacyObbMigration get() =
+        !PropertyUtils.isVoldAppDataIsolationEnabled &&
+        (SystemProperties.get(FIRST_API_LEVEL_PROP).toIntOrNull() ?: 0) < Build.VERSION_CODES.Q
+
     @SuppressLint("PrivateApi")
     override fun load() {
         if (!isAltIsolationEnabled) return
@@ -265,27 +269,14 @@ class AppDataIsolationHook : IFrameworkHook {
                 }
             }
 
-            // On devices with first_api_level < 29, forcing mVoldAppDataIsolationEnabled triggers
-            // StorageManagerService -> migrateLegacyObbData() after vold bind-mounts Android/obb.
-            // On modern Android, /data/media is labeled media_userdir_file, so SELinux denies
-            // rmdir /data/media/obb; the script then runs rm -rf /data/media/0/Android/obb, leaving
-            // /storage/emulated/0/Android/obb bind-mounted to a deleted inode (ENOENT on tmpfs mount).
-            if (!PropertyUtils.isVoldAppDataIsolationEnabled &&
-                (SystemProperties.get(FIRST_API_LEVEL_PROP)?.toIntOrNull() ?: 0) < Build.VERSION_CODES.Q
-            ) {
+            if (shouldSkipLegacyObbMigration) {
                 hookBefore(
                     INSTALLER_CLASS,
                     "migrateLegacyObbData",
-                    0,
                 ) { _, frame, returnValue ->
                     if (config.altVoldAppDataIsolation && !voldHookSkipped) {
-                        returnValue.result = if (frame.returnType == Boolean::class.javaPrimitiveType) {
-                            true
-                        } else {
-                            null
-                        }
-
-                        logI(TAG) { "Installer - Skipped legacy OBB data migration" }
+                        returnValue.result = if (frame.returnType == Boolean::class.javaPrimitiveType) true else null
+                        logI(TAG) { "Installer - Legacy OBB migration is skipped" }
                     }
                 }
             }
