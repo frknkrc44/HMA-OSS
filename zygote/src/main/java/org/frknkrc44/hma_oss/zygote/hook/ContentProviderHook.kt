@@ -51,7 +51,11 @@ class ContentProviderHook : IFrameworkHook {
 
                     val segments = uri.pathSegments.ifEmpty { return@hookBefore }
 
-                    val projection = args[uriIdx + 1] as? Array<String> ?: return@hookBefore
+                    val projection = args[uriIdx + 1] as? Array<String>
+                    if (projection != null && projection.size != projection.toSet().size) {
+                        logD(TAG) { "@spoofSettings QUERY-b duplicate projection: $caller, ${projection.contentToString()}" }
+                        return@hookBefore
+                    }
                     val projArgs = args[uriIdx + 2] as? Bundle
 
                     val singleName = if (segments.size >= 2) {
@@ -66,8 +70,8 @@ class ContentProviderHook : IFrameworkHook {
                         }
                     }
 
-                    val hasName = "name" in projection
-                    val hasValue = "value" in projection
+                    val hasName = projection == null || "name" in projection
+                    val hasValue = projection == null || "value" in projection
                     if (!hasName && !hasValue) {
                         logD(TAG) { "@spoofSettings QUERY-b invalid query: $caller" }
 
@@ -83,7 +87,7 @@ class ContentProviderHook : IFrameworkHook {
                         "@spoofSettings QUERY-b in $caller: $uri, ${projection.contentToString()}, $projArgs"
                     }
 
-                    if (!hasName || !hasValue) {
+                    if (projection != null && (!hasName || !hasValue)) {
                         val cols = projection.toMutableSet()
 
                         if (!hasName) cols += "name"
@@ -97,7 +101,8 @@ class ContentProviderHook : IFrameworkHook {
 
                     val caller = hookData.sharedData["caller"] as? String ?: return@hookAfter
                     val database = hookData.sharedData["database"] as? String ?: return@hookAfter
-                    val origProj = hookData.sharedData["origProj"] as? Array<String> ?: return@hookAfter
+                    val origProj = hookData.sharedData["origProj"] as? Array<String>
+                        ?: Array(result.columnCount) { result.getColumnName(it) }
                     val singleName = hookData.sharedData["singleName"] as? String
 
                     val nameIdx = result.getColumnIndex("name")
@@ -124,7 +129,7 @@ class ContentProviderHook : IFrameworkHook {
                                 it.getString(valueIdx)
                             }
 
-                            if (outValue == null && singleName != null) continue
+                            if (outValue == null && (singleName != null || "_id" !in columns)) continue
 
                             columns.keys.forEach { key ->
                                 val colVal = when (key) {
@@ -154,7 +159,8 @@ class ContentProviderHook : IFrameworkHook {
                         }
                     }
 
-                    if (singleName == null && columns.size == 1 && ("name" in columns || "value" in columns)) {
+                    val isSplit = columns.size == 1 || (columns.size == 2 && "name" in columns && "value" in columns)
+                    if (singleName == null && isSplit) {
                         for (name in service.getSpoofedSettingNames(caller, database)) {
                             if (name in seenNames) continue
                             val value = service.getSpoofedSetting(caller, name, database)?.value ?: continue
