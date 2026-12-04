@@ -2,14 +2,13 @@ package org.frknkrc44.hma_oss.zygote.hook
 
 import android.content.pm.ServiceInfo
 import android.os.Build
-import android.os.ProcessParams
-import com.v7878.unsafe.ArtMethodUtils
 import com.v7878.unsafe.invoke.EmulatedStackFrame
 import icu.nullptr.hidemyapplist.common.Constants
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.lastOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
+import org.frknkrc44.hma_oss.zygote.util.ProcessParamsWrapper
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.isAppDataIsolationEnabled
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgTypes
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
@@ -124,23 +123,18 @@ class ZygoteHook : IFrameworkHook {
      * This method is added on Android 17 QPR3 Beta 1
      */
     private fun hookIntoZygoteProcessModern(frame: EmulatedStackFrame, args: Array<Any?>) {
-        val processParams = args[1] as ProcessParams
+        val processParams = ProcessParamsWrapper(args[1])
 
         val caller = processParams.packageName
         val isHookEnabled = service.isHookEnabled(caller)
         if (!isHookEnabled) return
 
-        fun makeProcessParamsBuilder(): ProcessParams.Builder {
-            val constructor = ProcessParams.Builder::class.java
-                .getDeclaredConstructor(ProcessParams::class.java)
-            ArtMethodUtils.makeExecutablePublic(constructor)
-            return (constructor.newInstance(processParams) as ProcessParams.Builder).apply {
-                // they don't set zygotePolicyFlags in that constructor, so an override maybe required
-                setZygotePolicyFlags(processParams.zygotePolicyFlags)
-            }
+        fun makeProcessParamsBuilder() = processParams.newBuilder().apply {
+            // they don't set zygotePolicyFlags in that constructor, so an override maybe required
+            setZygotePolicyFlags(processParams.zygotePolicyFlags)
         }
 
-        var builder: ProcessParams.Builder? = null
+        var builder: ProcessParamsWrapper.Builder? = null
 
         if (forceMountData && !systemApps.contains(caller) &&
             processParams.targetSdkVersion < Build.VERSION_CODES.R && processParams.isTopApp) {
