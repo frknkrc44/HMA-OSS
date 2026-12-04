@@ -7,6 +7,7 @@ object ZygoteConstants {
     const val PACKAGE_MANAGER_SERVICE_CLASS = "com.android.server.pm.PackageManagerService"
     const val PMS_COMPUTER_TRACKER_CLASS = $$"com.android.server.pm.PackageManagerService$ComputerTracker"
     const val PMS_COMPUTER_ENGINE_CLASS = $$"com.android.server.pm.PackageManagerService$ComputerEngine"
+    const val PMS_IPACKAGE_MANAGER_IMPL_CLASS = $$"com.android.server.pm.PackageManagerService$IPackageManagerImpl"
     const val APPS_FILTER_CLASS = "com.android.server.pm.AppsFilter"
     const val APPS_FILTER_IMPL_CLASS = "com.android.server.pm.AppsFilterImpl"
     const val STORAGE_MANAGER_SERVICE_CLASS = "com.android.server.StorageManagerService"
@@ -35,6 +36,7 @@ object ZygoteConstants {
     const val ACCOUNT_MANAGER_SERVICE_CLASS = "com.android.server.accounts.AccountManagerService"
     const val SYNC_MANAGER_CLASS = "com.android.server.content.SyncManager"
     const val PACKAGE_INSTALLER_SERVICE_CLASS = "com.android.server.pm.PackageInstallerService"
+    const val INSTALLER_CLASS = "com.android.server.pm.Installer"
 
     const val CONSTRUCTOR_METHOD_NAME = "<init>"
 

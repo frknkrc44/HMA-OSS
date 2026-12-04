@@ -6,6 +6,7 @@ import androidx.annotation.RequiresApi
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_MANAGER_SERVICE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PMS_IPACKAGE_MANAGER_IMPL_CLASS
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class PmsHookTarget34 : PmsHookTarget33() {
@@ -18,9 +19,10 @@ class PmsHookTarget34 : PmsHookTarget33() {
         hooker.apply {
             // AOSP exploit - https://github.com/aosp-mirror/platform_frameworks_base/commit/5bc482bd99ea18fe0b4064d486b29d5ae2d65139
             // Only 14 QPR2+ has this method
-            // UPDATE: Samsung adds getArchivedPackage instead of getArchivedPackageInternal
+            // UPDATE: Samsung (One UI 7 / R8) inlines getArchivedPackageInternal into
+            // PackageManagerService$IPackageManagerImpl.getArchivedPackage
             hookAfter(
-                arrayOf(PACKAGE_MANAGER_SERVICE_CLASS),
+                arrayOf(PACKAGE_MANAGER_SERVICE_CLASS, PMS_IPACKAGE_MANAGER_IMPL_CLASS),
                 arrayOf("getArchivedPackageInternal", "getArchivedPackage"),
             ) { methodName, frame, hookData ->
                 applyPackageHiding(
