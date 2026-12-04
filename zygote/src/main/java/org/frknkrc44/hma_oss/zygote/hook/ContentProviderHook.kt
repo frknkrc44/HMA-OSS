@@ -23,7 +23,7 @@ class ContentProviderHook : IFrameworkHook {
     override val TAG = "ContentProviderHook"
 
     private companion object {
-        const val PLACEHOLDER_ID = 1L
+        const val SYNTHETIC_SETTING_ID_BASE = 2_000_000L
         val ARG_SEL_REGEX = Regex("""(?i)(?<![\w.$])(\w+)\s*==?\s*\?""")
         val LITERAL_SEL_REGEX = Regex(
         """(?i)(?<![\w.$])(\w+)\s*==?\s*(?:'((?:[^']|'')*)'|"((?:[^"]|"")*)")"""
@@ -177,11 +177,20 @@ class ContentProviderHook : IFrameworkHook {
                     if (!hadRows && rows.isEmpty() && singleName != null) {
                         val (_, spoofed) = resolveSetting(caller, database, singleName)
                         if (spoofed != null) {
+                            val id = if (KEY_ID in names) {
+                                dataHolder.getOrPutSyntheticSettingId(caller, database, singleName) {
+                                    SYNTHETIC_SETTING_ID_BASE + 1 +
+                                            service.getSpoofedSettingNames(caller, database)
+                                                .indexOf(singleName)
+                                                .coerceAtLeast(0)
+                                }
+                            } else null
+
                             rows.add(names.map { key ->
                                 when (key) {
                                     KEY_NAME -> singleName
                                     KEY_VALUE -> spoofed
-                                    KEY_ID -> PLACEHOLDER_ID
+                                    KEY_ID -> id
                                     else -> null
                                 }
                             }.toMutableList())
@@ -193,14 +202,20 @@ class ContentProviderHook : IFrameworkHook {
                     val canAppend = names.any { it == KEY_ID || it == KEY_NAME || it == KEY_VALUE }
                     if (singleName == null && canAppend && !hasSelection) {
                         val idIndex = names.indexOf(KEY_ID)
-                        var lastId = if (idIndex >= 0) {
-                            rows.maxOfOrNull { (it[idIndex] as? Number)?.toLong() ?: 0L } ?: 0L
-                        } else 0L
+                        val spoofedNames = service.getSpoofedSettingNames(caller, database)
+                        val baseMax = if (idIndex >= 0)
+                            rows.maxOfOrNull { (it[idIndex] as? Number)?.toLong() ?: 0L }
+                                ?: SYNTHETIC_SETTING_ID_BASE
+                        else 0L
 
-                        for (name in service.getSpoofedSettingNames(caller, database)) {
+                        for (name in spoofedNames) {
                             if (name in seenNames) continue
                             val value = service.getSpoofedSetting(caller, name, database)?.value ?: continue
-                            val id = if (idIndex >= 0) ++lastId else null
+                            val id = if (idIndex >= 0)
+                                dataHolder.getOrPutSyntheticSettingId(caller, database, name) {
+                                    baseMax + 1 + spoofedNames.indexOf(name)
+                                }
+                            else null
                             rows.add(names.map { key ->
                                 when (key) {
                                     KEY_NAME -> name

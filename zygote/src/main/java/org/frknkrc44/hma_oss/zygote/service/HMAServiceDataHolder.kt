@@ -14,6 +14,7 @@ class HMAServiceDataHolder {
     private val uidHideCache = ConcurrentHashMap<Int, UidEntry>()
 
     val spoofedSettingNamesCache = ConcurrentHashMap<String, Set<String>>()
+    val syntheticIdsCache = ConcurrentHashMap<String, Long>()
 
     @Volatile
     var presetCache = PresetCache()
@@ -60,6 +61,7 @@ class HMAServiceDataHolder {
     fun clearCaches() {
         uidHideCache.clear()
         spoofedSettingNamesCache.clear()
+        syntheticIdsCache.clear()
     }
 
     fun increaseFilterCount(
@@ -113,5 +115,15 @@ class HMAServiceDataHolder {
 
     fun getDetailedFilterStats() = synchronized(filterCountLock) {
         filterHolder.toString()
+    }
+
+    fun getOrPutSyntheticSettingId(
+        caller: String?,
+        database: String,
+        name: String,
+        fallback: () -> Long,
+    ): Long {
+        if (caller == null) return fallback()
+        return syntheticIdsCache.computeIfAbsent("$caller|$database|$name") { fallback() }
     }
 }
