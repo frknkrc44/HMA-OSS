@@ -3,11 +3,11 @@ package org.frknkrc44.hma_oss.zygote.hook
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
+import com.v7878.unsafe.Reflection.getDeclaredMethods
 import com.v7878.unsafe.invoke.EmulatedStackFrame
 import org.frknkrc44.hma_oss.zygote.service.HookData
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
-import org.frknkrc44.hma_oss.zygote.util.ZLUtils.callMethodWithTypes
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getObjectField
@@ -18,11 +18,15 @@ import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.BROADCAST_PROCESS_QUEUE
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.BROADCAST_QUEUE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.BROADCAST_QUEUE_IMPL_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.USB_FUNCTION_ADB
+import java.lang.reflect.Method
 
 class BroadcastHook : IFrameworkHook {
     override val TAG = "BroadcastHook"
 
     private val modernHooks = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+
+    @Volatile
+    private var setDeliveryStateMethod: Method? = null
 
     override fun load() {
         hooker.apply {
@@ -99,17 +103,20 @@ class BroadcastHook : IFrameworkHook {
     }
 
     private fun skipDelivery(record: Any, index: Int) {
-        callMethodWithTypes(
-            record,
-            "setDeliveryState",
-            arrayOf(
-                Int::class.javaPrimitiveType!!,
-                Int::class.javaPrimitiveType!!,
-                String::class.java,
-                Int::class.javaPrimitiveType!!,
-            ),
-            arrayOf(index, 2, "sender policy", -1)
-        )
+        if (setDeliveryStateMethod == null) {
+            setDeliveryStateMethod = getDeclaredMethods(record.javaClass).firstOrNull {
+                it.name == "setDeliveryState"
+            }
+            setDeliveryStateMethod?.isAccessible = true
+        }
+
+        val retValue: Array<Any> = when (setDeliveryStateMethod?.parameterCount ?: 0) {
+            3 -> arrayOf(index, 2, "sender policy")
+            4 -> arrayOf(index, 2, "sender policy", -1)
+            else -> return
+        }
+
+        setDeliveryStateMethod?.invoke(record, *retValue)
     }
 
     private fun changeUsbStateBroadcast(intent: Intent) {
