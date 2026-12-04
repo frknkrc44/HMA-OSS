@@ -80,9 +80,22 @@ class ContentProviderHook : IFrameworkHook {
                     }
 
                     val hasSelection = args[uriIdx + 2].let {
-                        (it is Bundle &&
-                                it.getString(ContentResolver.QUERY_ARG_SQL_SELECTION) != null
-                        ) || !(it as? String).isNullOrEmpty()
+                        (
+                                // bundle check (everything in one place)
+                                it is Bundle && listOf(
+                                    ContentResolver.QUERY_ARG_SQL_SELECTION,
+                                    ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+                                    ContentResolver.QUERY_ARG_SQL_SORT_ORDER,
+                                    ContentResolver.QUERY_ARG_LIMIT,
+                                    ContentResolver.QUERY_ARG_OFFSET
+                                ).any(it::containsKey)
+                        ) || (
+                                // string check for selection
+                                !(it as? String).isNullOrEmpty()
+                        ) || (
+                                // sortOrder check for selection
+                                !(args.getOrNull(uriIdx + 4) as? String).isNullOrEmpty()
+                        )
                     }
 
                     val singleName = if (segments.size >= 2) {
