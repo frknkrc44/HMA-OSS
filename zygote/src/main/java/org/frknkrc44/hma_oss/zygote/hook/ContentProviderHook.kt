@@ -22,12 +22,24 @@ import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.CONTENT_PROVIDER_TRANSP
 class ContentProviderHook : IFrameworkHook {
     override val TAG = "ContentProviderHook"
 
-    companion object {
-        private const val PLACEHOLDER_ID = 1L
-        private val ARG_SEL_REGEX = Regex("""(?i)(?<![\w.$])(\w+)\s*==?\s*\?""")
-        private val LITERAL_SEL_REGEX = Regex(
+    private companion object {
+        const val PLACEHOLDER_ID = 1L
+        val ARG_SEL_REGEX = Regex("""(?i)(?<![\w.$])(\w+)\s*==?\s*\?""")
+        val LITERAL_SEL_REGEX = Regex(
         """(?i)(?<![\w.$])(\w+)\s*==?\s*(?:'((?:[^']|'')*)'|"((?:[^"]|"")*)")"""
         )
+
+        // keys used between hook stages
+        const val AUTHORITY_NAME = "settings"
+        const val KEY_ID = "_id"
+        const val KEY_NAME = "name"
+        const val KEY_VALUE = "value"
+
+        const val SHARED_DATA_CALLER = "caller"
+        const val SHARED_DATA_DATABASE = "database"
+        const val SHARED_DATA_ORIG_PROJ = "origProj"
+        const val SHARED_DATA_SINGLE_NAME = "singleName"
+        const val SHARED_DATA_HAS_SELECTION = "hasSelection"
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -47,48 +59,63 @@ class ContentProviderHook : IFrameworkHook {
                     if (uriIdx < 0) return@hookBefore
                     val uri = args[uriIdx] as Uri
 
-                    if (uri.authority != "settings") return@hookBefore
+                    if (uri.authority != AUTHORITY_NAME) return@hookBefore
 
                     val segments = uri.pathSegments.ifEmpty { return@hookBefore }
 
                     val projection = args[uriIdx + 1] as? Array<String>
-                    val projArgs = args[uriIdx + 2] as? Bundle
+                    fun getNameFromArgs() = when (val arg = args[uriIdx + 2]) {
+                        is Bundle -> arg.getString(ContentResolver.QUERY_ARG_SQL_SELECTION)?.let {
+                            findNameMatchFromArgs(
+                                it,
+                                arg.getStringArray(
+                                    ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS) ?: emptyArray()
+                            )
+                        }
+                        is String -> findNameMatchFromArgs(
+                            arg,
+                            (args.getOrNull(uriIdx + 3) as? Array<String>) ?: emptyArray()
+                        )
+                        else -> null
+                    }
+
+                    val hasSelection = args[uriIdx + 2].let {
+                        (it is Bundle &&
+                                it.getString(ContentResolver.QUERY_ARG_SQL_SELECTION) != null
+                        ) || !(it as? String).isNullOrEmpty()
+                    }
 
                     val singleName = if (segments.size >= 2) {
                         segments[1]
                     } else {
-                        projArgs?.getString(ContentResolver.QUERY_ARG_SQL_SELECTION)?.let {
-                            findNameMatchFromArgs(
-                                it,
-                                projArgs.getStringArray(
-                                    ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS) ?: emptyArray()
-                            )
-                        }
+                        getNameFromArgs()
                     }
 
                     val isNoKeysSpecified = projection.isNullOrEmpty()
-                    val hasName = isNoKeysSpecified || "name" in projection
-                    val hasValue = isNoKeysSpecified || "value" in projection
-                    if (!hasName && !hasValue) {
+                    val hasId = isNoKeysSpecified || KEY_ID in projection
+                    val hasName = isNoKeysSpecified || KEY_NAME in projection
+                    val hasValue = isNoKeysSpecified || KEY_VALUE in projection
+                    if (!hasId && !hasName && !hasValue) {
                         logD(TAG) { "@spoofSettings QUERY-b invalid query: $caller" }
 
                         return@hookBefore
                     }
 
-                    hookData.sharedData["caller"] = caller
-                    hookData.sharedData["database"] = segments[0]
-                    hookData.sharedData["origProj"] = if (isNoKeysSpecified) null else projection
-                    hookData.sharedData["singleName"] = singleName
+                    hookData.sharedData[SHARED_DATA_CALLER] = caller
+                    hookData.sharedData[SHARED_DATA_DATABASE] = segments[0]
+                    hookData.sharedData[SHARED_DATA_ORIG_PROJ] = if (isNoKeysSpecified) null else projection
+                    hookData.sharedData[SHARED_DATA_SINGLE_NAME] = singleName
+                    hookData.sharedData[SHARED_DATA_HAS_SELECTION] = hasSelection
 
                     logD(TAG) {
-                        "@spoofSettings QUERY-b in $caller: $uri, ${projection.contentToString()}, $projArgs"
+                        "@spoofSettings QUERY-b in $caller: $uri, ${projection.contentToString()}"
                     }
 
                     if (projection != null && (!hasName || !hasValue)) {
                         val cols = projection.toMutableList()
 
-                        if (!hasName) cols += "name"
-                        if (!hasValue) cols += "value"
+                        if (!hasName) cols += KEY_NAME
+                        if (!hasValue) cols += KEY_VALUE
 
                         frame.setArgument(uriIdx + 1, cols.toTypedArray())
                     }
@@ -96,14 +123,15 @@ class ContentProviderHook : IFrameworkHook {
                 hookAfter = hookAfter@{ _, _, hookData ->
                     val result = hookData.result as? Cursor ?: return@hookAfter
 
-                    val caller = hookData.sharedData["caller"] as? String ?: return@hookAfter
-                    val database = hookData.sharedData["database"] as? String ?: return@hookAfter
-                    val origProj = hookData.sharedData["origProj"] as? Array<String>
+                    val caller = hookData.sharedData[SHARED_DATA_CALLER] as? String ?: return@hookAfter
+                    val database = hookData.sharedData[SHARED_DATA_DATABASE] as? String ?: return@hookAfter
+                    val origProj = hookData.sharedData[SHARED_DATA_ORIG_PROJ] as? Array<String>
                         ?: Array(result.columnCount) { result.getColumnName(it) }
-                    val singleName = hookData.sharedData["singleName"] as? String
+                    val singleName = hookData.sharedData[SHARED_DATA_SINGLE_NAME] as? String
+                    val hasSelection = hookData.sharedData[SHARED_DATA_HAS_SELECTION] as? Boolean ?: false
 
-                    val nameIdx = result.getColumnIndex("name")
-                    val valueIdx = result.getColumnIndex("value")
+                    val nameIdx = result.getColumnIndex(KEY_NAME)
+                    val valueIdx = result.getColumnIndex(KEY_VALUE)
                     if (nameIdx < 0 || valueIdx < 0) return@hookAfter
 
                     val names = origProj.toList()
@@ -125,12 +153,12 @@ class ContentProviderHook : IFrameworkHook {
                                 it.getString(valueIdx)
                             }
 
-                            if (outValue == null && (singleName != null || "_id" !in names)) continue
+                            if (replaced && outValue == null) continue
 
                             rows.add(names.map { key ->
                                 when (key) {
-                                    "name"  -> name
-                                    "value" -> outValue
+                                    KEY_NAME  -> name
+                                    KEY_VALUE -> outValue
                                     else    -> resolveColumnValue(result, key)
                                 }
                             }.toMutableList())
@@ -142,9 +170,9 @@ class ContentProviderHook : IFrameworkHook {
                         if (spoofed != null) {
                             rows.add(names.map { key ->
                                 when (key) {
-                                    "name"  -> singleName
-                                    "value" -> spoofed
-                                    "_id"   -> PLACEHOLDER_ID
+                                    KEY_NAME  -> singleName
+                                    KEY_VALUE -> spoofed
+                                    KEY_ID   -> PLACEHOLDER_ID
                                     else    -> null
                                 }
                             }.toMutableList())
@@ -153,15 +181,16 @@ class ContentProviderHook : IFrameworkHook {
                         }
                     }
 
-                    val isSplit = names.size == 1 || (names.size == 2 && "name" in names && "value" in names)
-                    if (singleName == null && isSplit) {
+                    val isSplit = (names.size == 1 && (KEY_NAME in names || KEY_VALUE in names)) ||
+                            (names.size == 2 && KEY_NAME in names && KEY_VALUE in names)
+                    if (singleName == null && isSplit && !hasSelection) {
                         for (name in service.getSpoofedSettingNames(caller, database)) {
                             if (name in seenNames) continue
                             val value = service.getSpoofedSetting(caller, name, database)?.value ?: continue
                             rows.add(names.map { key ->
                                 when (key) {
-                                    "name"  -> name
-                                    "value" -> value
+                                    KEY_NAME  -> name
+                                    KEY_VALUE -> value
                                     else    -> null
                                 }
                             }.toMutableList())
@@ -195,7 +224,7 @@ class ContentProviderHook : IFrameworkHook {
                 val method = args[methodIdx] as String
 
                 val authority = args[methodIdx - 1]
-                if (authority != "settings") return@hookAfter
+                if (authority != AUTHORITY_NAME) return@hookAfter
 
                 val name = args[methodIdx + 1] as? String
 
@@ -317,12 +346,12 @@ class ContentProviderHook : IFrameworkHook {
                 val idx = selectionMod.substring(0, m.range.first + m.value.indexOf('?')).count { it == '?' }
                 if (idx in args.indices) out[col] = args[idx]
             }
-            out["name"]?.let { return it }
+            out[KEY_NAME]?.let { return it }
         }
 
         var name: String? = null
         for (m in LITERAL_SEL_REGEX.findAll(selection)) {
-            if (!m.groupValues[1].equals("name", ignoreCase = true)) continue
+            if (!m.groupValues[1].equals(KEY_NAME, ignoreCase = true)) continue
             val single = m.groups[2]
             name = single?.value?.replace("''", "'")
                 ?: m.groups[3]?.value?.replace("\"\"", "\"")
