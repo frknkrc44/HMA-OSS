@@ -17,8 +17,10 @@ import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getBooleanField
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getIntField
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getObjectField
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.returnType
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.setBooleanField
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.thisObject
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.INSTALLER_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PROCESS_LIST_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PROCESS_RECORD_INTERNAL_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.STORAGE_MANAGER_SERVICE_CLASS
@@ -34,6 +36,7 @@ class AppDataIsolationHook : IFrameworkHook {
         private const val APPDATA_ISOLATION_ENABLED = "mAppDataIsolationEnabled"
         private const val VOLD_APPDATA_ISOLATION_ENABLED = "mVoldAppDataIsolationEnabled"
         private const val FUSE_PROP = "persist.sys.fuse"
+        private const val FIRST_API_LEVEL_PROP = "ro.product.first_api_level"
     }
 
     private var voldHookSkipped = false
@@ -46,6 +49,10 @@ class AppDataIsolationHook : IFrameworkHook {
         (!PropertyUtils.isAppDataIsolationEnabled && it.altAppDataIsolation) ||
         (!PropertyUtils.isVoldAppDataIsolationEnabled && it.altVoldAppDataIsolation)
     }
+
+    private val shouldSkipLegacyObbMigration get() =
+        !PropertyUtils.isVoldAppDataIsolationEnabled &&
+        (SystemProperties.get(FIRST_API_LEVEL_PROP).toIntOrNull() ?: 0) < Build.VERSION_CODES.Q
 
     @SuppressLint("PrivateApi")
     override fun load() {
@@ -258,6 +265,18 @@ class AppDataIsolationHook : IFrameworkHook {
                         }
 
                         keysToRemove.forEach { pidPkgMap.remove(it) }
+                    }
+                }
+            }
+
+            if (shouldSkipLegacyObbMigration) {
+                hookBefore(
+                    INSTALLER_CLASS,
+                    "migrateLegacyObbData",
+                ) { _, frame, returnValue ->
+                    if (config.altVoldAppDataIsolation && !voldHookSkipped) {
+                        returnValue.result = if (frame.returnType == Boolean::class.javaPrimitiveType) true else null
+                        logI(TAG) { "Installer - Legacy OBB migration is skipped" }
                     }
                 }
             }
