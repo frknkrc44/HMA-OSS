@@ -156,6 +156,8 @@ class ContentProviderHook : IFrameworkHook {
 
                                 columns[key]?.add(colVal)
                             }
+
+                            filteredEntryCount++
                         }
                     }
 
@@ -166,10 +168,13 @@ class ContentProviderHook : IFrameworkHook {
                             val value = service.getSpoofedSetting(caller, name, database)?.value ?: continue
                             columns["name"]?.add(name)
                             columns["value"]?.add(value)
+
+                            filteredEntryCount++
                         }
                     }
 
                     if (filteredEntryCount > 0) {
+                        logD(TAG) { "@spoofSettings QUERY-a $filteredEntryCount entries in $database replaced for $caller" }
                         service.increaseSettingsFilterCount(caller, filteredEntryCount)
                     }
 
