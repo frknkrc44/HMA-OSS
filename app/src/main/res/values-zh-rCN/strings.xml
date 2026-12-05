@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">权限不足</string>
     <string name="settings_force_mount_data">强制隔离应用数据目录</string>
     <string name="settings_force_mount_data_summary">强制启用 API 30 (Android 11) 以上 AOSP 应用数据目录隔离功能，对于 Target API 低于 30 的应用默认禁用</string>
-    <string name="settings_max_log_size">Max log size</string>
+    <string name="settings_max_log_size">最大日志大小</string>
     <string name="settings_hide_icon">隐藏桌面图标</string>
     <string name="settings_hide_icon_summary">您仍可以在 Root 管理器中打开此应用</string>
     <string name="settings_bypass_risky_package_warning">禁用\"风险应用警告\"</string>
@@ -203,11 +203,11 @@
     <string name="settings_update">更新</string>
     <string name="settings_disable_update">禁用更新通知</string>
     <!-- Logging -->
-    <string name="settings_logging">Logging</string>
-    <string name="settings_logging_level">Logging level</string>
-    <string name="settings_logging_level_debug">Debugging</string>
-    <string name="settings_logging_level_default">Default</string>
-    <string name="settings_logging_level_error">Error-only</string>
+    <string name="settings_logging">日志</string>
+    <string name="settings_logging_level">日志级别</string>
+    <string name="settings_logging_level_debug">调试</string>
+    <string name="settings_logging_level_default">默认</string>
+    <string name="settings_logging_level_error">仅限错误</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">批量配置向导</string>
     <!-- About -->
