@@ -1,6 +1,5 @@
 package org.frknkrc44.hma_oss.zygote.service
 
-import android.os.Build
 import com.v7878.unsafe.Reflection
 import com.v7878.unsafe.invoke.EmulatedStackFrame
 import com.v7878.unsafe.invoke.EmulatedStackFrame.RETURN_VALUE_IDX
@@ -57,12 +56,6 @@ class BulkHooker {
     }
 
     private fun preAddHook(clazz: String, methodName: String, argumentCount: Int, impl: HookTransformer): HookElement? {
-        val isConstructorHook = methodName == CONSTRUCTOR_METHOD_NAME
-        if (isConstructorHook && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            logI(ZygoteEntry.TAG) { "Constructor hook removed for Android 12-: $clazz -> $methodName($argumentCount)" }
-            return null
-        }
-
         val config = service?.getConfig()
         val inDisabledHooks = config?.disabledHooks?.any {
             clazz == it.className &&

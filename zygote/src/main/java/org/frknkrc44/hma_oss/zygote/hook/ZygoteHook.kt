@@ -37,26 +37,23 @@ class ZygoteHook : IFrameworkHook {
                 hookIntoZygoteProcess(frame)
             }
 
-            // TODO: Try to find a way for Android 12- compatibility without harming TANGO support
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                // Try to fix PrivIsolated
-                hookBefore(
-                    SERVICE_RECORD_CLASS,
-                    CONSTRUCTOR_METHOD_NAME,
-                ) { _, frame, _ ->
-                    val args = frame.dumpArgs()
+            // Try to fix PrivIsolated
+            hookBefore(
+                SERVICE_RECORD_CLASS,
+                CONSTRUCTOR_METHOD_NAME,
+            ) { _, frame, _ ->
+                val args = frame.dumpArgs()
 
-                    val caller = args.firstOrNullWithType<String>() ?: return@hookBefore
-                    val perms = service.getRestrictedZygotePermissions(caller) ?: return@hookBefore
-                    if (!perms.contains(Constants.APP_ZYGOTE_GID)) return@hookBefore
+                val caller = args.firstOrNullWithType<String>() ?: return@hookBefore
+                val perms = service.getRestrictedZygotePermissions(caller) ?: return@hookBefore
+                if (!perms.contains(Constants.APP_ZYGOTE_GID)) return@hookBefore
 
-                    val serviceInfo = args.firstOrNullWithType<ServiceInfo>() ?: return@hookBefore
-                    if (serviceInfo.flags and ServiceInfo.FLAG_ISOLATED_PROCESS == 0) return@hookBefore
-                    if (serviceInfo.flags and ServiceInfo.FLAG_NATIVE_SERVICE != 0) return@hookBefore
+                val serviceInfo = args.firstOrNullWithType<ServiceInfo>() ?: return@hookBefore
+                if (serviceInfo.flags and ServiceInfo.FLAG_ISOLATED_PROCESS == 0) return@hookBefore
+                if (serviceInfo.flags and ServiceInfo.FLAG_NATIVE_SERVICE != 0) return@hookBefore
 
-                    logD(TAG) { "@serviceRecord: Isolated process becomes app zygote process for $caller service" }
-                    serviceInfo.flags = serviceInfo.flags or ServiceInfo.FLAG_USE_APP_ZYGOTE
-                }
+                logD(TAG) { "@serviceRecord: Isolated process becomes app zygote process for $caller service" }
+                serviceInfo.flags = serviceInfo.flags or ServiceInfo.FLAG_USE_APP_ZYGOTE
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
