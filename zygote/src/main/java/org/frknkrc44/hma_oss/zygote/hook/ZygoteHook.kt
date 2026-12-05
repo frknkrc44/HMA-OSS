@@ -2,14 +2,13 @@ package org.frknkrc44.hma_oss.zygote.hook
 
 import android.content.pm.ServiceInfo
 import android.os.Build
-import android.os.ProcessParams
-import com.v7878.unsafe.ArtMethodUtils
 import com.v7878.unsafe.invoke.EmulatedStackFrame
 import icu.nullptr.hidemyapplist.common.Constants
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.lastOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
+import org.frknkrc44.hma_oss.zygote.util.ProcessParamsWrapper
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.isAppDataIsolationEnabled
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgTypes
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
@@ -38,26 +37,23 @@ class ZygoteHook : IFrameworkHook {
                 hookIntoZygoteProcess(frame)
             }
 
-            // TODO: Try to find a way for Android 12- compatibility without harming TANGO support
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                // Try to fix PrivIsolated
-                hookBefore(
-                    SERVICE_RECORD_CLASS,
-                    CONSTRUCTOR_METHOD_NAME,
-                ) { _, frame, _ ->
-                    val args = frame.dumpArgs()
+            // Try to fix PrivIsolated
+            hookBefore(
+                SERVICE_RECORD_CLASS,
+                CONSTRUCTOR_METHOD_NAME,
+            ) { _, frame, _ ->
+                val args = frame.dumpArgs()
 
-                    val caller = args.firstOrNullWithType<String>() ?: return@hookBefore
-                    val perms = service.getRestrictedZygotePermissions(caller) ?: return@hookBefore
-                    if (!perms.contains(Constants.APP_ZYGOTE_GID)) return@hookBefore
+                val caller = args.firstOrNullWithType<String>() ?: return@hookBefore
+                val perms = service.getRestrictedZygotePermissions(caller) ?: return@hookBefore
+                if (!perms.contains(Constants.APP_ZYGOTE_GID)) return@hookBefore
 
-                    val serviceInfo = args.firstOrNullWithType<ServiceInfo>() ?: return@hookBefore
-                    if (serviceInfo.flags and ServiceInfo.FLAG_ISOLATED_PROCESS == 0) return@hookBefore
-                    if (serviceInfo.flags and ServiceInfo.FLAG_NATIVE_SERVICE != 0) return@hookBefore
+                val serviceInfo = args.firstOrNullWithType<ServiceInfo>() ?: return@hookBefore
+                if (serviceInfo.flags and ServiceInfo.FLAG_ISOLATED_PROCESS == 0) return@hookBefore
+                if (serviceInfo.flags and ServiceInfo.FLAG_NATIVE_SERVICE != 0) return@hookBefore
 
-                    logD(TAG) { "@serviceRecord: Isolated process becomes app zygote process for $caller service" }
-                    serviceInfo.flags = serviceInfo.flags or ServiceInfo.FLAG_USE_APP_ZYGOTE
-                }
+                logD(TAG) { "@serviceRecord: Isolated process becomes app zygote process for $caller service" }
+                serviceInfo.flags = serviceInfo.flags or ServiceInfo.FLAG_USE_APP_ZYGOTE
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
@@ -124,23 +120,18 @@ class ZygoteHook : IFrameworkHook {
      * This method is added on Android 17 QPR3 Beta 1
      */
     private fun hookIntoZygoteProcessModern(frame: EmulatedStackFrame, args: Array<Any?>) {
-        val processParams = args[1] as ProcessParams
+        val processParams = ProcessParamsWrapper(args[1])
 
         val caller = processParams.packageName
         val isHookEnabled = service.isHookEnabled(caller)
         if (!isHookEnabled) return
 
-        fun makeProcessParamsBuilder(): ProcessParams.Builder {
-            val constructor = ProcessParams.Builder::class.java
-                .getDeclaredConstructor(ProcessParams::class.java)
-            ArtMethodUtils.makeExecutablePublic(constructor)
-            return (constructor.newInstance(processParams) as ProcessParams.Builder).apply {
-                // they don't set zygotePolicyFlags in that constructor, so an override maybe required
-                setZygotePolicyFlags(processParams.zygotePolicyFlags)
-            }
+        fun makeProcessParamsBuilder() = processParams.newBuilder().apply {
+            // they don't set zygotePolicyFlags in that constructor, so an override maybe required
+            setZygotePolicyFlags(processParams.zygotePolicyFlags)
         }
 
-        var builder: ProcessParams.Builder? = null
+        var builder: ProcessParamsWrapper.Builder? = null
 
         if (forceMountData && !systemApps.contains(caller) &&
             processParams.targetSdkVersion < Build.VERSION_CODES.R && processParams.isTopApp) {

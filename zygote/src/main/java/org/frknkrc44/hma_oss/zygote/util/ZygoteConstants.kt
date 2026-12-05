@@ -2,13 +2,12 @@ package org.frknkrc44.hma_oss.zygote.util
 
 object ZygoteConstants {
     const val SYSTEM_SERVER_CLASS = "com.android.server.SystemServer"
-    const val RUNTIME_INIT_CLASS = "com.android.internal.os.RuntimeInit"
-    const val ZYGOTE_INIT_CLASS = "com.android.internal.os.ZygoteInit"
     const val COMPUTER_CLASS = "com.android.server.pm.Computer"
     const val COMPUTER_ENGINE_CLASS = "com.android.server.pm.ComputerEngine"
     const val PACKAGE_MANAGER_SERVICE_CLASS = "com.android.server.pm.PackageManagerService"
     const val PMS_COMPUTER_TRACKER_CLASS = $$"com.android.server.pm.PackageManagerService$ComputerTracker"
     const val PMS_COMPUTER_ENGINE_CLASS = $$"com.android.server.pm.PackageManagerService$ComputerEngine"
+    const val PMS_IPACKAGE_MANAGER_IMPL_CLASS = $$"com.android.server.pm.PackageManagerService$IPackageManagerImpl"
     const val APPS_FILTER_CLASS = "com.android.server.pm.AppsFilter"
     const val APPS_FILTER_IMPL_CLASS = "com.android.server.pm.AppsFilterImpl"
     const val STORAGE_MANAGER_SERVICE_CLASS = "com.android.server.StorageManagerService"
@@ -32,6 +31,12 @@ object ZygoteConstants {
     const val BROADCAST_PROCESS_QUEUE_CLASS = "com.android.server.am.BroadcastProcessQueue"
     const val USAGE_STATS_BINDER_SERVICE_CLASS = $$"com.android.server.usage.UsageStatsService$BinderService"
     const val PERMISSION_MANAGER_SERVICE_CLASS = "com.android.server.pm.permission.PermissionManagerService"
+    const val DEVICE_POLICY_MANAGER_CLASS = "com.android.server.devicepolicy.DevicePolicyManagerService"
+    const val DP_OWNERS_CLASS = "com.android.server.devicepolicy.Owners"
+    const val ACCOUNT_MANAGER_SERVICE_CLASS = "com.android.server.accounts.AccountManagerService"
+    const val SYNC_MANAGER_CLASS = "com.android.server.content.SyncManager"
+    const val PACKAGE_INSTALLER_SERVICE_CLASS = "com.android.server.pm.PackageInstallerService"
+    const val INSTALLER_CLASS = "com.android.server.pm.Installer"
 
     const val CONSTRUCTOR_METHOD_NAME = "<init>"
 

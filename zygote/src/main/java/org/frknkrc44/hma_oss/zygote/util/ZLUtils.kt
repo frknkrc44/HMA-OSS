@@ -4,7 +4,7 @@ import com.v7878.unsafe.Reflection.getDeclaredField
 import com.v7878.unsafe.Reflection.getDeclaredMethod
 import com.v7878.unsafe.invoke.EmulatedStackFrame
 import com.v7878.unsafe.invoke.EmulatedStackFrame.RETURN_VALUE_IDX
-import org.frknkrc44.hma_oss.zygote.service.SystemServerHook
+import org.frknkrc44.hma_oss.zygote.service.SystemServerHook.classLoader
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
 
@@ -146,7 +146,7 @@ object ZLUtils {
     }
 
     fun findConstructor(className: String, argumentCount: Int = -1): Constructor<*>? {
-        val clazz = Class.forName(className, true, SystemServerHook.classLoader)
+        val clazz = Class.forName(className, true, classLoader)
 
         return clazz.constructors.firstOrNull {
             argumentCount == -1 || it.parameterCount == argumentCount

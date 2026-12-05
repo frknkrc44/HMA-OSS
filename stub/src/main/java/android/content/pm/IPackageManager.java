@@ -39,4 +39,7 @@ public interface IPackageManager extends IInterface {
 
     List<String> getAllPackages()
             throws RemoteException;
+
+    int checkPermission(String permName, String pkgName, int userId)
+            throws RemoteException;
 }
