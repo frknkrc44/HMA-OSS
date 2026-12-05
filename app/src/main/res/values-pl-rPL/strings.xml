@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Odmowa dostępu</string>
     <string name="settings_force_mount_data">Wymuś izolacje danych dla wszystkich aplikacji</string>
     <string name="settings_force_mount_data_summary">Izolacja danych jest wyłączona dla aplikacji celujących w API niższe niż 30 domyślnie</string>
-    <string name="settings_max_log_size">Max log size</string>
+    <string name="settings_max_log_size">Maksymalny rozmiar logu</string>
     <string name="settings_hide_icon">Ukryj ikonę modułu w launcherze</string>
     <string name="settings_hide_icon_summary">Możesz nadal otworzyć tę aplikację przez menedżer Xposed</string>
     <string name="settings_bypass_risky_package_warning">Omiń ostrzeżenie o ryzykownej paczce</string>
@@ -203,11 +203,11 @@
     <string name="settings_update">Aktualizacja</string>
     <string name="settings_disable_update">Wyłącz powiadomienia o aktualizacji</string>
     <!-- Logging -->
-    <string name="settings_logging">Logging</string>
-    <string name="settings_logging_level">Logging level</string>
-    <string name="settings_logging_level_debug">Debugging</string>
-    <string name="settings_logging_level_default">Default</string>
-    <string name="settings_logging_level_error">Error-only</string>
+    <string name="settings_logging">Logowanie</string>
+    <string name="settings_logging_level">Poziom logowania</string>
+    <string name="settings_logging_level_debug">Debugowanie</string>
+    <string name="settings_logging_level_default">Domyślny</string>
+    <string name="settings_logging_level_error">Tylko błędy</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Kreator konfiguracji zbiorowej</string>
     <!-- About -->
