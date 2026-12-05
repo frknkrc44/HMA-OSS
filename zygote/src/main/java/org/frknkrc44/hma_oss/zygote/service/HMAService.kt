@@ -458,34 +458,6 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         return null
     }
 
-    fun getSpoofedSettingNames(caller: String?, database: String): Set<String> {
-        if (caller == null) return emptySet()
-        val config = getConfig()
-        val appConfig = config.scope[caller] ?: return emptySet()
-
-        return dataHolder.spoofedSettingNamesCache.computeIfAbsent("$caller|$database") {
-            val names = LinkedHashSet<String>()
-
-            appConfig.extraSettings.settingsList.forEach {
-                if (it.database == database) names.add(it.name)
-            }
-
-            appConfig.applySettingTemplates.forEach { template ->
-                config.settingsTemplates[template]?.settingsList?.forEach {
-                    if (it.database == database) names.add(it.name)
-                }
-            }
-
-            appConfig.applySettingsPresets.forEach { preset ->
-                SettingsPresets.instance.getPresetByName(preset)?.settingsKVPairs?.forEach {
-                    if (it.database == database) names.add(it.name)
-                }
-            }
-
-            names
-        }
-    }
-
     fun isAppInGMSIgnoredPackages(caller: String, query: String) =
         (caller in Constants.gmsPackages) && RiskyPackageUtils.instance.appHasGMSConnection(query)
 
@@ -666,7 +638,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             }
 
             // clear uid cache
-            dataHolder.clearCaches()
+            dataHolder.clearUidCache()
 
             config.set(newConfig)
 
@@ -976,7 +948,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         var cache = getConfig()
         if (cache != loading) {
             loading.cleanRemnantsFromConfig()
-            dataHolder.clearCaches()
+            dataHolder.clearUidCache()
             config.set(loading)
             cache = loading
         }
