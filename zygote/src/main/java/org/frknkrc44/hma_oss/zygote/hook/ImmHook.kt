@@ -237,14 +237,25 @@ class ImmHook : IFrameworkHook {
     ): ReplacementItem? {
         when (replacementItem.name) {
             Settings.Secure.ENABLED_INPUT_METHODS -> {
-                val fakeIMInfo = getFakeInputMethodComponent(caller)
+                val fakeIMInfo = getFakeInputMethodInfo(caller)
                 if (!isIMExists(fakeIMInfo.packageName)) {
                     warnNotInstalledKeyboard("handleSettings", fakeIMInfo.packageName)
                 }
 
+                val enabled = runCatching {
+                    imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
+                }.getOrNull() ?: emptyList()
+
+                val sb = StringBuilder(fakeIMInfo.id).apply {
+                    for (i in enabled.indices) {
+                        append(';')
+                        append(enabled[i].hashCode())
+                    }
+                }
+
                 return ReplacementItem(
                     replacementItem.name,
-                    fakeIMInfo.flattenToString(),
+                    sb.toString(),
                     replacementItem.database,
                 )
             }
