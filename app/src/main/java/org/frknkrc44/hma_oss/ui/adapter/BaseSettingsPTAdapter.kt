@@ -1,11 +1,9 @@
 package org.frknkrc44.hma_oss.ui.adapter
 
 import android.view.ViewGroup
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
-import icu.nullptr.hidemyapplist.ui.util.dpToPx
 import icu.nullptr.hidemyapplist.ui.view.AppItemView
 import org.frknkrc44.hma_oss.R
 
