@@ -11,8 +11,7 @@ object Constants {
 
     const val UID_SYSTEM = 1000
 
-    val gmsPackages = arrayOf(GMS_PACKAGE_NAME, GSF_PACKAGE_NAME)
-    val riskyPackages = arrayOf(VENDING_PACKAGE_NAME) + gmsPackages
+    val riskyPackages = arrayOf(GMS_PACKAGE_NAME, GSF_PACKAGE_NAME, VENDING_PACKAGE_NAME)
 
     const val SETTINGS_GLOBAL = "global"
     const val SETTINGS_SYSTEM = "system"

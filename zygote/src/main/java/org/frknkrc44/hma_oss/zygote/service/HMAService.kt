@@ -459,7 +459,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     }
 
     fun isAppInGMSIgnoredPackages(caller: String, query: String) =
-        (caller in Constants.gmsPackages) && RiskyPackageUtils.instance.appHasGMSConnection(query)
+        (caller in Constants.riskyPackages) && RiskyPackageUtils.instance.appHasGMSConnection(query)
 
     fun shouldHide(caller: String?, query: String?): Boolean {
         if (caller == null || query == null) return false
@@ -503,23 +503,19 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
         for (tplName in appConfig.applyTemplates) {
             val tpl = config.templates[tplName] ?: continue
+
             if (query in tpl.appList) {
-                return !isAppInGMSIgnoredPackages(caller, query) && !appConfig.useWhitelist
+                return !appConfig.useWhitelist && !isAppInGMSIgnoredPackages(caller, query)
             }
         }
 
         if (query !in config.ignoredPackagesForPresets) {
-            for (presetName in appConfig.applyPresets) {
-                if (AppPresets.instance.containsPackage(presetName, query)) {
-                    // Do not hide apps from Play Store if they are connected to GMS
-                    val overriddenCaller = if (caller == Constants.VENDING_PACKAGE_NAME) {
-                        Constants.GMS_PACKAGE_NAME
-                    } else {
-                        caller
-                    }
+            val presetContainsPackage = appConfig.applyPresets.any { presetName ->
+                AppPresets.instance.containsPackage(presetName, query)
+            }
 
-                    return !isAppInGMSIgnoredPackages(overriddenCaller, query)
-                }
+            if (presetContainsPackage) {
+                return !isAppInGMSIgnoredPackages(caller, query)
             }
         }
 
