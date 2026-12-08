@@ -164,25 +164,29 @@ class ContentProviderHook : IFrameworkHook {
 
                     val method = args[methodIdx] as? String ?: return@hookBefore hookData.doSkipAfter()
 
-                    val database = method.substring(method.indexOf('_') + 1)
+                    var database = method.substring(method.indexOf('_') + 1)
                     if (database !in validDBs) return@hookBefore hookData.doSkipAfter()
 
                     val name = args[methodIdx + 1] as? String
 
-                    hookData.sharedData[SHARED_DATA_DATABASE] = database
-                    hookData.sharedData[SHARED_DATA_CALLER] = caller
-                    hookData.sharedData[SHARED_DATA_METHOD] = method
-                    hookData.sharedData[KEY_NAME] = name
+                    fun saveData() {
+                        hookData.sharedData[SHARED_DATA_CALLER] = caller
+                        hookData.sharedData[SHARED_DATA_METHOD] = method
+                        hookData.sharedData[SHARED_DATA_DATABASE] = database
+                        hookData.sharedData[KEY_NAME] = name
+                    }
 
-                    if (!method.startsWith("GET_")) return@hookBefore
+                    if (!method.startsWith("GET_")) return@hookBefore saveData()
                     if (name == null) return@hookBefore hookData.doSkipAfter()
 
                     val overriddenDatabase = getOverriddenDatabaseName(database, name)
                     if (overriddenDatabase != database) {
                         logD(TAG) { "@spoofSettings CALL-b redirect $database/$name -> $overriddenDatabase" }
                         frame.setArgument(methodIdx, "GET_$overriddenDatabase")
-                        hookData.sharedData[SHARED_DATA_DATABASE] = overriddenDatabase
+                        database = overriddenDatabase
                     }
+
+                    saveData()
                 },
                 hookAfter = hookAfter@{ _, _, hookData ->
                     val caller = hookData.sharedData[SHARED_DATA_CALLER] as String
