@@ -155,14 +155,11 @@ class ContentProviderHook : IFrameworkHook {
 
                     val database = method.substring(method.indexOf('_') + 1)
                     hookData.sharedData[SHARED_DATA_DATABASE] = database
+                    hookData.sharedData[SHARED_DATA_CALLER] = caller
+                    hookData.sharedData[SHARED_DATA_METHOD] = method
+                    hookData.sharedData[KEY_NAME] = name
 
-                    fun saveData() {
-                        hookData.sharedData[SHARED_DATA_CALLER] = caller
-                        hookData.sharedData[SHARED_DATA_METHOD] = method
-                        hookData.sharedData[KEY_NAME] = name
-                    }
-
-                    if (!method.startsWith("GET_")) return@hookBefore saveData()
+                    if (!method.startsWith("GET_")) return@hookBefore
 
                     val overriddenDatabase = getOverriddenDatabaseName(database, name!!)
                     if (overriddenDatabase != database) {
@@ -170,8 +167,6 @@ class ContentProviderHook : IFrameworkHook {
                         frame.setArgument(methodIdx, "GET_$overriddenDatabase")
                         hookData.sharedData[SHARED_DATA_DATABASE] = overriddenDatabase
                     }
-
-                    saveData()
                 },
                 hookAfter = hookAfter@{ _, _, hookData ->
                     val caller = hookData.sharedData[SHARED_DATA_CALLER] as String
