@@ -203,8 +203,8 @@
     <string name="settings_update">Atualização</string>
     <string name="settings_disable_update">Desativar notificação de atualização</string>
     <!-- Logging -->
-    <string name="settings_logging">Logging</string>
-    <string name="settings_logging_level">Logging level</string>
+    <string name="settings_logging">Registo</string>
+    <string name="settings_logging_level">Nível de registo</string>
     <string name="settings_logging_level_debug">Debugging</string>
     <string name="settings_logging_level_default">Default</string>
     <string name="settings_logging_level_error">Error-only</string>
