@@ -1,23 +1,16 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
 import android.content.ComponentName
-import android.content.Intent
 import android.os.Build
 import com.v7878.unsafe.Reflection.getDeclaredMethods
 import com.v7878.unsafe.invoke.EmulatedStackFrame
 import org.frknkrc44.hma_oss.zygote.service.HookData
-import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
-import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getObjectField
-import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ACTION_USB_STATE
-import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ACTIVITY_MANAGER_SERVICE_CLASS
-import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.BROADCAST_CONTROLLER_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.BROADCAST_PROCESS_QUEUE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.BROADCAST_QUEUE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.BROADCAST_QUEUE_IMPL_CLASS
-import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.USB_FUNCTION_ADB
 import java.lang.reflect.Method
 
 class BroadcastHook : IFrameworkHook {
@@ -60,15 +53,6 @@ class BroadcastHook : IFrameworkHook {
                     "enqueueOrderedBroadcastLocked",
                     hook = ::enqueueBroadcastLocked,
                 )
-            }
-
-            // replace USB state receiver
-            hookBefore(
-                arrayOf(BROADCAST_CONTROLLER_CLASS, ACTIVITY_MANAGER_SERVICE_CLASS),
-                arrayOf("broadcastIntentLocked"),
-            ) { _, frame, _ ->
-                val intent = frame.dumpArgs().firstOrNullWithType<Intent>() ?: return@hookBefore
-                changeUsbStateBroadcast(intent)
             }
         }
     }
@@ -117,13 +101,5 @@ class BroadcastHook : IFrameworkHook {
         }
 
         setDeliveryStateMethod?.invoke(record, *retValue)
-    }
-
-    private fun changeUsbStateBroadcast(intent: Intent) {
-        if (config.disableActivityLaunchProtection) return
-
-        if (intent.action == ACTION_USB_STATE) {
-            intent.removeExtra(USB_FUNCTION_ADB)
-        }
     }
 }
