@@ -1,6 +1,5 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
-import android.annotation.SuppressLint
 import android.content.AttributionSource
 import android.database.Cursor
 import android.database.MatrixCursor
@@ -139,7 +138,9 @@ class ContentProviderHook : IFrameworkHook {
                         service.increaseSettingsFilterCount(caller, filteredEntryCount)
                     }
 
-                    hookData.result = buildCursor(names, rows)
+                    hookData.result = MatrixCursor(names.toTypedArray(), rows.size).apply {
+                        rows.forEach { addRow(it) }
+                    }
                 },
             )
 
@@ -220,14 +221,12 @@ class ContentProviderHook : IFrameworkHook {
                                 }
 
                                 val key = line.substring(0, sep)
-                                val dbName = getOverriddenDatabaseName(database, key)
-
-                                val repl = service.getSpoofedSetting(caller, key, dbName)
-                                if (repl == null) {
-                                    out.add(line)
-                                } else {
+                                val (replaced, spoofed) = resolveSetting(caller, database, key)
+                                if (replaced) {
                                     filteredEntryCount++
-                                    if (repl.value != null) out.add("$key=${repl.value}")
+                                    if (spoofed != null) out.add("$key=$spoofed")
+                                } else {
+                                    out.add(line)
                                 }
                             }
 
@@ -243,18 +242,12 @@ class ContentProviderHook : IFrameworkHook {
         }
     }
 
-    private fun buildCursor(names: List<String>, rows: List<List<Any?>>) =
-        MatrixCursor(names.toTypedArray(), rows.size).apply {
-            rows.forEach { addRow(it) }
-        }
-
     private fun resolveSetting(caller: String, database: String, name: String): Pair<Boolean, String?> {
         val dbName = getOverriddenDatabaseName(database, name)
         val repl = service.getSpoofedSetting(caller, name, dbName)
         return (repl != null) to repl?.value
     }
 
-    @SuppressLint("Range")
     private fun resolveColumnValue(cursor: Cursor, col: String): Any? {
         val idx = cursor.getColumnIndex(col)
         if (idx < 0 || cursor.isNull(idx)) return null
