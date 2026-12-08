@@ -160,8 +160,9 @@ class ContentProviderHook : IFrameworkHook {
                     hookData.sharedData[KEY_NAME] = name
 
                     if (!method.startsWith("GET_")) return@hookBefore
+                    if (name == null) return@hookBefore hookData.doSkipAfter()
 
-                    val overriddenDatabase = getOverriddenDatabaseName(database, name!!)
+                    val overriddenDatabase = getOverriddenDatabaseName(database, name)
                     if (overriddenDatabase != database) {
                         logD(TAG) { "@spoofSettings CALL-b redirect $database/$name -> $overriddenDatabase" }
                         frame.setArgument(methodIdx, "GET_$overriddenDatabase")
