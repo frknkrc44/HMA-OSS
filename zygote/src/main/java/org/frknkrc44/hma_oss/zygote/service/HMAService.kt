@@ -738,6 +738,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
                     // Handle app presets if the app is removed entirely
                     if (!pms.findApp(packageName)) {
+                        dataHolder.removeUidFromPackageCache(packageName)
+
                         var removedFromPresets = false
 
                         handlePackageRemoved(packageName) { preset ->

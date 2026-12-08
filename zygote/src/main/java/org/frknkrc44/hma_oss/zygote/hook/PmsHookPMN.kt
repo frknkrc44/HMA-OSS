@@ -1,7 +1,6 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 
 class PmsHookPMN : IFrameworkHook {
@@ -15,7 +14,7 @@ class PmsHookPMN : IFrameworkHook {
                 pmn!!.javaClass.name,
                 "getNamesForUids",
             ) { methodName, frame, hookData ->
-                val callers = getPackagesForUidLocal(pms)
+                val callers = getPackagesForUidLocal()
                 if (callers.isEmpty()) return@hookAfter
 
                 val uids = frame.getArgument(1) as? IntArray ?: return@hookAfter

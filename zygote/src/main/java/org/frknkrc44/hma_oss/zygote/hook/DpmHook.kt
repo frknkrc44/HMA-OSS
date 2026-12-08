@@ -7,7 +7,6 @@ import icu.nullptr.hidemyapplist.common.Constants
 import org.frknkrc44.hma_oss.zygote.service.HookData
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.DEVICE_POLICY_MANAGER_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.DP_OWNERS_CLASS
@@ -46,7 +45,7 @@ class DpmHook : IFrameworkHook {
                 val result = hookData.result as? List<ComponentName> ?: return@hookAfter
 
                 val caller = dataHolder.findCallerByUid(callingUid)
-                    ?: getPackagesForUidLocal(pms, callingUid).firstOrNull {
+                    ?: getPackagesForUidLocal(callingUid).firstOrNull {
                         service.isHookEnabled(it)
                     } ?: return@hookAfter
 
@@ -129,7 +128,7 @@ class DpmHook : IFrameworkHook {
             return
         }
 
-        val caller = getPackagesForUidLocal(pms, callingUid).firstOrNull {
+        val caller = getPackagesForUidLocal(callingUid).firstOrNull {
             service.shouldHide(it, targetApp)
         }
 

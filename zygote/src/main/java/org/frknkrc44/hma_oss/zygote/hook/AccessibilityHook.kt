@@ -6,7 +6,6 @@ import android.os.Build
 import icu.nullptr.hidemyapplist.common.Utils.getPackageName
 import icu.nullptr.hidemyapplist.common.settings_presets.AccessibilityPreset
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.returnType
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ACCESSIBILITY_SERVICE_CLASS
 
@@ -20,7 +19,7 @@ class AccessibilityHook : IFrameworkHook {
                     ACCESSIBILITY_SERVICE_CLASS,
                     "getInstalledAccessibilityServiceList",
                 ) { methodName, _, hookData ->
-                    val callingApps = ServiceUtils.getPackagesForUidLocal(pms)
+                    val callingApps = getPackagesForUidLocal()
                     if (callingApps.isEmpty()) return@hookAfter
 
                     @Suppress("UNCHECKED_CAST")
@@ -44,7 +43,7 @@ class AccessibilityHook : IFrameworkHook {
                 ACCESSIBILITY_SERVICE_CLASS,
                 "getEnabledAccessibilityServiceList",
             ) { methodName, frame, hookData ->
-                val callingApps = ServiceUtils.getPackagesForUidLocal(pms)
+                val callingApps = getPackagesForUidLocal()
                 if (callingApps.isEmpty()) return@hookBefore
 
                 val caller = callingApps.firstOrNull { callerIsSpoofed(it) }
@@ -64,7 +63,7 @@ class AccessibilityHook : IFrameworkHook {
                 ACCESSIBILITY_SERVICE_CLASS,
                 "addClient",
             ) { _, _, hookData ->
-                val callingApps = ServiceUtils.getPackagesForUidLocal(pms)
+                val callingApps = getPackagesForUidLocal()
                 if (callingApps.isEmpty()) return@hookBefore
 
                 val caller = callingApps.firstOrNull { callerIsSpoofed(it) }

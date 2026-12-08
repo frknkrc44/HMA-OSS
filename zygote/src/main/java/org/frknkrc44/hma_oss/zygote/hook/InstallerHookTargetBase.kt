@@ -9,7 +9,6 @@ import icu.nullptr.hidemyapplist.common.Utils.getPackageInfoCompat
 import icu.nullptr.hidemyapplist.common.Utils.getUserFromCallingUid
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.callerHasPermission
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import java.lang.reflect.Constructor
 
@@ -62,7 +61,7 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
     ) {
         if (callingUid == Constants.UID_SYSTEM) return
 
-        val callingApps = getPackagesForUidLocal(pms, callingUid)
+        val callingApps = getPackagesForUidLocal(callingUid)
         val callingUser = getUserFromCallingUid(callingUid)
 
         val query = findTargetApp() ?: return

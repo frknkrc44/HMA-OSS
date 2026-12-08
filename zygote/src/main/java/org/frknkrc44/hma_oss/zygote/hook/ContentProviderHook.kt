@@ -1,19 +1,14 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
-import android.content.AttributionSource
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
-import android.os.Binder
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.Utils.startsWithMultiple
-import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.ContentProviderUtils.getOverriddenDatabaseName
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.setArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.CONTENT_PROVIDER_TRANSPORT_CLASS
@@ -48,10 +43,11 @@ class ContentProviderHook : IFrameworkHook {
                 CONTENT_PROVIDER_TRANSPORT_CLASS,
                 "query",
                 hookBefore = hookBefore@{ _, frame, hookData ->
-                    val args = frame.dumpArgs()
-                    val caller = getCallingPackages(args).firstOrNull {
+                    val caller = getPackagesForUidLocal().firstOrNull {
                         service.isAnySettingsReplacementsEnabled(it)
                     } ?: return@hookBefore hookData.doSkipAfter()
+
+                    val args = frame.dumpArgs()
 
                     val uriIdx = args.indexOfFirst { it is Uri }
                     if (uriIdx < 0) return@hookBefore hookData.doSkipAfter()
@@ -148,11 +144,11 @@ class ContentProviderHook : IFrameworkHook {
                 CONTENT_PROVIDER_TRANSPORT_CLASS,
                 "call",
                 hookBefore = hookBefore@{ _, frame, hookData ->
-                    val args = frame.dumpArgs()
-                    val callingApps = getCallingPackages(args)
-                    val caller = callingApps.firstOrNull {
+                    val caller = getPackagesForUidLocal().firstOrNull {
                         service.isAnySettingsReplacementsEnabled(it)
                     } ?: return@hookBefore hookData.doSkipAfter()
+
+                    val args = frame.dumpArgs()
 
                     val methodIdx = args.indexOfFirst {
                         it is String && it.startsWithMultiple("GET_", "LIST_")
@@ -263,18 +259,5 @@ class ContentProviderHook : IFrameworkHook {
             Cursor.FIELD_TYPE_BLOB    -> cursor.getBlob(idx)
             else -> null
         }
-    }
-
-    private fun getCallingPackages(args: Array<Any?>): Array<String> {
-        val callingUid = Binder.getCallingUid()
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val attrSource = args.firstOrNullWithType<AttributionSource>()
-            if (attrSource?.uid == callingUid && attrSource.packageName != null) {
-                return arrayOf(attrSource.packageName!!)
-            }
-        }
-
-        return ServiceUtils.getPackagesForUidLocal(pms, callingUid)
     }
 }

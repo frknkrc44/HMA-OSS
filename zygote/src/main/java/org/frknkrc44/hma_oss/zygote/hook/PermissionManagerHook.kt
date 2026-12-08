@@ -8,7 +8,6 @@ import android.util.ArrayMap
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstWithType
 import org.frknkrc44.hma_oss.zygote.util.ManifestHidden
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
 import org.frknkrc44.hma_oss.zygote.util.SystemConfigUtils.systemPermissions
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
@@ -53,7 +52,7 @@ class PermissionManagerHook : PmsHookTargetBase() {
                     methodName,
                     hookData,
                     { Binder.getCallingUid() },
-                    { getPackagesForUidLocal(pms, targetUid).firstOrNull() },
+                    { getPackagesForUidLocal(targetUid).firstOrNull() },
                     ::getPackagesForUidLocal,
                     {
                         returnSystemUidGrantedPermission(targetUid, permissionName)
@@ -81,9 +80,7 @@ class PermissionManagerHook : PmsHookTargetBase() {
                             Binder.getCallingUid()
                         }
                     },
-                    {
-                        getPackagesForUidLocal(pms, uid).firstOrNull()
-                    },
+                    { getPackagesForUidLocal(uid).firstOrNull() },
                     ::getPackagesForUidLocal,
                     {
                         returnSystemUidGrantedPermission(uid, permissionName)

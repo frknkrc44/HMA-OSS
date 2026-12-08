@@ -1,6 +1,5 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
-import android.content.pm.IPackageManager
 import icu.nullptr.hidemyapplist.common.Constants
 import org.frknkrc44.hma_oss.zygote.service.HookData
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
@@ -18,7 +17,7 @@ abstract class PmsHookTargetBase : IFrameworkHook {
         hookData: HookData,
         crossinline findCallingUid: () -> Int?,
         crossinline findTargetApp: () -> String?,
-        crossinline findCallingApps: (IPackageManager, Int) -> Array<String>?,
+        crossinline findCallingApps: (Int) -> Array<String>?,
         valueForHiding: Any?,
     ) = applyPackageHidingLambda(
         methodName,
@@ -33,7 +32,7 @@ abstract class PmsHookTargetBase : IFrameworkHook {
         hookData: HookData,
         findCallingUid: () -> Int?,
         findTargetApp: () -> String?,
-        findCallingApps: (IPackageManager, Int) -> Array<String>?,
+        findCallingApps: (Int) -> Array<String>?,
         generateValueForHiding: () -> Any?,
     ) {
         val callingUid = findCallingUid()
@@ -47,7 +46,7 @@ abstract class PmsHookTargetBase : IFrameworkHook {
             logD(TAG) { "@$methodName caller cache: $callingUid, target: $targetApp" }
             return
         }
-        val callingApps = findCallingApps(pms, callingUid)
+        val callingApps = findCallingApps(callingUid)
         val caller = callingApps?.firstOrNull { service.shouldHide(it, targetApp) }
         if (caller != null) {
             logD(TAG) { "@$methodName caller: $callingUid $caller, target: $targetApp" }
