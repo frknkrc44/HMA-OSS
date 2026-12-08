@@ -9,6 +9,7 @@ import android.os.Binder
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.Utils.startsWithMultiple
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.ContentProviderUtils.getOverriddenDatabaseName
@@ -32,6 +33,12 @@ class ContentProviderHook : IFrameworkHook {
         const val SHARED_DATA_DATABASE = "database"
         const val SHARED_DATA_ORIG_PROJ = "origProj"
         const val SHARED_DATA_METHOD = "method"
+
+        val validDBs = arrayOf(
+            Constants.SETTINGS_GLOBAL,
+            Constants.SETTINGS_SECURE,
+            Constants.SETTINGS_SYSTEM,
+        )
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -45,15 +52,18 @@ class ContentProviderHook : IFrameworkHook {
                     val args = frame.dumpArgs()
                     val caller = getCallingPackages(args).firstOrNull {
                         service.isAnySettingsReplacementsEnabled(it)
-                    } ?: return@hookBefore
+                    } ?: return@hookBefore hookData.doSkipAfter()
 
                     val uriIdx = args.indexOfFirst { it is Uri }
-                    if (uriIdx < 0) return@hookBefore
+                    if (uriIdx < 0) return@hookBefore hookData.doSkipAfter()
                     val uri = args[uriIdx] as Uri
 
-                    if (uri.authority != AUTHORITY_NAME) return@hookBefore
+                    if (uri.authority != AUTHORITY_NAME) return@hookBefore hookData.doSkipAfter()
 
-                    val segments = uri.pathSegments.ifEmpty { return@hookBefore }
+                    val segments = uri.pathSegments.ifEmpty { return@hookBefore hookData.doSkipAfter() }
+
+                    val database = segments[0]
+                    if (database !in validDBs) return@hookBefore hookData.doSkipAfter()
 
                     val projection = args[uriIdx + 1] as? Array<String>
 
@@ -64,11 +74,11 @@ class ContentProviderHook : IFrameworkHook {
                     if (!hasId && !hasName && !hasValue) {
                         logD(TAG) { "@spoofSettings QUERY-b invalid query: $caller" }
 
-                        return@hookBefore
+                        return@hookBefore hookData.doSkipAfter()
                     }
 
                     hookData.sharedData[SHARED_DATA_CALLER] = caller
-                    hookData.sharedData[SHARED_DATA_DATABASE] = segments[0]
+                    hookData.sharedData[SHARED_DATA_DATABASE] = database
                     hookData.sharedData[SHARED_DATA_ORIG_PROJ] = if (isNoKeysSpecified) null else projection
 
                     logD(TAG) {
@@ -87,8 +97,8 @@ class ContentProviderHook : IFrameworkHook {
                 hookAfter = hookAfter@{ _, _, hookData ->
                     val result = hookData.result as? Cursor ?: return@hookAfter
 
-                    val caller = hookData.sharedData[SHARED_DATA_CALLER] as? String ?: return@hookAfter
-                    val database = hookData.sharedData[SHARED_DATA_DATABASE] as? String ?: return@hookAfter
+                    val caller = hookData.sharedData[SHARED_DATA_CALLER] as String
+                    val database = hookData.sharedData[SHARED_DATA_DATABASE] as String
                     val origProj = hookData.sharedData[SHARED_DATA_ORIG_PROJ] as? Array<String>
                         ?: Array(result.columnCount) { result.getColumnName(it) }
 
@@ -139,8 +149,9 @@ class ContentProviderHook : IFrameworkHook {
                 hookBefore = hookBefore@{ _, frame, hookData ->
                     val args = frame.dumpArgs()
                     val callingApps = getCallingPackages(args)
-                    val caller = callingApps.firstOrNull { service.isAnySettingsReplacementsEnabled(it) }
-                    if (caller == null) return@hookBefore hookData.doSkipAfter()
+                    val caller = callingApps.firstOrNull {
+                        service.isAnySettingsReplacementsEnabled(it)
+                    } ?: return@hookBefore hookData.doSkipAfter()
 
                     val methodIdx = args.indexOfFirst {
                         it is String && it.startsWithMultiple("GET_", "LIST_")
@@ -151,9 +162,12 @@ class ContentProviderHook : IFrameworkHook {
                     if (authority != AUTHORITY_NAME) return@hookBefore hookData.doSkipAfter()
 
                     val method = args[methodIdx] as? String ?: return@hookBefore hookData.doSkipAfter()
-                    val name = args[methodIdx + 1] as? String
 
                     val database = method.substring(method.indexOf('_') + 1)
+                    if (database !in validDBs) return@hookBefore hookData.doSkipAfter()
+
+                    val name = args[methodIdx + 1] as? String
+
                     hookData.sharedData[SHARED_DATA_DATABASE] = database
                     hookData.sharedData[SHARED_DATA_CALLER] = caller
                     hookData.sharedData[SHARED_DATA_METHOD] = method
