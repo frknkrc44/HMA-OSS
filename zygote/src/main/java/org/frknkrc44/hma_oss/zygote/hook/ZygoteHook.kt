@@ -17,6 +17,7 @@ import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.CONSTRUCTOR_METHOD_NAME
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.NATIVE_ZYGOTE_PROCESS_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.SERVICE_RECORD_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ZYGOTE_PROCESS_CLASS
+import org.frknkrc44.hma_oss.zygote.util.psp_wrappers.BaseWrapper
 import java.util.concurrent.atomic.AtomicReference
 
 class ZygoteHook : IFrameworkHook {
@@ -120,7 +121,7 @@ class ZygoteHook : IFrameworkHook {
      * This method is added on Android 17 QPR3 Beta 1
      */
     private fun hookIntoZygoteProcessModern(frame: EmulatedStackFrame, args: Array<Any?>) {
-        val processParams = ProcessParamsWrapper(args[1])
+        val processParams = ProcessParamsWrapper.wrap(args[1])
 
         val caller = processParams.packageName
         val isHookEnabled = service.isHookEnabled(caller)
@@ -131,7 +132,7 @@ class ZygoteHook : IFrameworkHook {
             setZygotePolicyFlags(processParams.zygotePolicyFlags)
         }
 
-        var builder: ProcessParamsWrapper.Builder? = null
+        var builder: BaseWrapper.Builder? = null
 
         if (forceMountData && !systemApps.contains(caller) &&
             processParams.targetSdkVersion < Build.VERSION_CODES.R && processParams.isTopApp) {
