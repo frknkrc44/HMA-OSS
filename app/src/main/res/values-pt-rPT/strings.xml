@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Permissão negada</string>
     <string name="settings_force_mount_data">Forçar isolamento de dados para todos os apps</string>
     <string name="settings_force_mount_data_summary">O isolamento de dados está desativado por defeito para apps com API alvo inferior a 30</string>
-    <string name="settings_max_log_size">Max log size</string>
+    <string name="settings_max_log_size">Tamanho máximo do registo</string>
     <string name="settings_hide_icon">Ocultar ícone do módulo no launcher</string>
     <string name="settings_hide_icon_summary">Ainda pode abrir o app no gestor de root</string>
     <string name="settings_bypass_risky_package_warning">Ignorar aviso de pacote de risco</string>
@@ -205,9 +205,9 @@
     <!-- Logging -->
     <string name="settings_logging">Registo</string>
     <string name="settings_logging_level">Nível de registo</string>
-    <string name="settings_logging_level_debug">Debugging</string>
-    <string name="settings_logging_level_default">Default</string>
-    <string name="settings_logging_level_error">Error-only</string>
+    <string name="settings_logging_level_debug">Depuração</string>
+    <string name="settings_logging_level_default">Padrão</string>
+    <string name="settings_logging_level_error">Apenas erros</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Assistente de configuração em massa</string>
     <!-- About -->
