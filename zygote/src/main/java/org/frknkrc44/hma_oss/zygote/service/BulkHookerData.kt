@@ -6,6 +6,9 @@ class HookData(initialValue: Any? = null) {
     var replace: Boolean = false
         private set
 
+    var skipAfter: Boolean = false
+        private set
+
     val sharedData = mutableMapOf<String, Any?>()
 
     var result: Any? = initialValue
@@ -15,6 +18,10 @@ class HookData(initialValue: Any? = null) {
         }
 
     var throwable: Throwable? = null
+
+    fun doSkipAfter() {
+        skipAfter = true
+    }
 }
 
 data class HookElement(

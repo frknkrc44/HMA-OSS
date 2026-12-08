@@ -224,7 +224,7 @@ class BulkHooker {
             value.result = frame.accessor().getValue(RETURN_VALUE_IDX)
         }
 
-        if (handleAfterThrows || valueComesFromReturn) {
+        if ((handleAfterThrows || valueComesFromReturn) && !value.skipAfter) {
             try {
                 hookAfter(methodName, frame, value)
             } catch (it: Throwable) {

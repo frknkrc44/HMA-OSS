@@ -31,6 +31,7 @@ class ContentProviderHook : IFrameworkHook {
         const val SHARED_DATA_CALLER = "caller"
         const val SHARED_DATA_DATABASE = "database"
         const val SHARED_DATA_ORIG_PROJ = "origProj"
+        const val SHARED_DATA_METHOD = "method"
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -132,79 +133,103 @@ class ContentProviderHook : IFrameworkHook {
                 },
             )
 
-            hookAfter(
+            hookBeforeNAfter(
                 CONTENT_PROVIDER_TRANSPORT_CLASS,
                 "call",
-            ) { _, frame, hookData ->
-                val args = frame.dumpArgs()
-                val callingApps = getCallingPackages(args)
-                val caller = callingApps.firstOrNull { service.isAnySettingsReplacementsEnabled(it) }
-                if (caller == null) return@hookAfter
+                hookBefore = hookBefore@{ _, frame, hookData ->
+                    val args = frame.dumpArgs()
+                    val callingApps = getCallingPackages(args)
+                    val caller = callingApps.firstOrNull { service.isAnySettingsReplacementsEnabled(it) }
+                    if (caller == null) return@hookBefore hookData.doSkipAfter()
 
-                val methodIdx = args.indexOfFirst {
-                    it is String && it.startsWithMultiple("GET_", "LIST_")
-                }
-                if (methodIdx < 1) return@hookAfter
-                val method = args[methodIdx] as String
+                    val methodIdx = args.indexOfFirst {
+                        it is String && it.startsWithMultiple("GET_", "LIST_")
+                    }
+                    if (methodIdx < 1) return@hookBefore hookData.doSkipAfter()
 
-                val authority = args[methodIdx - 1]
-                if (authority != AUTHORITY_NAME) return@hookAfter
+                    val authority = args[methodIdx - 1]
+                    if (authority != AUTHORITY_NAME) return@hookBefore hookData.doSkipAfter()
 
-                val name = args[methodIdx + 1] as? String
+                    val method = args[methodIdx] as? String ?: return@hookBefore hookData.doSkipAfter()
+                    val name = args[methodIdx + 1] as? String
 
-                logD(TAG) { "@spoofSettings CALL received caller: ${callingApps.contentToString()}, method: $method, name: $name" }
+                    val database = method.substring(method.indexOf('_') + 1)
+                    hookData.sharedData[SHARED_DATA_DATABASE] = database
 
-                when (method) {
-                    "GET_global", "GET_secure", "GET_system" -> {
-                        val database = method.substring(method.indexOf('_') + 1)
-                        val overriddenDatabase = getOverriddenDatabaseName(database, name!!)
-                        val replacement = service.getSpoofedSetting(caller, name, overriddenDatabase)
-                        val returnVal = hookData.result as? Bundle
-                        val realValue = returnVal?.getString(Settings.NameValueTable.VALUE)
-                        if (replacement != null && (realValue != null || overriddenDatabase != database)) {
-                            logD(TAG) { "@spoofSettings CALL $name in $database replaced for $caller" }
-                            (Bundle(returnVal)).apply {
-                                putString(Settings.NameValueTable.VALUE, replacement.value)
-                                hookData.result = this
+                    fun saveData() {
+                        hookData.sharedData[SHARED_DATA_CALLER] = caller
+                        hookData.sharedData[SHARED_DATA_METHOD] = method
+                        hookData.sharedData[KEY_NAME] = name
+                    }
+
+                    if (!method.startsWith("GET_")) return@hookBefore saveData()
+
+                    val overriddenDatabase = getOverriddenDatabaseName(database, name!!)
+                    if (overriddenDatabase != database) {
+                        logD(TAG) { "@spoofSettings CALL-b redirect $database/$name -> $overriddenDatabase" }
+                        frame.setArgument(methodIdx, "GET_$overriddenDatabase")
+                        hookData.sharedData[SHARED_DATA_DATABASE] = overriddenDatabase
+                    }
+
+                    saveData()
+                },
+                hookAfter = hookAfter@{ _, _, hookData ->
+                    val caller = hookData.sharedData[SHARED_DATA_CALLER] as String
+                    val method = hookData.sharedData[SHARED_DATA_METHOD] as String
+                    val database = hookData.sharedData[SHARED_DATA_DATABASE] as String
+                    val name = hookData.sharedData[KEY_NAME] as? String
+
+                    logD(TAG) { "@spoofSettings CALL received caller: $caller, method: $method, name: $name" }
+
+                    when (method) {
+                        "GET_global", "GET_secure", "GET_system" -> {
+                            val replacement = service.getSpoofedSetting(caller, name, database)
+                            val returnVal = hookData.result as? Bundle
+                            val realValue = returnVal?.getString(Settings.NameValueTable.VALUE)
+                            if (replacement != null && realValue != null) {
+                                logD(TAG) { "@spoofSettings CALL $name in $database replaced for $caller" }
+                                (Bundle(returnVal)).apply {
+                                    putString(Settings.NameValueTable.VALUE, replacement.value)
+                                    hookData.result = this
+                                }
+
+                                service.increaseSettingsFilterCount(caller)
+                            }
+                        }
+                        "LIST_global", "LIST_secure", "LIST_system" -> {
+                            val returnVal = hookData.result as? Bundle ?: return@hookAfter
+                            val lines = returnVal.getStringArrayList("result_settings_list") ?: return@hookAfter
+
+                            val out = ArrayList<String>(lines.size)
+                            var filteredEntryCount = 0
+                            for (line in lines) {
+                                val sep = line.indexOf('=')
+                                if (sep <= 0) {
+                                    out.add(line)
+                                    continue
+                                }
+
+                                val key = line.substring(0, sep)
+                                val dbName = getOverriddenDatabaseName(database, key)
+
+                                val repl = service.getSpoofedSetting(caller, key, dbName)
+                                if (repl == null) {
+                                    out.add(line)
+                                } else {
+                                    filteredEntryCount++
+                                    if (repl.value != null) out.add("$key=${repl.value}")
+                                }
                             }
 
-                            service.increaseSettingsFilterCount(caller)
+                            if (filteredEntryCount > 0) {
+                                service.increaseSettingsFilterCount(caller, filteredEntryCount)
+                                returnVal.putStringArrayList("result_settings_list", out)
+                                hookData.result = returnVal
+                            }
                         }
                     }
-                    "LIST_global", "LIST_secure", "LIST_system" -> {
-                        val returnVal = hookData.result as? Bundle ?: return@hookAfter
-                        val lines = returnVal.getStringArrayList("result_settings_list") ?: return@hookAfter
-
-                        val out = ArrayList<String>(lines.size)
-                        val database = method.substring(method.indexOf('_') + 1)
-                        var filteredEntryCount = 0
-                        for (line in lines) {
-                            val sep = line.indexOf('=')
-                            if (sep <= 0) {
-                                out.add(line)
-                                continue
-                            }
-
-                            val key = line.substring(0, sep)
-                            val dbName = getOverriddenDatabaseName(database, key)
-
-                            val repl = service.getSpoofedSetting(caller, key, dbName)
-                            if (repl == null) {
-                                out.add(line)
-                            } else {
-                                filteredEntryCount++
-                                if (repl.value != null) out.add("$key=${repl.value}")
-                            }
-                        }
-
-                        if (filteredEntryCount > 0) {
-                            service.increaseSettingsFilterCount(caller, filteredEntryCount)
-                            returnVal.putStringArrayList("result_settings_list", out)
-                            hookData.result = returnVal
-                        }
-                    }
                 }
-            }
+            )
         }
     }
 
