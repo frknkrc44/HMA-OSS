@@ -1,5 +1,6 @@
 package org.frknkrc44.hma_oss.zygote.util;
 
+import org.frknkrc44.hma_oss.zygote.service.SystemServerHook;
 import org.frknkrc44.hma_oss.zygote.util.psp_wrappers.Android17Q3Wrapper;
 import org.frknkrc44.hma_oss.zygote.util.psp_wrappers.Android18Wrapper;
 import org.frknkrc44.hma_oss.zygote.util.psp_wrappers.BaseWrapper;
@@ -16,13 +17,11 @@ public abstract class ProcessParamsWrapper {
     private static final boolean useNewClass;
 
     static {
-        boolean isNewClass;
+        boolean isNewClass = false;
         try {
-            Class.forName("android.os.ProcessParams");
-            isNewClass = false;
-        } catch (Throwable ignored) {
+            SystemServerHook.classLoader.loadClass("android.os.ProcessStartParams");
             isNewClass = true;
-        }
+        } catch (Throwable ignored) {}
 
         useNewClass = isNewClass;
     }
