@@ -21,7 +21,6 @@ object ZygoteConstants {
     const val NATIVE_ZYGOTE_PROCESS_CLASS = "android.os.NativeZygoteProcess"
     const val PROCESS_LIST_CLASS = "com.android.server.am.ProcessList"
     const val PROCESS_RECORD_INTERNAL_CLASS = "com.android.server.am.psc.ProcessRecordInternal"
-    const val BROADCAST_CONTROLLER_CLASS = "com.android.server.am.BroadcastController"
     const val ACTIVITY_MANAGER_SERVICE_CLASS = "com.android.server.am.ActivityManagerService"
     const val BROADCAST_HELPER_CLASS = "com.android.server.pm.BroadcastHelper"
     const val PACKAGE_MONITOR_CLASS = "com.android.internal.content.PackageMonitor"
@@ -42,9 +41,6 @@ object ZygoteConstants {
 
     const val PACKAGE_MANAGER_SERVICE = "package"
     const val PACKAGE_MANAGER_NATIVE_SERVICE = "package_native"
-
-    const val ACTION_USB_STATE = "android.hardware.usb.action.USB_STATE"
-    const val USB_FUNCTION_ADB = "adb"
 
     const val GBOARD_PACKAGE_NAME = "com.google.android.inputmethod.latin"
     const val GBOARD_CLASS_NAME = "com.android.inputmethod.latin.LatinIME"
