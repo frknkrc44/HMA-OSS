@@ -183,7 +183,7 @@ class ZygoteHook : IFrameworkHook {
 
             if (clazz == String::class.java) {
                 val targetSDKVar = args[i - 1]
-                if (targetSDKVar is Int && targetSDKVar >= 30) {
+                if (targetSDKVar is Int && targetSDKVar >= Build.VERSION_CODES.R) {
                     return Pair(false, gIDsVarIndex)
                 }
             }
