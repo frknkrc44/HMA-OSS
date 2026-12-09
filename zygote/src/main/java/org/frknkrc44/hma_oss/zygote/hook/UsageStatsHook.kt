@@ -216,7 +216,7 @@ class UsageStatsHook : IFrameworkHook {
         val filtered = eventsList.filterNotTo(mutableListOf()) { event ->
             (service.shouldHideMultiple(caller, event.packageName, event.getTaskRootPackage())).apply {
                 if (this) {
-                    poolToRemove.add(event.packageName)
+                    event.packageName?.let { poolToRemove.add(it) }
                     event.className?.let { poolToRemove.add(it) }
                     event.getTaskRootPackage()?.let { poolToRemove.add(it) }
                     event.getTaskRootClass()?.let { poolToRemove.add(it) }
@@ -227,6 +227,13 @@ class UsageStatsHook : IFrameworkHook {
         val count = eventsList.size - filtered.size
         if (count > 0) {
             if (poolToRemove.isNotEmpty()) {
+                for (event in filtered) {
+                    event.packageName?.let { poolToRemove.remove(it) }
+                    event.className?.let { poolToRemove.remove(it) }
+                    event.getTaskRootPackage()?.let { poolToRemove.remove(it) }
+                    event.getTaskRootClass()?.let { poolToRemove.remove(it) }
+                }
+
                 pool.removeAll(poolToRemove)
             }
 
@@ -238,7 +245,10 @@ class UsageStatsHook : IFrameworkHook {
 
             setObjectField(events, "mEventsToWrite", filtered)
             AndroidUnsafe.putInt(events, mEventCountOffset, filtered.size)
-            setObjectField(events, "mStringPool", pool.toTypedArray())
+
+            if (pool.isNotEmpty()) {
+                setObjectField(events, "mStringPool", pool.toTypedArray())
+            }
         }
     }
 
