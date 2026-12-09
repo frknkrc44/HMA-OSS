@@ -214,7 +214,7 @@ class UsageStatsHook : IFrameworkHook {
         val pool = (getObjectField(events, "mStringPool") as? Array<String> ?: emptyArray()).toMutableSet()
         val poolToRemove = mutableSetOf<String>()
         val filtered = eventsList.filterNotTo(mutableListOf()) { event ->
-            (service.shouldHide(caller, event.packageName)).apply {
+            (service.shouldHideMultiple(caller, event.packageName, event.getTaskRootPackage())).apply {
                 if (this) {
                     poolToRemove.add(event.packageName)
                     event.className?.let { poolToRemove.add(it) }
