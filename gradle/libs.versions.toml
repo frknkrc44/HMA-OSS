@@ -1,12 +1,12 @@
 [versions]
-agp = "9.4.1"
-kotlin = "2.4.21"
+agp = "9.5.3"
+kotlin = "2.5.0"
 material = "1.14.0"
 androidx-navigation = "2.10.2"
 vbpd = "2.0.4"
 r8_annotations = "v1.0.1"
-zygoteloader = "2a2160f"
-coil = "3.6.3"
+zygoteloader = "31873078e5"
+coil = "3.7.0"
 
 [plugins]
 agp-app = { id = "com.android.application", version.ref = "agp" }
@@ -25,7 +25,7 @@ androidx-preference-ktx = { module = "androidx.preference:preference-ktx", versi
 androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version = "1.2.0" }
 dev-androidbroadcast-vbpd = { module = "dev.androidbroadcast.vbpd:vbpd", version.ref = "vbpd" }
 dev-androidbroadcast-vbpd-reflection = { module = "dev.androidbroadcast.vbpd:vbpd-reflection", version.ref = "vbpd" }
-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.11.0" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.13.0" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 io-github-vova7878-r8annotations = { module = "io.github.vova7878:R8Annotations", version.ref = "r8_annotations" }
 io-coilkt-coil3-coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
