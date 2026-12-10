@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Izin ditolak</string>
     <string name="settings_force_mount_data">Paksa isolasi data untuk semua aplikasi</string>
     <string name="settings_force_mount_data_summary">Isolasi data dinonaktifkan secara bawaan untuk aplikasi target API di bawah 30</string>
-    <string name="settings_max_log_size">Max log size</string>
+    <string name="settings_max_log_size">Batas ukuran log</string>
     <string name="settings_hide_icon">Sembunyikan ikon modul di layar utama</string>
     <string name="settings_hide_icon_summary">Anda masih dapat membuka aplikasi di manajer root</string>
     <string name="settings_bypass_risky_package_warning">Abaikan paket berisiko</string>
@@ -204,10 +204,10 @@
     <string name="settings_disable_update">Nonaktifkan notifikasi pembaruan</string>
     <!-- Logging -->
     <string name="settings_logging">Logging</string>
-    <string name="settings_logging_level">Logging level</string>
+    <string name="settings_logging_level">Level logging</string>
     <string name="settings_logging_level_debug">Debugging</string>
-    <string name="settings_logging_level_default">Default</string>
-    <string name="settings_logging_level_error">Error-only</string>
+    <string name="settings_logging_level_default">Standar</string>
+    <string name="settings_logging_level_error">Hanya kesalahan</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Asisten konfigurasi massal</string>
     <!-- About -->
@@ -254,7 +254,7 @@
     <!-- Dark theme modes -->
     <string name="dark_theme">Tema gelap</string>
     <string name="dark_theme_off">Selalu mati</string>
-    <string name="dark_theme_on">Selalu nyala</string>
+    <string name="dark_theme_on">Selalu hidup</string>
     <string name="sick_mode_title">Mode sakit aktif</string>
     <string name="sick_mode_description">HMA-OSS mendeteksi modul yang kemungkinan tidak kompatibel dan membatasi fungsinya</string>
     <string name="sick_mode_notice">Konfig HMA/HMAL kompatibel dengan HMA-OSS dan Anda dapat mulai menggunakannya dengan konfig yang sudah ada, tetapi Anda perlu mencopot HMA/HMAL lalu melakukan mulai ulang terlebih dahulu</string>
