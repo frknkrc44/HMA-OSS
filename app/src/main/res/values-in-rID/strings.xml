@@ -2,13 +2,13 @@
 <resources>
     <string name="title_home">Beranda</string>
     <string name="title_logs">Log</string>
-    <string name="title_settings">Setelan</string>
+    <string name="title_settings">Pengaturan</string>
     <string name="title_template_manage">Kelola templat</string>
-    <string name="title_template_settings">Setelan templat</string>
-    <string name="title_settings_template_conf">Konfigurasi templat setelan</string>
+    <string name="title_template_settings">Pengaturan templat</string>
+    <string name="title_settings_template_conf">Konfigurasi templat pengaturan</string>
     <string name="title_app_manage">Kelola aplikasi</string>
     <string name="title_app_select">Pilih aplikasi</string>
-    <string name="title_app_settings">Setelan aplikasi</string>
+    <string name="title_app_settings">Pengaturan aplikasi</string>
     <string name="title_about">Tentang</string>
     <string name="title_about_fork">Tentang cabang ini</string>
     <string name="show_crash_log">Tampilkan log kerusakan</string>
@@ -55,11 +55,11 @@
     <string name="home_migrate_data_completed">Selesai! Anda perlu memulai ulang perangkat Anda.</string>
     <string name="home_migrate_uninstall_only">Hanya mencopot</string>
     <!-- Backup & Restore -->
-    <string name="backup_restore_backup_settings">Setelan cadangan</string>
+    <string name="backup_restore_backup_settings">Pengaturan cadangan</string>
     <string name="backup_restore_restore_settings">Setelan pemulihan</string>
     <string name="backup_restore_apps">Konfigurasi aplikasi</string>
     <string name="backup_restore_templates">Templat</string>
-    <string name="backup_restore_settings_templates">Templat setelan</string>
+    <string name="backup_restore_settings_templates">Templat pengaturan</string>
     <string name="backup_restore_append">Tambahkan</string>
     <string name="backup_restore_items_count">%d item</string>
     <!-- App select -->
@@ -77,14 +77,14 @@
     <string name="template_usage_hint">Buat templat untuk aplikasi \"bermasalah\", guna mengontrol akses daftar aplikasi.\n\nDaftar hitam (disarankan): aplikasi yang dipilih dalam templat tidak akan terlihat oleh aplikasi yang menerapkan templat tersebut.\nDaftar putih: aplikasi yang tidak dipilih dalam templat tidak akan terlihat oleh aplikasi yang menerapkan templat tersebut.</string>
     <string name="template_new_blacklist">Buat templat daftar hitam</string>
     <string name="template_new_whitelist">Buat templat daftar putih</string>
-    <string name="template_new_setting">Buat templat setelan</string>
+    <string name="template_new_setting">Buat templat pengaturan</string>
     <string name="template_delete">Apakah Anda yakin ingin menghapus templat?</string>
     <string name="template_name">Nama templat</string>
     <string name="template_name_invalid">Nama tidak valid</string>
     <string name="template_delete_title">Hapus templat</string>
     <string name="template_name_already_exist">Nama templat sudah ada</string>
     <string name="template_applied_count">Diterapkan ke %d aplikasi</string>
-    <string name="template_setting_count">%d setelan ditambahkan</string>
+    <string name="template_setting_count">%d pengaturan ditambahkan</string>
     <string name="template_apps_visible_count">%d aplikasi terlihat</string>
     <string name="template_apps_invisible_count">%d aplikasi tidak terlihat</string>
     <!-- App settings -->
@@ -93,12 +93,12 @@
     <string name="app_choose_template">Pilih templat</string>
     <string name="app_choose_preset">Pilih preset</string>
     <string name="app_exclude_system_apps">Kecualikan aplikasi sistem</string>
-    <string name="app_exclude_system_apps_summary">Matikan opsi ini hanya jika benar-benar diperlukan. Kemungkinan akan menyebabkan crash dengan menonaktifkannya</string>
+    <string name="app_exclude_system_apps_summary">Matikan opsi ini hanya jika benar-benar diperlukan. Kemungkinan akan menyebabkan kerusakan dengan menonaktifkannya</string>
     <string name="app_template_using">Menggunakan %d templat</string>
     <string name="app_preset_using">Menggunakan %d preset</string>
-    <string name="app_settings_preset_using">Menggunakan %d preset setelan</string>
-    <string name="app_settings_template_using">Menggunakan %d templat setelan</string>
-    <string name="app_extra_settings_count">%d additional settings applied</string>
+    <string name="app_settings_preset_using">Menggunakan %d preset pengaturan</string>
+    <string name="app_settings_template_using">Menggunakan %d templat pengaturan</string>
+    <string name="app_extra_settings_count">%d pengaturan tambahan diterapkan</string>
     <string name="app_extra_apps_visible_count">%d aplikasi tambahan terlihat</string>
     <string name="app_extra_apps_invisible_count">%d aplikasi tambahan tidak terlihat</string>
     <string name="app_warning_risky_package_title">Paket berisiko</string>
@@ -112,7 +112,7 @@
     <string name="app_exclude_target_installation_source_desc">Anda dapat mengaktifkannya jika aplikasi ini tidak tersedia di Play Store</string>
     <string name="app_force_stop_warning">Jangan lupa untuk paksa berhenti aplikasi target setelah menyimpan konfigurasi</string>
     <string name="app_invert_activity_launch_protection">Ubah proteksi peluncuran aktivitas</string>
-    <string name="app_invert_activity_launch_protection_desc">Opsi ini akan mengubah pilihan \"Nonaktifkan proteksi peluncuran aktivitas\" di setelan.</string>
+    <string name="app_invert_activity_launch_protection_desc">Opsi ini akan mengubah pilihan \"Nonaktifkan proteksi peluncuran aktivitas\" di pengaturan.</string>
     <string name="app_global_activity_launch_protection_state">Proteksi %s secara global</string>
     <string name="app_force_stop_launch">Paksa berhenti dan luncurkan</string>
     <string name="app_launch">Luncurkan</string>
@@ -121,7 +121,7 @@
     <string name="app_restrict_zygote_permissions_desc">Opsi ini dapat menyebabkan kerusakan atau deteksi palsu. Gunakan dengan bijak.</string>
     <!-- Presets -->
     <string name="title_preset">Preset</string>
-    <string name="title_settings_preset">Preset setelan</string>
+    <string name="title_settings_preset">Preset pengaturan</string>
     <string name="title_preset_manage">Tampilkan preset</string>
     <string name="title_ignored_apps_for_presets">Aplikasi yang diabaikan</string>
     <string name="preset_xposed">Modul LSPosed/Xposed</string>
@@ -129,18 +129,18 @@
     <string name="preset_custom_rom">Aplikasi ROM kustom</string>
     <string name="preset_sus_apps">Aplikasi mencurigakan</string>
     <string name="preset_detector_apps">Aplikasi Detektor/Checker</string>
-    <string name="preset_shizuku_dhizuku">Shizuku</string>
+    <string name="preset_shizuku_dhizuku">Aplikasi Shizuku/Dhizuku</string>
     <string name="preset_accessibility_apps">Aplikasi aksesibilitas</string>
     <!-- Settings preset names -->
     <string name="settings_preset_accessibility">Aksesibilitas</string>
     <string name="settings_preset_dev_options">Opsi pengembang</string>
     <string name="settings_preset_input_method">Alat input</string>
     <!-- Settings templates -->
-    <string name="settings_templates_database">Basis data setelan</string>
-    <string name="settings_templates_name">Nama setelan</string>
-    <string name="settings_templates_value">Nilai setelan</string>
+    <string name="settings_templates_database">Basis data pengaturan</string>
+    <string name="settings_templates_name">Nama pengaturan</string>
+    <string name="settings_templates_value">Nilai pengaturan</string>
     <!-- Settings templates - basic configuration types -->
-    <string name="settings_templates_custom">Kustom setelan</string>
+    <string name="settings_templates_custom">Pengaturan khusus</string>
     <string name="settings_templates_random_ssaid">SSAID acak</string>
     <!-- Logs -->
     <string name="logs_save">Simpan log</string>
@@ -166,8 +166,7 @@
     <string name="settings_permission_denied">Izin ditolak</string>
     <string name="settings_force_mount_data">Paksa isolasi data untuk semua aplikasi</string>
     <string name="settings_force_mount_data_summary">Isolasi data dinonaktifkan secara bawaan untuk aplikasi target API di bawah 30</string>
-    <string name="settings_detail_log">Log detail untuk debugging</string>
-    <string name="settings_max_log_size">Ukuran buffer log</string>
+    <string name="settings_max_log_size">Batas ukuran log</string>
     <string name="settings_hide_icon">Sembunyikan ikon modul di layar utama</string>
     <string name="settings_hide_icon_summary">Anda masih dapat membuka aplikasi di manajer root</string>
     <string name="settings_bypass_risky_package_warning">Abaikan paket berisiko</string>
@@ -179,7 +178,6 @@
     <string name="settings_clear_uninstalled_app_configs_summary">Opsi ini memungkinkan Anda membuat konfigurasi tanpa sisa tetapi Anda harus mengonfigurasi ulang aplikasi saat Anda memasangnya lagi.</string>
     <string name="settings_no_undone_warning">Tindakan ini tidak dapat dibatalkan.</string>
     <string name="settings_launcher_icon">Ikon aplikasi</string>
-    <string name="settings_error_only_log">Log khusus error</string>
     <string name="settings_disable_hooks">Nonaktifkan fungsi</string>
     <string name="settings_disable_hooks_summary">Anda dapat menonaktifkan beberapa fungsi jika fungsi tersebut bertentangan dengan modul lain</string>
     <string name="settings_enable_internet">Aktifkan koneksi internet</string>
@@ -188,7 +186,7 @@
     <string name="settings_default_config_summary">Ini akan menerapkan konfigurasi yang telah ditentukan ke semua aplikasi baru, tetapi akan mempertahankan konfigurasi yang ada untuk aplikasi baru jika Anda telah menerapkan sesuatu sebelumnya.</string>
     <string name="settings_language">Bahasa</string>
     <string name="settings_translate">Berpartisipasi dalam terjemahan</string>
-    <string name="settings_translate_summary">Bantu kami menerjemahkan %s ke bahasa Anda</string>
+    <string name="settings_translate_summary">Bantu kami menerjemahkan %s ke dalam bahasa Anda</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_system_theme_color">Warna tema sistem</string>
     <string name="settings_theme_color">Warna tema</string>
@@ -204,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">Lingkungan runtime dibersihkan</string>
     <string name="settings_update">Pembaruan</string>
     <string name="settings_disable_update">Nonaktifkan notifikasi pembaruan</string>
+    <!-- Logging -->
+    <string name="settings_logging">Logging</string>
+    <string name="settings_logging_level">Level logging</string>
+    <string name="settings_logging_level_debug">Debugging</string>
+    <string name="settings_logging_level_default">Standar</string>
+    <string name="settings_logging_level_error">Hanya kesalahan</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Asisten konfigurasi massal</string>
     <!-- About -->
@@ -250,7 +254,7 @@
     <!-- Dark theme modes -->
     <string name="dark_theme">Tema gelap</string>
     <string name="dark_theme_off">Selalu mati</string>
-    <string name="dark_theme_on">Selalu nyala</string>
+    <string name="dark_theme_on">Selalu hidup</string>
     <string name="sick_mode_title">Mode sakit aktif</string>
     <string name="sick_mode_description">HMA-OSS mendeteksi modul yang kemungkinan tidak kompatibel dan membatasi fungsinya</string>
     <string name="sick_mode_notice">Konfig HMA/HMAL kompatibel dengan HMA-OSS dan Anda dapat mulai menggunakannya dengan konfig yang sudah ada, tetapi Anda perlu mencopot HMA/HMAL lalu melakukan mulai ulang terlebih dahulu</string>
