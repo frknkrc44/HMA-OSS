@@ -1,7 +1,6 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackageNameFromPackageSettings
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 
 class PmsHookTarget29 : PmsHookTarget29N30() {
@@ -12,13 +11,13 @@ class PmsHookTarget29 : PmsHookTarget29N30() {
 
         hooker.apply {
             hookBefore(
-                service.pms::class.java.name,
+                pms::class.java.name,
                 "filterAppAccessLPr",
                 argumentCount = 5,
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyPackageHiding(
                     methodName,
-                    returnValue,
+                    hookData,
                     { frame.getArgument(2) as? Int },
                     { getPackageNameFromPackageSettings(frame.getArgument(1)) },
                     ::getPackagesForUidLocal,

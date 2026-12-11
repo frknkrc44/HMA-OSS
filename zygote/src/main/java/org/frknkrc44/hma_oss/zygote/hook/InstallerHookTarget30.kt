@@ -8,16 +8,21 @@ import icu.nullptr.hidemyapplist.common.Constants.FAKE_INSTALLATION_SOURCE_USER
 import icu.nullptr.hidemyapplist.common.Constants.VENDING_PACKAGE_NAME
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.findConstructor
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
+import java.lang.reflect.Constructor
 
 @RequiresApi(Build.VERSION_CODES.R)
 class InstallerHookTarget30 : InstallerHookTarget29() {
     override val TAG = "InstallerHookTarget30"
 
-    override val fakeSystemPackageInstallSourceInfo: Any by lazy {
+    override val packageInstallSourceInfoConstructor: Constructor<*> by lazy {
         findConstructor(
             "android.content.pm.InstallSourceInfo",
             4,
-        )!!.newInstance(
+        )!!
+    }
+
+    override val fakeSystemPackageInstallSourceInfo: Any by lazy {
+        packageInstallSourceInfoConstructor.newInstance(
             null,
             null,
             null,
@@ -25,14 +30,11 @@ class InstallerHookTarget30 : InstallerHookTarget29() {
         )
     }
 
-    override val fakeUserPackageInstallSourceInfo: Any by lazy {
-        findConstructor(
-            "android.content.pm.InstallSourceInfo",
-            4,
-        )!!.newInstance(
+    override fun fakeUserPackageInstallSourceInfo(caller: String, callingUserId: Int): Any? {
+        return packageInstallSourceInfoConstructor.newInstance(
             VENDING_PACKAGE_NAME,
             psPackageInfo?.signingInfo,
-            VENDING_PACKAGE_NAME,
+            getOriginatingPackageName(caller, callingUserId),
             VENDING_PACKAGE_NAME,
         )
     }
@@ -42,17 +44,19 @@ class InstallerHookTarget30 : InstallerHookTarget29() {
 
         hooker.apply {
             hookBefore(
-                service.pms.javaClass.name,
+                pms.javaClass.name,
                 "getInstallSourceInfo",
-            ) { methodName, frame, returnValue ->
+            ) { methodName, frame, hookData ->
                 applyInstallerHiding(
                     methodName,
                     Binder.getCallingUid(),
                     { frame.getArgument(1) as? String }
-                ) {
-                    when (it) {
-                        FAKE_INSTALLATION_SOURCE_USER -> returnValue.result = fakeUserPackageInstallSourceInfo
-                        FAKE_INSTALLATION_SOURCE_SYSTEM -> returnValue.result = fakeSystemPackageInstallSourceInfo
+                ) { caller, callingUser, ret ->
+                    when (ret) {
+                        FAKE_INSTALLATION_SOURCE_USER -> hookData.result =
+                            fakeUserPackageInstallSourceInfo(caller, callingUser)
+                        FAKE_INSTALLATION_SOURCE_SYSTEM -> hookData.result =
+                            fakeSystemPackageInstallSourceInfo
                     }
                 }
             }

@@ -60,11 +60,13 @@ object Utils {
         return !(isNullOrEmpty() || targets.isEmpty()) && targets.any { contains(it) }
     }
 
-    fun ResolveInfo.getPackageName(): String {
-        return resolvePackageName ?:
-            activityInfo?.packageName ?:
-            serviceInfo?.packageName ?:
-            providerInfo!!.packageName
+    fun ResolveInfo?.getPackageName(): String? {
+        if (this == null) return null
+
+        return resolvePackageName
+            ?: activityInfo?.packageName
+            ?: serviceInfo?.packageName
+            ?: providerInfo?.packageName
     }
 
     fun checkAPKFiles(appInfo: ApplicationInfo, onZipFile: (String, ZipFile) -> Boolean): Boolean {

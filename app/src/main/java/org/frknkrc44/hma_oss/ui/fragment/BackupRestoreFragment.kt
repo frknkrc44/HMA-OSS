@@ -281,19 +281,19 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
                 val config = ConfigManager.getRawConfig(false)
 
                 if (!overwriteApps) {
-                    config.scope.map {
+                    config.scope.forEach {
                         importedConfig.scope.putIfAbsent(it.key, it.value)
                     }
                 }
 
                 if (!overwriteTemplates) {
-                    config.templates.map {
+                    config.templates.forEach {
                         importedConfig.templates.putIfAbsent(it.key, it.value)
                     }
                 }
 
                 if (!overwriteSettingsTemplates) {
-                    config.settingsTemplates.map {
+                    config.settingsTemplates.forEach {
                         importedConfig.settingsTemplates.putIfAbsent(it.key, it.value)
                     }
                 }

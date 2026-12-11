@@ -11,13 +11,14 @@ import android.os.ServiceManager
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
-import icu.nullptr.hidemyapplist.common.Constants
+import com.v7878.unsafe.Reflection
 import icu.nullptr.hidemyapplist.common.JsonConfig
 import icu.nullptr.hidemyapplist.common.PropertyUtils
 import icu.nullptr.hidemyapplist.common.Utils.containsMultiple
 import icu.nullptr.hidemyapplist.common.Utils.getPackageInfoCompat
 import org.frknkrc44.hma_oss.common.BuildConfig
 import org.frknkrc44.hma_oss.zygote.Magic
+import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logV
@@ -32,6 +33,8 @@ object ServiceUtils {
 
     @Throws(InterruptedException::class)
     fun waitForService(name: String?): IBinder? {
+        logD(TAG) { "Waiting for $name service" }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             return ServiceManager.waitForService(name)
         }
@@ -51,7 +54,7 @@ object ServiceUtils {
     fun getPackageNameFromPackageSettings(packageSettings: Any?): String? {
         if (packageSettings == null) return null
 
-        val accessor = packageNameAccessors.getOrPut(packageSettings.javaClass) {
+        val accessor = packageNameAccessors.computeIfAbsent(packageSettings.javaClass) {
             resolvePackageNameAccessor(packageSettings.javaClass)
         }
         return runCatching { accessor(packageSettings) }.getOrNull()
@@ -59,9 +62,12 @@ object ServiceUtils {
 
     private fun resolvePackageNameAccessor(clazz: Class<*>): (Any) -> String? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val method = runCatching { clazz.getMethod("getPackageName") }.getOrNull()
-            if (method != null) {
-                return { method.invoke(it) as? String }
+            val handle = runCatching {
+                Reflection.unreflect(clazz.getMethod("getPackageName"))
+            }.getOrNull()
+
+            if (handle != null) {
+                return { handle.invoke(it) as? String }
             }
 
             logW(TAG) { "@resolvePackageNameAccessor: Cannot find the accessor, trying alt method" }
@@ -75,13 +81,6 @@ object ServiceUtils {
 
         logE(TAG) { "@resolvePackageNameAccessor: Cannot find the accessor, all attempts failed" }
         return { null }
-    }
-
-    fun getPackagesForUidLocal(pms: IPackageManager, callingUid: Int = Binder.getCallingUid()): Array<String> {
-        if (callingUid == Constants.UID_SYSTEM) return arrayOf()
-        return binderLocalScope {
-            pms.getPackagesForUid(callingUid)
-        } ?: arrayOf()
     }
 
     fun findAndVerifyAppSignature(pms: IPackageManager): Int {
@@ -107,7 +106,7 @@ object ServiceUtils {
 
                     return appUid
                 } else {
-                    throw AssertionError("The manager app is modified, skipping")
+                    logE(TAG) { "The manager app in $uid is modified, skipping" }
                 }
             }
         } catch (e: Throwable) {

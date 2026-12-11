@@ -5,6 +5,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
 import icu.nullptr.hidemyapplist.ui.view.AppItemView
+import org.frknkrc44.hma_oss.R
 
 abstract class BaseSettingsPTAdapter() : RecyclerView.Adapter<BaseSettingsPTAdapter.ViewHolder>() {
     abstract val items: List<ReplacementItem>
@@ -30,9 +31,26 @@ abstract class BaseSettingsPTAdapter() : RecyclerView.Adapter<BaseSettingsPTAdap
             (itemView as AppItemView).apply {
                 binding.icon.isVisible = false
                 binding.label.text = item.name
-                binding.enabled.isVisible = true
-                binding.enabled.text = item.database
-                binding.packageName.text = item.value ?: "null"
+                with(binding.enabled) {
+                    isVisible = true
+                    text = item.database
+                }
+
+                with(binding.packageName) {
+                    if (item.connectToHook) {
+                        text = null
+                        compoundDrawablePadding = 0
+                        setCompoundDrawablesWithIntrinsicBounds(
+                            0,
+                            0,
+                            R.drawable.plug_connect_24px,
+                            0,
+                        )
+                    } else {
+                        text = item.value ?: "null"
+                    }
+                }
+
                 binding.root.setOnClickListener { onItemClick(item) }
             }
         }

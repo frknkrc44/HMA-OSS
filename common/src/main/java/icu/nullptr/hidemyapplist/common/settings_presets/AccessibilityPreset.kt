@@ -16,7 +16,7 @@ class AccessibilityPreset : BasePreset(NAME) {
         ),
         ReplacementItem(
             name = Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-            value = "",
+            value = null,
             Constants.SETTINGS_SECURE,
         ),
     )
