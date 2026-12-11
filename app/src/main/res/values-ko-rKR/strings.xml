@@ -98,7 +98,7 @@
     <string name="app_preset_using">프리셋 %d개 사용 중</string>
     <string name="app_settings_preset_using">설정 프리셋 %d개 사용 중</string>
     <string name="app_settings_template_using">설정 템플릿 %d개 사용 중</string>
-    <string name="app_extra_settings_count">%d additional settings applied</string>
+    <string name="app_extra_settings_count">추가 설정 %d개가 적용되었습니다</string>
     <string name="app_extra_apps_visible_count">%d개의 추가 앱 보임</string>
     <string name="app_extra_apps_invisible_count">%d개의 추가 앱 숨김</string>
     <string name="app_warning_risky_package_title">위험한 패키지</string>
@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">권한 거부됨</string>
     <string name="settings_force_mount_data">모든 앱에 대해 데이터 격리 강제 적용</string>
     <string name="settings_force_mount_data_summary">기본적으로 대상 API가 30 미만인 앱에 대해서는 데이터 격리가 비활성화되어 있습니다.</string>
-    <string name="settings_max_log_size">로거 버퍼 크기</string>
+    <string name="settings_max_log_size">최대 로그 크기</string>
     <string name="settings_hide_icon">런처에서 모듈 아이콘 숨기기</string>
     <string name="settings_hide_icon_summary">ROOT 매니저에서 여전히 앱을 열 수 있습니다.</string>
     <string name="settings_bypass_risky_package_warning">위험한 패키지 경고 무시</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">런타임 환경 정리됨</string>
     <string name="settings_update">업데이트</string>
     <string name="settings_disable_update">업데이트 알림 비활성화</string>
+    <!-- Logging -->
+    <string name="settings_logging">로그</string>
+    <string name="settings_logging_level">로그 유형</string>
+    <string name="settings_logging_level_debug">디버그</string>
+    <string name="settings_logging_level_default">기본</string>
+    <string name="settings_logging_level_error">오류만</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">일괄 설정 마법사</string>
     <!-- About -->

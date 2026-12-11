@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">授權遭拒絕</string>
     <string name="settings_force_mount_data">為所有應用程式啟用資料隔離</string>
     <string name="settings_force_mount_data_summary">資料隔離對於 Target API 低於 30 的應用程式預設停用</string>
-    <string name="settings_max_log_size">記錄器的緩衝區大小</string>
+    <string name="settings_max_log_size">Max log size</string>
     <string name="settings_hide_icon">在啟動器中隱藏圖示</string>
     <string name="settings_hide_icon_summary">你仍然可以在 Xposed 管理器中開啟此應用</string>
     <string name="settings_bypass_risky_package_warning">跳過高風險應用程式警告</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">已清理執行環境</string>
     <string name="settings_update">更新</string>
     <string name="settings_disable_update">禁用更新通知</string>
+    <!-- Logging -->
+    <string name="settings_logging">Logging</string>
+    <string name="settings_logging_level">Logging level</string>
+    <string name="settings_logging_level_debug">Debugging</string>
+    <string name="settings_logging_level_default">Default</string>
+    <string name="settings_logging_level_error">Error-only</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">批量配置精靈</string>
     <!-- About -->

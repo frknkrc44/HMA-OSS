@@ -61,7 +61,7 @@
     <string name="backup_restore_templates">Modèles</string>
     <string name="backup_restore_settings_templates">Modèles de paramètres</string>
     <string name="backup_restore_append">Ajouter</string>
-    <string name="backup_restore_items_count">%d éléments</string>
+    <string name="backup_restore_items_count">%d élément(s)</string>
     <!-- App select -->
     <string name="list_show_system">Applications système</string>
     <string name="list_sorting">Tri</string>
@@ -84,9 +84,9 @@
     <string name="template_delete_title">Suppression de modèle</string>
     <string name="template_name_already_exist">Un modèle portant ce nom existe déjà</string>
     <string name="template_applied_count">Appliqué à %d applications</string>
-    <string name="template_setting_count">%d paramètres ajoutés</string>
-    <string name="template_apps_visible_count">%d applications visibles</string>
-    <string name="template_apps_invisible_count">%d applications invisibilisées</string>
+    <string name="template_setting_count">%d paramètre(s) ajouté(s)</string>
+    <string name="template_apps_visible_count">%d application(s) visible(s)</string>
+    <string name="template_apps_invisible_count">%d application(s) invisibilisée(s)</string>
     <!-- App settings -->
     <string name="app_enable_hide">Activer le masquage</string>
     <string name="app_template_config">Configuration des modèles</string>
@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Permission refusée</string>
     <string name="settings_force_mount_data">Isolation des données pour toutes les applications</string>
     <string name="settings_force_mount_data_summary">Isolation des données désactivée par défaut pour les applications dont l\'API est en version inférieure à 30</string>
-    <string name="settings_max_log_size">Taille du tampon d\'écriture des journaux</string>
+    <string name="settings_max_log_size">Taille maximale du journal</string>
     <string name="settings_hide_icon">Masquage de l\'icône du module dans le lanceur</string>
     <string name="settings_hide_icon_summary">L\'ouverture de l\'application est toujours possible depuis le gestionnaire de root</string>
     <string name="settings_bypass_risky_package_warning">Désactivation de l\'avertissement de signalement de packages à risque</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">Environnement d\'exécution nettoyé</string>
     <string name="settings_update">Mises à jour</string>
     <string name="settings_disable_update">Désactivation des notifications de mise à jour</string>
+    <!-- Logging -->
+    <string name="settings_logging">Journalisation</string>
+    <string name="settings_logging_level">Niveau de journalisation</string>
+    <string name="settings_logging_level_debug">Débogage</string>
+    <string name="settings_logging_level_default">Par défaut</string>
+    <string name="settings_logging_level_error">Erreurs uniquement</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Configuration en masse</string>
     <!-- About -->

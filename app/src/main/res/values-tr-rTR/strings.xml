@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">İzin reddedildi</string>
     <string name="settings_force_mount_data">Tüm uygulamalar için veri izolasyonunu zorla</string>
     <string name="settings_force_mount_data_summary">API seviyesi 30’un altında olan uygulamalar için veri izolasyonu varsayılan olarak devre dışıdır</string>
-    <string name="settings_max_log_size">Kayıt arabelleği boyutları</string>
+    <string name="settings_max_log_size">Maksimum günlük boyutu</string>
     <string name="settings_hide_icon">Başlatıcıda modül simgesini gizle</string>
     <string name="settings_hide_icon_summary">Uygulamayı Xposed yöneticisinden açabilirsiniz</string>
     <string name="settings_bypass_risky_package_warning">Riskli paket uyarısını atla</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">Çalışma zamanı ortamı temizlendi</string>
     <string name="settings_update">Güncelleme</string>
     <string name="settings_disable_update">Güncelleme bildirimini devre dışı bırak</string>
+    <!-- Logging -->
+    <string name="settings_logging">Günlük kaydı</string>
+    <string name="settings_logging_level">Günlük kaydı düzeyi</string>
+    <string name="settings_logging_level_debug">Hata ayıklama</string>
+    <string name="settings_logging_level_default">Varsayılan</string>
+    <string name="settings_logging_level_error">Yalnızca hatalar</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Çoklu yapılandırma sihirbazı</string>
     <!-- About -->

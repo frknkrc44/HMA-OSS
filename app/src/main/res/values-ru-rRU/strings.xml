@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Отказано в доступе</string>
     <string name="settings_force_mount_data">Принуд. изолировать данные для всех приложений</string>
     <string name="settings_force_mount_data_summary">Изоляция данных для приложений с targetAPI ниже 30 отключена по умолчанию</string>
-    <string name="settings_max_log_size">Размер буфера логов</string>
+    <string name="settings_max_log_size">Max log size</string>
     <string name="settings_hide_icon">Скрыть иконку в лаунчере</string>
     <string name="settings_hide_icon_summary">Вы всё ещё сможете открывать приложение в менеджере Xposed</string>
     <string name="settings_bypass_risky_package_warning">Обойти пред. об опасном пакете</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">Среда выполнения очищена успешно</string>
     <string name="settings_update">Обновления</string>
     <string name="settings_disable_update">Отключить уведомления об обновлениях</string>
+    <!-- Logging -->
+    <string name="settings_logging">Logging</string>
+    <string name="settings_logging_level">Logging level</string>
+    <string name="settings_logging_level_debug">Debugging</string>
+    <string name="settings_logging_level_default">Default</string>
+    <string name="settings_logging_level_error">Error-only</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Мастер массовой настройки</string>
     <!-- About -->

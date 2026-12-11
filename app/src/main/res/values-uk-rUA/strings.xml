@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">У дозволі відмовлено</string>
     <string name="settings_force_mount_data">Застосувати ізоляцію даних для всіх додатків</string>
     <string name="settings_force_mount_data_summary">За замовчуванням ізоляція даних вимкнена для цільових API додатків нижче 30</string>
-    <string name="settings_max_log_size">Розміри буфера реєстратора</string>
+    <string name="settings_max_log_size">Max log size</string>
     <string name="settings_hide_icon">Сховати значок модуля в панелі запуску</string>
     <string name="settings_hide_icon_summary">Ви все ще можете відкрити додаток у менеджері Xposed</string>
     <string name="settings_bypass_risky_package_warning">Попередження про обхід ризикованих пакетів</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">Середовище виконання очищено</string>
     <string name="settings_update">Оновлення</string>
     <string name="settings_disable_update">Вимкнути сповіщення про оновлення</string>
+    <!-- Logging -->
+    <string name="settings_logging">Logging</string>
+    <string name="settings_logging_level">Logging level</string>
+    <string name="settings_logging_level_debug">Debugging</string>
+    <string name="settings_logging_level_default">Default</string>
+    <string name="settings_logging_level_error">Error-only</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Майстер групового налаштування</string>
     <!-- About -->

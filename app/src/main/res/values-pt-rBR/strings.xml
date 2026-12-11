@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Permissão negada</string>
     <string name="settings_force_mount_data">Impor isolamento de dados em todos os apps</string>
     <string name="settings_force_mount_data_summary">Por padrão, o isolamento de dados fica desativado para apps que usam API alvo inferior a 30</string>
-    <string name="settings_max_log_size">Tamanhos do buffer de registro</string>
+    <string name="settings_max_log_size">Tamanho máximo do log</string>
     <string name="settings_hide_icon">Esconder ícone do módulo na tela inicial</string>
     <string name="settings_hide_icon_summary">Você ainda poderá abrir o app pelo gerenciador de root</string>
     <string name="settings_bypass_risky_package_warning">Ignorar aviso de app de risco</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">Ambiente de operação limpo</string>
     <string name="settings_update">Atualizar</string>
     <string name="settings_disable_update">Desativar notificações de atualizações</string>
+    <!-- Logging -->
+    <string name="settings_logging">Registro</string>
+    <string name="settings_logging_level">Nível de registro</string>
+    <string name="settings_logging_level_debug">Depuração</string>
+    <string name="settings_logging_level_default">Padrão</string>
+    <string name="settings_logging_level_error">Somente erros</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Assistente de configuração em massa</string>
     <!-- About -->

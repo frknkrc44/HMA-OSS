@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">مجوز رد شد</string>
     <string name="settings_force_mount_data">اعمال کردن ایزوله ساری داده ها برای تمامی برنامه ها</string>
     <string name="settings_force_mount_data_summary">ایزوله‌سازی داده برای برنامه‌های با API کمتر از ۳۰ به صورت پیش‌فرض غیرفعال است</string>
-    <string name="settings_max_log_size">اندازه بافر گزارش گیرنده</string>
+    <string name="settings_max_log_size">Max log size</string>
     <string name="settings_hide_icon">مخفی سازی آیکون ماژول در راه انداز</string>
     <string name="settings_hide_icon_summary">هنوز هم می توانید برنامه را در منیجر روت باز کنید</string>
     <string name="settings_bypass_risky_package_warning">دور زدن هشدار بسته خطرناک</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">محیط اجرایی پاکسازی شد</string>
     <string name="settings_update">به روزرسانی</string>
     <string name="settings_disable_update">غیرفعال کردن اعلان به‌روزرسانی</string>
+    <!-- Logging -->
+    <string name="settings_logging">Logging</string>
+    <string name="settings_logging_level">Logging level</string>
+    <string name="settings_logging_level_debug">Debugging</string>
+    <string name="settings_logging_level_default">Default</string>
+    <string name="settings_logging_level_error">Error-only</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">ابزار تنظیمات چندگانه</string>
     <!-- About -->

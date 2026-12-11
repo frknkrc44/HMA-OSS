@@ -98,7 +98,7 @@
     <string name="app_preset_using">Χρήση %d προεπιλογών</string>
     <string name="app_settings_preset_using">Χρήση %d προεπιλογών ρυθμίσεων</string>
     <string name="app_settings_template_using">Χρήση %d προτύπων ρυθμίσεων</string>
-    <string name="app_extra_settings_count">%d additional settings applied</string>
+    <string name="app_extra_settings_count">Εφαρμόστηκαν %d επιπλέον ρυθμίσεις</string>
     <string name="app_extra_apps_visible_count">%d πρόσθετες ορατές εφαρμογές</string>
     <string name="app_extra_apps_invisible_count">%d πρόσθετες αόρατες εφαρμογές</string>
     <string name="app_warning_risky_package_title">Επικίνδυνο πακέτο</string>
@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Η άδεια απορρίφθηκε</string>
     <string name="settings_force_mount_data">Επιβολή απομόνωσης δεδομένων για όλες τις εφαρμογές</string>
     <string name="settings_force_mount_data_summary">Η απομόνωση δεδομένων είναι απενεργοποιημένη από προεπιλογή για εφαρμογές που στοχεύουν API χαμηλότερο από το 30</string>
-    <string name="settings_max_log_size">Μέγεθος καταγραφέα buffer</string>
+    <string name="settings_max_log_size">Μέγιστο μέγεθος αρχείου καταγραφής</string>
     <string name="settings_hide_icon">Απόκρυψη εικονιδίου ενότητας από το πρόγραμμα εκκίνησης</string>
     <string name="settings_hide_icon_summary">Μπορείτε ακόμα να ανοίξετε την εφαρμογή στον διαχειριστή root</string>
     <string name="settings_bypass_risky_package_warning">Προειδοποίηση παράκαμψης επικίνδυνου πακέτου</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">Το περιβάλλον εκτέλεσης εκκαθαρίστηκε</string>
     <string name="settings_update">Ενημέρωση</string>
     <string name="settings_disable_update">Απενεργοποίηση ειδοποίησης ενημέρωσης</string>
+    <!-- Logging -->
+    <string name="settings_logging">Καταγραφή</string>
+    <string name="settings_logging_level">Επίπεδο καταγραφής</string>
+    <string name="settings_logging_level_debug">Εντοπισμός σφαλμάτων</string>
+    <string name="settings_logging_level_default">Προεπιλογή</string>
+    <string name="settings_logging_level_error">Μόνο σφάλματα</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Οδηγός μαζικής διαμόρφωσης</string>
     <!-- About -->

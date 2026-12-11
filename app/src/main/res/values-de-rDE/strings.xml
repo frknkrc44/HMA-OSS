@@ -98,7 +98,7 @@
     <string name="app_preset_using">Verwendung von %d Vorlagen des Entwicklers</string>
     <string name="app_settings_preset_using">%d Einstellungsvorlagen werden genutzt</string>
     <string name="app_settings_template_using">%d eigene Einstellungsvorlagen werden genutzt</string>
-    <string name="app_extra_settings_count">%d additional settings applied</string>
+    <string name="app_extra_settings_count">%d Weitere Einstellungen angewendet</string>
     <string name="app_extra_apps_visible_count">%d weitere Apps sichtbar</string>
     <string name="app_extra_apps_invisible_count">%d weitere Anwendungen unsichtbar</string>
     <string name="app_warning_risky_package_title">Gefährliches Paket</string>
@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Zugriff verweigert</string>
     <string name="settings_force_mount_data">Erzwinge Datenisolation für alle Apps</string>
     <string name="settings_force_mount_data_summary">Datenisolation ist für Apps, die als Standard eine API von niedriger als 30 anvisieren, deaktiviert</string>
-    <string name="settings_max_log_size">Protokollpuffergrößen</string>
+    <string name="settings_max_log_size">Max log size</string>
     <string name="settings_hide_icon">Modulsymbol im Launcher ausblenden</string>
     <string name="settings_hide_icon_summary">Sie können die App immer noch im Xposed-Manager öffnen</string>
     <string name="settings_bypass_risky_package_warning">Riskante Paketwarnung überspringen</string>
@@ -202,6 +202,12 @@
     <string name="settings_force_clean_env_toast_successful">Laufzeitumgebung gelöscht</string>
     <string name="settings_update">Aktualisierung</string>
     <string name="settings_disable_update">Updatebenachrichtigung deaktivieren</string>
+    <!-- Logging -->
+    <string name="settings_logging">Logging</string>
+    <string name="settings_logging_level">Logging level</string>
+    <string name="settings_logging_level_debug">Debugging</string>
+    <string name="settings_logging_level_default">Default</string>
+    <string name="settings_logging_level_error">Error-only</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Mehrfachkonfigurations-Assistent</string>
     <!-- About -->
