@@ -39,12 +39,12 @@ class AccessibilityHook : IFrameworkHook {
                 }
             }
 
-            hookBefore(
+            hookAfter(
                 ACCESSIBILITY_SERVICE_CLASS,
                 "getEnabledAccessibilityServiceList",
             ) { methodName, frame, hookData ->
                 val callingApps = getPackagesForUidLocal()
-                if (callingApps.isEmpty()) return@hookBefore
+                if (callingApps.isEmpty()) return@hookAfter
 
                 val caller = callingApps.firstOrNull { callerIsSpoofed(it) }
                 if (caller != null) {
