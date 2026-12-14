@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
+import com.v7878.unsafe.invoke.EmulatedStackFrame
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.Utils.getCallingUser
 import icu.nullptr.hidemyapplist.common.Utils.getPackageUidCompat
@@ -184,15 +185,15 @@ class ImmHook : IFrameworkHook {
             hookBefore(
                 arrayOf(IMM_SERVICE_CLASS, IMM_IMPL_CLASS),
                 arrayOf("getCurrentInputMethodSubtype"),
-            ) { methodName, _, hookData ->
-                subtypeHook(methodName, hookData)
+            ) { methodName, frame, hookData ->
+                subtypeHook(methodName, frame, hookData)
             }
 
             hookBefore(
                 arrayOf(IMM_SERVICE_CLASS, IMM_IMPL_CLASS),
                 arrayOf("getLastInputMethodSubtype"),
-            ) { methodName, _, hookData ->
-                subtypeHook(methodName, hookData)
+            ) { methodName, frame, hookData ->
+                subtypeHook(methodName, frame, hookData)
             }
 
             hookAfter(
@@ -263,7 +264,14 @@ class ImmHook : IFrameworkHook {
         return null
     }
 
-    private fun subtypeHook(methodName: String, hookData: HookData) {
+    private fun subtypeHook(
+        methodName: String,
+        frame: EmulatedStackFrame,
+        hookData: HookData,
+    ) {
+        val userId = frame.getArgument(1) as? Int ?: 0
+        if (userId != getCallingUser()) return
+
         val callingApps = getPackagesForUidLocal()
 
         val caller = callingApps.firstOrNull { callerIsSpoofed(it) }
