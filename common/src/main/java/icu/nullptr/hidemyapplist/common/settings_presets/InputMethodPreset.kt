@@ -24,6 +24,12 @@ class InputMethodPreset : BasePreset(NAME) {
             null,
             Constants.SETTINGS_SECURE,
             connectToHook = true,
-        )
+        ),
+        ReplacementItem(
+            Settings.Secure.SELECTED_INPUT_METHOD_SUBTYPE,
+            null,
+            Constants.SETTINGS_SECURE,
+            connectToHook = true,
+        ),
     )
 }

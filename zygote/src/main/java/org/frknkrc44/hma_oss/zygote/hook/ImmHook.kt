@@ -259,6 +259,20 @@ class ImmHook : IFrameworkHook {
                     replacementItem.database,
                 )
             }
+            Settings.Secure.SELECTED_INPUT_METHOD_SUBTYPE -> {
+                val fakeIMInfo = getFakeInputMethodInfo(caller)
+                val enabled = runCatching {
+                    imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
+                }.getOrNull()
+                val first = (enabled?.firstOrNull()
+                    ?: if (fakeIMInfo.subtypeCount > 0) fakeIMInfo.getSubtypeAt(0) else null)?.hashCode()
+
+                return ReplacementItem(
+                    replacementItem.name,
+                    first.toString(),
+                    replacementItem.database,
+                )
+            }
         }
 
         return null
