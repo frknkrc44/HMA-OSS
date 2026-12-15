@@ -212,8 +212,17 @@ class ImmHook : IFrameworkHook {
                 val imiId = frame.getArgument(1) as? String ?: return@hookAfter
                 val pkg = imiId.substringBefore('/')
 
-                if (service.shouldHide(caller, pkg)) {
-                    val list = emptyList<InputMethodSubtype>()
+                val enabledIMs = imManager?.enabledInputMethodList ?: emptyList()
+                val enabledIM = enabledIMs.firstOrNull { it.packageName == pkg }
+
+                if (service.shouldHide(caller, pkg) || enabledIM == null) {
+                    val list = mutableListOf<InputMethodSubtype>().apply {
+                        enabledIMs.forEach {
+                            for (i in 0 ..< it.subtypeCount) {
+                                it.getSubtypeAt(i)
+                            }
+                        }
+                    }
 
                     val returnType = frame.returnType
                     hookData.result = if (returnType.simpleName == "InputMethodSubtypeSafeList") {
