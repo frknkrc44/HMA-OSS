@@ -6,7 +6,6 @@ import android.os.Build
 import icu.nullptr.hidemyapplist.common.Utils.getCallingUser
 import icu.nullptr.hidemyapplist.common.Utils.getPackageName
 import icu.nullptr.hidemyapplist.common.settings_presets.AccessibilityPreset
-import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.lastWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.returnType
@@ -62,11 +61,16 @@ class AccessibilityHook : IFrameworkHook {
                 }
             }
 
+            @Suppress("FoldInitializerAndIfToElvis")
             hookBefore(
                 ACCESSIBILITY_SERVICE_CLASS,
                 "addClient",
             ) { _, frame, hookData ->
-                val userId = frame.dumpArgs().lastWithType<Int>()
+                val args = frame.dumpArgs()
+                val callback = args[1]
+                if (callback == null) return@hookBefore
+
+                val userId = args[2] as? Int
                 if (userId != getCallingUser()) return@hookBefore
 
                 val caller = getPackagesForUidLocal().firstOrNull { callerIsSpoofed(it) }
