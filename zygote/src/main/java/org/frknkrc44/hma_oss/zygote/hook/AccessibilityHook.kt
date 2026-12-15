@@ -2,6 +2,7 @@ package org.frknkrc44.hma_oss.zygote.hook
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.pm.ParceledListSlice
+import android.os.Binder
 import android.os.Build
 import icu.nullptr.hidemyapplist.common.Utils.getCallingUser
 import icu.nullptr.hidemyapplist.common.Utils.getPackageName
@@ -13,6 +14,8 @@ import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ACCESSIBILITY_SERVICE_C
 
 class AccessibilityHook : IFrameworkHook {
     override val TAG = "AccessibilityHook"
+
+    val clientUids = mutableSetOf<Int>()
 
     override fun load() {
         hooker.apply {
@@ -73,9 +76,32 @@ class AccessibilityHook : IFrameworkHook {
                 val userId = args[2] as? Int
                 if (userId != getCallingUser()) return@hookBefore
 
-                val caller = getPackagesForUidLocal().firstOrNull { callerIsSpoofed(it) }
+                val callingUid = Binder.getCallingUid()
+                val caller = getPackagesForUidLocal(callingUid).firstOrNull { callerIsSpoofed(it) }
                 if (caller != null) {
+                    clientUids.add(callingUid)
                     hookData.result = 0L
+                }
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                @Suppress("FoldInitializerAndIfToElvis")
+                hookAfter(
+                    ACCESSIBILITY_SERVICE_CLASS,
+                    "removeClient",
+                    handleAfterThrows = true,
+                ) { _, frame, hookData ->
+                    val args = frame.dumpArgs()
+                    val callback = args[1]
+                    if (callback == null) return@hookAfter
+
+                    val callingUid = Binder.getCallingUid()
+
+                    val caller = getPackagesForUidLocal(callingUid).firstOrNull { callerIsSpoofed(it) }
+                    if (caller != null && clientUids.remove(callingUid)) {
+                        hookData.throwable = null
+                        hookData.result = true
+                    }
                 }
             }
         }
