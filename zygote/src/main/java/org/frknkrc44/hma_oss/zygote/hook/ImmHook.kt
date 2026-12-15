@@ -235,17 +235,16 @@ class ImmHook : IFrameworkHook {
         caller: String,
         replacementItem: ReplacementItem
     ): ReplacementItem? {
+        val fakeIMInfo = getFakeInputMethodInfo(caller)
+        if (!isIMExists(fakeIMInfo.packageName)) {
+            warnNotInstalledKeyboard("handleSettings", fakeIMInfo.packageName)
+        }
+        val enabled = runCatching {
+            imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
+        }.getOrNull() ?: emptyList()
+
         when (replacementItem.name) {
             Settings.Secure.ENABLED_INPUT_METHODS -> {
-                val fakeIMInfo = getFakeInputMethodInfo(caller)
-                if (!isIMExists(fakeIMInfo.packageName)) {
-                    warnNotInstalledKeyboard("handleSettings", fakeIMInfo.packageName)
-                }
-
-                val enabled = runCatching {
-                    imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
-                }.getOrNull() ?: emptyList()
-
                 val sb = StringBuilder(fakeIMInfo.id).apply {
                     for (i in enabled.indices) {
                         append(';')
@@ -260,11 +259,7 @@ class ImmHook : IFrameworkHook {
                 )
             }
             Settings.Secure.SELECTED_INPUT_METHOD_SUBTYPE -> {
-                val fakeIMInfo = getFakeInputMethodInfo(caller)
-                val enabled = runCatching {
-                    imManager?.getEnabledInputMethodSubtypeList(fakeIMInfo, true)
-                }.getOrNull()
-                val first = (enabled?.firstOrNull()
+                val first = (enabled.firstOrNull()
                     ?: if (fakeIMInfo.subtypeCount > 0) fakeIMInfo.getSubtypeAt(0) else null)?.hashCode()
 
                 return ReplacementItem(
