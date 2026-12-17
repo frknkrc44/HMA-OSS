@@ -78,6 +78,10 @@
                     android:id="@+id/nav_about"
                     layout="@layout/view_home_item" />
 
+                <include
+                    android:id="@+id/nav_storage_diagnostics"
+                    layout="@layout/view_home_item" />
+
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButtonGroup

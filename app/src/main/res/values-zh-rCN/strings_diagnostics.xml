@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_storage_diagnostics">存储诊断</string>
+    <string name="diag_section_properties">FUSE 与 Android 数据属性</string>
+    <string name="diag_section_config">HMA-OSS 数据隔离配置</string>
+    <string name="diag_section_apps">FUSE 辅助应用</string>
+    <string name="diag_section_rule">FuseHide 规则</string>
+    <string name="diag_section_explanation">HMA-OSS 与 Android/data</string>
+    <string name="diag_row">%1$s：%2$s</string>
+    <string name="diag_config_alt_vold">altVoldAppDataIsolation</string>
+    <string name="diag_config_force_mount">forceMountData</string>
+    <string name="diag_app_fusehide">FuseHide（io.github.xiaotong6666.fusehide）</string>
+    <string name="diag_app_fusefixer">FuseFixer（io.github.a13e300.fusefixer）</string>
+    <string name="diag_value_unavailable">不可用</string>
+    <string name="diag_app_installed">已安装，版本 %1$s</string>
+    <string name="diag_app_installed_no_version">已安装</string>
+    <string name="diag_app_not_installed">未安装</string>
+    <string name="diag_loading">正在读取系统状态…</string>
+    <string name="diag_explanation">HMA-OSS 只在应用层过滤包名列表：由 hook 回调决定目标应用能看到哪些包。/sdcard/Android/data 由 Android 的 FUSE 层单独挂载（旧设备为 sdcardfs），因此隐藏包名不会隐藏对应的外部数据目录。若要让某个应用看不到另一应用的 Android/data，请在 HMA-OSS 之外添加 FuseHide 规则（或使用 FuseFixer）。</string>
+    <string name="diag_target_package_hint">目标包名</string>
+    <string name="diag_rule_preview">将复制如下格式的规则：\n[包名]\nAndroid/data</string>
+    <string name="diag_copy_rule">复制 FuseHide 规则</string>
+    <string name="diag_open_fusehide">打开 FuseHide</string>
+    <string name="diag_rule_copied">已复制 FuseHide 规则</string>
+    <string name="diag_copy_failed">无法复制到剪贴板</string>
+    <string name="diag_package_required">请先输入目标包名</string>
+    <string name="diag_open_fusehide_failed">无法打开 FuseHide</string>
+</resources>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="visibility_report_title">可见性报告</string>
+    <string name="visibility_report_summary">显示按配置推导的隐藏包与隔离说明</string>
+    <string name="visibility_report_computing">正在生成可见性报告…</string>
+    <string name="visibility_report_error">无法生成可见性报告：%1$s</string>
+
+    <string name="visibility_report_header">包名：%1$s\n根据当前编辑中的配置推导；这不是运行时验证。\n离开此页面时保存更改，并需要对目标应用强行停止后才会生效。</string>
+    <string name="visibility_report_state_enabled">编辑器中已启用隐藏：是</string>
+    <string name="visibility_report_state_disabled">编辑器中已启用隐藏：否（保存后将移除此应用配置）</string>
+    <string name="visibility_report_mode_blacklist">模式：黑名单</string>
+    <string name="visibility_report_mode_whitelist">模式：白名单</string>
+    <string name="visibility_report_exclude_system">白名单模式下排除系统应用：%1$s</string>
+    <string name="visibility_report_yes">是</string>
+    <string name="visibility_report_no">否</string>
+    <string name="visibility_report_unknown">未知</string>
+
+    <string name="visibility_report_templates_header">已应用模板：%1$d</string>
+    <string name="visibility_report_template_item">• %1$s（%2$d 个包，%3$s%4$s）</string>
+    <string name="visibility_report_template_missing">• %1$s（配置中不存在）</string>
+    <string name="visibility_report_template_whitelist">白名单</string>
+    <string name="visibility_report_template_blacklist">黑名单</string>
+    <string name="visibility_report_template_mismatch">；类型与当前模式不匹配</string>
+    <string name="visibility_report_none">（无）</string>
+    <string name="visibility_report_more">…以及另外 %1$d 个</string>
+
+    <string name="visibility_report_presets_header">已应用预设：%1$d</string>
+    <string name="visibility_report_preset_item">• %1$s（%2$d 个包）</string>
+    <string name="visibility_report_preset_unavailable">• %1$s（不可用：服务未连接或预设不存在）</string>
+    <string name="visibility_report_ignored_packages">预设中忽略的包：%1$d</string>
+
+    <string name="visibility_report_extra_header">额外应用列表：</string>
+    <string name="visibility_report_extra_app_list">• extraAppList：%1$d（%2$s）</string>
+    <string name="visibility_report_extra_opposite_list">• extraOppositeAppList：%1$d（%2$s）</string>
+    <string name="visibility_report_mode_hidden">在当前模式下隐藏</string>
+    <string name="visibility_report_mode_visible">在当前模式下可见</string>
+
+    <string name="visibility_report_effective_none_disabled">最终隐藏包：无（编辑器中未启用隐藏）</string>
+    <string name="visibility_report_effective_none_guard">最终隐藏包：无（目标是管理应用或被排除隐藏）</string>
+    <string name="visibility_report_effective_unavailable">最终隐藏包：无法计算（无法枚举已安装包）</string>
+    <string name="visibility_report_effective_header">最终隐藏包（推导）：%1$d / %2$d 个已安装包名</string>
+    <string name="visibility_report_package_source_service">包列表来源：HideMyAppList 服务</string>
+    <string name="visibility_report_package_source_local">包列表来源：应用自身 PackageManager（回退）</string>
+    <string name="visibility_report_package_source_none">包列表来源：不可用</string>
+    <string name="visibility_report_breakdown_extra_app">  • extraAppList：%1$d</string>
+    <string name="visibility_report_breakdown_extra_opposite">  • extraOppositeAppList：%1$d</string>
+    <string name="visibility_report_breakdown_templates">  • 模板：%1$d</string>
+    <string name="visibility_report_breakdown_presets">  • 预设：%1$d</string>
+    <string name="visibility_report_breakdown_whitelist_default">  • 白名单默认：%1$d</string>
+    <string name="visibility_report_hidden_list">隐藏的包：%1$s</string>
+    <string name="visibility_report_hidden_none">隐藏的包：（无）</string>
+
+    <string name="visibility_report_vold_header">Vold / 应用数据隔离：</string>
+    <string name="visibility_report_vold_alt_configured">• 备用 vold 应用数据隔离（配置值）：%1$s</string>
+    <string name="visibility_report_vold_alt_effective">• 备用 vold 应用数据隔离（实际生效）：%1$s</string>
+    <string name="visibility_report_vold_skip_system">• 跳过系统应用数据隔离：%1$s</string>
+    <string name="visibility_report_vold_excluded">• 目标应用被排除在 vold 隔离外：%1$s</string>
+    <string name="visibility_report_vold_target_system">• 目标应用是系统应用：%1$s</string>
+    <string name="visibility_report_vold_status">• 推导的 vold 隔离状态：%1$s</string>
+    <string name="visibility_report_vold_status_off">未生效（备用 vold 隔离未生效）</string>
+    <string name="visibility_report_vold_status_excluded">已跳过（目标应用被排除）</string>
+    <string name="visibility_report_vold_status_system">已跳过（目标是系统应用且配置为跳过系统应用）</string>
+    <string name="visibility_report_vold_status_active">配置上生效</string>
+
+    <string name="visibility_report_warnings_header">警告与限制：</string>
+    <string name="visibility_report_warning_fuse">• FUSE / Android/data 侧信道：隐藏包可见性不会移除文件系统痕迹。应用仍可能通过 Android/data 目录名、共享存储、卷和媒体状态或其他 FUSE/vold 侧信道推断安装情况。当 persist.sys.fuse 关闭时，vold 隔离钩子会被跳过。本报告不会测试这些信道。</string>
+    <string name="visibility_report_warning_gms">• 目标是 GMS/GSF/Vending 包：运行时 shouldHideInt 可能让具有 GMS 连接的包在模板/预设匹配时保持可见。管理进程无法在此核对该列表，因此推导出的隐藏数量可能偏高。</string>
+    <string name="visibility_report_warning_unresolved_presets">• 部分已应用预设无法解析，推导出的隐藏集合可能不完整：%1$s</string>
+    <string name="visibility_report_warning_missing_templates">• 部分已应用模板在配置中不存在：%1$s</string>
+    <string name="visibility_report_warning_system_unknown">• 系统应用分类不可用，excludeSystemApps 的处理可能不准确。</string>
+    <string name="visibility_report_warning_runtime">• 运行时钩子、多用户差异、服务缓存新鲜度和系统包标记都可能改变实际结果。本报告是按配置推导，并非运行时验证。</string>
+</resources>

@@ -10,6 +10,7 @@ import androidx.fragment.app.clearFragmentResultListener
 import androidx.fragment.app.setFragmentResult
 import androidx.fragment.app.setFragmentResultListener
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.navArgs
 import androidx.preference.ListPreference
 import androidx.preference.Preference
@@ -47,6 +48,10 @@ import org.frknkrc44.hma_oss.databinding.LayoutListEmptyBinding
 import org.frknkrc44.hma_oss.ui.util.JsonConfigUtils.targetSettingListToBundle
 import org.frknkrc44.hma_oss.ui.util.JsonConfigUtils.toTargetSettingList
 import org.frknkrc44.hma_oss.ui.util.PresetUtils
+import org.frknkrc44.hma_oss.ui.util.VisibilityReport
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
     companion object {
@@ -209,6 +214,57 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
     }
 
     class AppPreferenceFragment : BaseAppSettingsPreferenceFragment() {
+        private fun showVisibilityReport() {
+            val dialogContext = context ?: return
+            val appContext = dialogContext.applicationContext
+            val packageName = pack.app
+            val enabled = pack.enabled
+            val appConfig = runCatching {
+                JsonConfig.AppConfig.parse(pack.config.toString())
+            }.getOrElse { pack.config }
+            val rawConfig = runCatching {
+                ConfigManager.getRawConfig(true)
+            }.getOrNull()
+
+            val loading = MaterialAlertDialogBuilder(dialogContext)
+                .setTitle(R.string.visibility_report_title)
+                .setMessage(R.string.visibility_report_computing)
+                .setCancelable(false)
+                .create()
+            loading.show()
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                val report = try {
+                    withContext(Dispatchers.IO) {
+                        VisibilityReport.build(
+                            context = appContext,
+                            packageName = packageName,
+                            enabled = enabled,
+                            appConfig = appConfig,
+                            config = rawConfig ?: JsonConfig(),
+                        )
+                    }
+                } catch (throwable: Throwable) {
+                    if (throwable is kotlinx.coroutines.CancellationException) {
+                        return@launch
+                    }
+                    dialogContext.getString(
+                        R.string.visibility_report_error,
+                        throwable.message ?: throwable.javaClass.simpleName,
+                    )
+                } finally {
+                    runCatching { loading.dismiss() }
+                }
+
+                if (!isAdded || view == null) return@launch
+                MaterialAlertDialogBuilder(dialogContext)
+                    .setTitle(R.string.visibility_report_title)
+                    .setMessage(report)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+        }
+
         private fun startMainActivity(userId: Int, forceStop: Boolean) {
             val packageName = pack.app
 
@@ -263,6 +319,15 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
                             }
                         }.show()
 
+                        true
+                    }
+                }
+            }
+            findPreference<Preference>("visibilityReport")?.apply {
+                isVisible = pack.mode == AppConstants.APP_CONFIG_MODE_SINGLE
+                if (isVisible) {
+                    setOnPreferenceClickListener {
+                        showVisibilityReport()
                         true
                     }
                 }

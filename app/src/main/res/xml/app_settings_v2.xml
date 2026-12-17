@@ -10,6 +10,12 @@
             android:key="enableHide"
             app:singleLineTitle="false"
             android:title="@string/app_enable_hide" />
+        <Preference
+            android:icon="@drawable/outline_info_24"
+            android:key="visibilityReport"
+            android:summary="@string/visibility_report_summary"
+            android:title="@string/visibility_report_title"
+            app:widgetLayout="@layout/preference_sub_menu_indicator" />
     </PreferenceCategory>
 
     <Preference

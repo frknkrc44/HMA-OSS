@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="visibility_report_title">Visibility report</string>
+    <string name="visibility_report_summary">Show derived hidden packages and isolation notes</string>
+    <string name="visibility_report_computing">Generating visibility report…</string>
+    <string name="visibility_report_error">Could not generate the visibility report: %1$s</string>
+
+    <string name="visibility_report_header">Package: %1$s\nDerived from the current editor configuration; this is not a runtime verification.\nChanges are saved when leaving this page and take effect after force-stopping the target app.</string>
+    <string name="visibility_report_state_enabled">Hiding enabled in editor: yes</string>
+    <string name="visibility_report_state_disabled">Hiding enabled in editor: no (saving will remove this app config)</string>
+    <string name="visibility_report_mode_blacklist">Mode: Blacklist</string>
+    <string name="visibility_report_mode_whitelist">Mode: Whitelist</string>
+    <string name="visibility_report_exclude_system">Exclude system apps in whitelist mode: %1$s</string>
+    <string name="visibility_report_yes">yes</string>
+    <string name="visibility_report_no">no</string>
+    <string name="visibility_report_unknown">unknown</string>
+
+    <string name="visibility_report_templates_header">Applied templates: %1$d</string>
+    <string name="visibility_report_template_item">• %1$s (%2$d packages, %3$s%4$s)</string>
+    <string name="visibility_report_template_missing">• %1$s (missing from configuration)</string>
+    <string name="visibility_report_template_whitelist">whitelist</string>
+    <string name="visibility_report_template_blacklist">blacklist</string>
+    <string name="visibility_report_template_mismatch">; type does not match mode</string>
+    <string name="visibility_report_none">(none)</string>
+    <string name="visibility_report_more">… and %1$d more</string>
+
+    <string name="visibility_report_presets_header">Applied presets: %1$d</string>
+    <string name="visibility_report_preset_item">• %1$s (%2$d packages)</string>
+    <string name="visibility_report_preset_unavailable">• %1$s (unavailable: service not connected or preset missing)</string>
+    <string name="visibility_report_ignored_packages">Ignored packages for presets: %1$d</string>
+
+    <string name="visibility_report_extra_header">Extra app lists:</string>
+    <string name="visibility_report_extra_app_list">• extraAppList: %1$d (%2$s)</string>
+    <string name="visibility_report_extra_opposite_list">• extraOppositeAppList: %1$d (%2$s)</string>
+    <string name="visibility_report_mode_hidden">hidden in this mode</string>
+    <string name="visibility_report_mode_visible">visible in this mode</string>
+
+    <string name="visibility_report_effective_none_disabled">Effective hidden packages: none (hiding disabled in editor)</string>
+    <string name="visibility_report_effective_none_guard">Effective hidden packages: none (target is the manager app or is excluded from hiding)</string>
+    <string name="visibility_report_effective_unavailable">Effective hidden packages: unavailable (installed packages could not be enumerated)</string>
+    <string name="visibility_report_effective_header">Effective hidden packages (derived): %1$d of %2$d installed package names</string>
+    <string name="visibility_report_package_source_service">Package list source: HideMyAppList service</string>
+    <string name="visibility_report_package_source_local">Package list source: app PackageManager (fallback)</string>
+    <string name="visibility_report_package_source_none">Package list source: unavailable</string>
+    <string name="visibility_report_breakdown_extra_app">  • extraAppList: %1$d</string>
+    <string name="visibility_report_breakdown_extra_opposite">  • extraOppositeAppList: %1$d</string>
+    <string name="visibility_report_breakdown_templates">  • templates: %1$d</string>
+    <string name="visibility_report_breakdown_presets">  • presets: %1$d</string>
+    <string name="visibility_report_breakdown_whitelist_default">  • whitelist default: %1$d</string>
+    <string name="visibility_report_hidden_list">Hidden packages: %1$s</string>
+    <string name="visibility_report_hidden_none">Hidden packages: (none)</string>
+
+    <string name="visibility_report_vold_header">Vold / app data isolation:</string>
+    <string name="visibility_report_vold_alt_configured">• Alternate vold app data isolation (configured): %1$s</string>
+    <string name="visibility_report_vold_alt_effective">• Alternate vold app data isolation (effective): %1$s</string>
+    <string name="visibility_report_vold_skip_system">• Skip system app data isolation: %1$s</string>
+    <string name="visibility_report_vold_excluded">• Target app excluded from vold isolation: %1$s</string>
+    <string name="visibility_report_vold_target_system">• Target app is a system app: %1$s</string>
+    <string name="visibility_report_vold_status">• Derived vold isolation status: %1$s</string>
+    <string name="visibility_report_vold_status_off">not active (alternate vold isolation is not effective)</string>
+    <string name="visibility_report_vold_status_excluded">skipped (target app is excluded)</string>
+    <string name="visibility_report_vold_status_system">skipped (target is a system app and system apps are skipped)</string>
+    <string name="visibility_report_vold_status_active">active in configuration</string>
+
+    <string name="visibility_report_warnings_header">Warnings and limitations:</string>
+    <string name="visibility_report_warning_fuse">• FUSE / Android-data side channel: hiding package visibility does not remove filesystem traces. Apps may infer installation from Android/data directory names, shared storage, volume and media state, or other FUSE/vold side channels. The vold isolation hook is skipped when persist.sys.fuse is disabled. This report does not test these channels.</string>
+    <string name="visibility_report_warning_gms">• Target is a GMS/GSF/Vending package: runtime shouldHideInt can keep packages with a GMS connection visible for template/preset matches. The manager process cannot verify that list here, so derived counts may overestimate hidden packages.</string>
+    <string name="visibility_report_warning_unresolved_presets">• Some applied presets could not be resolved, so the derived hidden set may be incomplete: %1$s</string>
+    <string name="visibility_report_warning_missing_templates">• Some applied templates are missing from configuration: %1$s</string>
+    <string name="visibility_report_warning_system_unknown">• System app classification was unavailable, so excludeSystemApps handling may be inaccurate.</string>
+    <string name="visibility_report_warning_runtime">• Runtime hooks, per-user differences, service cache freshness, and system package flags can change the actual result. This report is derived from configuration and is not runtime verification.</string>
+</resources>

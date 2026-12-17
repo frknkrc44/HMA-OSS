@@ -259,6 +259,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
         }
 
+        with(binding.navStorageDiagnostics) {
+            text1.text = getString(R.string.title_storage_diagnostics)
+            icon.setImageResource(R.drawable.outline_sd_storage_24)
+            root.setOnClickListener {
+                navigate(R.id.nav_storage_diagnostics)
+            }
+        }
+
         with(binding.backupConfig) {
             if (PrefManager.systemWallpaper) background.alpha = 0xAA
 

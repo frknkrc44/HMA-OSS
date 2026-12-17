@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_storage_diagnostics">Storage diagnostics</string>
+    <string name="diag_section_properties">FUSE and Android data properties</string>
+    <string name="diag_section_config">HMA-OSS data isolation configuration</string>
+    <string name="diag_section_apps">FUSE helper apps</string>
+    <string name="diag_section_rule">FuseHide rule</string>
+    <string name="diag_section_explanation">HMA-OSS and Android/data</string>
+    <string name="diag_row">%1$s: %2$s</string>
+    <string name="diag_config_alt_vold">altVoldAppDataIsolation</string>
+    <string name="diag_config_force_mount">forceMountData</string>
+    <string name="diag_app_fusehide">FuseHide (io.github.xiaotong6666.fusehide)</string>
+    <string name="diag_app_fusefixer">FuseFixer (io.github.a13e300.fusefixer)</string>
+    <string name="diag_value_unavailable">Unavailable</string>
+    <string name="diag_app_installed">Installed, version %1$s</string>
+    <string name="diag_app_installed_no_version">Installed</string>
+    <string name="diag_app_not_installed">Not installed</string>
+    <string name="diag_loading">Reading system state…</string>
+    <string name="diag_explanation">HMA-OSS filters package lists at the app level: hook callbacks decide which packages a target app can see. Storage under /sdcard/Android/data is mounted separately by Android\'s FUSE layer (sdcardfs on older devices), so hiding an app from package queries does not hide its external data directory. To hide an app\'s Android/data entry from another app, add a FuseHide rule (or use FuseFixer) in addition to HMA-OSS.</string>
+    <string name="diag_target_package_hint">Target package name</string>
+    <string name="diag_default_target_package" translatable="false">com.eltavine.duckdetector</string>
+    <string name="diag_rule_preview">Copies a rule in this format:\n[package name]\nAndroid/data</string>
+    <string name="diag_copy_rule">Copy FuseHide rule</string>
+    <string name="diag_open_fusehide">Open FuseHide</string>
+    <string name="diag_rule_copied">FuseHide rule copied</string>
+    <string name="diag_copy_failed">Could not copy to clipboard</string>
+    <string name="diag_package_required">Enter a target package name first</string>
+    <string name="diag_open_fusehide_failed">Could not open FuseHide</string>
+</resources>
