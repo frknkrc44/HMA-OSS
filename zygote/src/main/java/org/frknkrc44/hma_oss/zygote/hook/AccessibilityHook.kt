@@ -16,7 +16,11 @@ import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ACCESSIBILITY_SERVICE_C
 class AccessibilityHook : IFrameworkHook {
     override val TAG = "AccessibilityHook"
 
-    val clientUids = mutableSetOf<IBinder>()
+    private val globalUserIds = arrayOf(-2, -3)
+    private val allowedUserIds get() = arrayOf(getCallingUser()) + globalUserIds
+
+    private val userClients = mutableMapOf<Int, MutableSet<IBinder>>()
+    private val globalClients = mutableSetOf<IBinder>()
 
     override fun load() {
         hooker.apply {
@@ -75,11 +79,11 @@ class AccessibilityHook : IFrameworkHook {
                 if (callback == null) return@hookBefore
 
                 val userId = args[2] as Int
-                if (userId !in arrayOf(getCallingUser(), -3)) return@hookBefore
+                if (userId !in allowedUserIds) return@hookBefore
 
                 val caller = getPackagesForUidLocal().firstOrNull { callerIsSpoofed(it) }
                 if (caller != null) {
-                    (callback as? IInterface)?.asBinder()?.let { clientUids.add(it) }
+                    (callback as? IInterface)?.asBinder()?.let { getClients(userId).add(it) }
                     hookData.result = 0L
                 }
             }
@@ -96,11 +100,11 @@ class AccessibilityHook : IFrameworkHook {
                     if (callback == null) return@hookAfter
 
                     val userId = args[2] as Int
-                    if (userId !in arrayOf(getCallingUser(), -3)) return@hookAfter
+                    if (userId !in allowedUserIds) return@hookAfter
 
                     val caller = getPackagesForUidLocal().firstOrNull { callerIsSpoofed(it) }
                     val remove = (callback as? IInterface)?.asBinder()?.let {
-                        clientUids.remove(it)
+                        getClients(userId).remove(it)
                     } ?: false
                     if (caller != null && remove) {
                         hookData.throwable = null
@@ -108,6 +112,14 @@ class AccessibilityHook : IFrameworkHook {
                     }
                 }
             }
+        }
+    }
+
+    private fun getClients(userId: Int): MutableSet<IBinder> {
+        return if (userId in globalUserIds) {
+            globalClients
+        } else {
+            userClients.computeIfAbsent(userId) { mutableSetOf() }
         }
     }
 

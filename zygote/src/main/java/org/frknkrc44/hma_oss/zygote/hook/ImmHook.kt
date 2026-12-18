@@ -303,7 +303,7 @@ class ImmHook : IFrameworkHook {
         hookData: HookData,
     ) {
         val userId = frame.getArgument(1) as? Int ?: 0
-        if (userId !in arrayOf(getCallingUser(), -3)) return
+        if (userId != getCallingUser()) return
 
         val callingApps = getPackagesForUidLocal()
 
