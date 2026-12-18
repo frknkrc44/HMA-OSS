@@ -108,7 +108,7 @@ class ContentProviderHook : IFrameworkHook {
                     result.use {
                         while (it.moveToNext()) {
                             val name = it.getString(nameIdx) ?: continue
-                            val (replaced, spoofed) = resolveSetting(caller, database, name)
+                            val [replaced, spoofed] = resolveSetting(caller, database, name)
                             val outValue = if (replaced) {
                                 logD(TAG) { "@spoofSettings SK_QUERY $name in $database replaced for $caller" }
                                 filteredEntryCount++
@@ -160,29 +160,19 @@ class ContentProviderHook : IFrameworkHook {
 
                     val method = args[methodIdx] as? String ?: return@hookBefore hookData.doSkipAfter()
 
-                    var database = method.substring(method.indexOf('_') + 1)
+                    val database = method.substring(method.indexOf('_') + 1)
                     if (database !in validDBs) return@hookBefore hookData.doSkipAfter()
 
                     val name = args[methodIdx + 1] as? String
 
-                    fun saveData() {
-                        hookData.sharedData[SHARED_DATA_CALLER] = caller
-                        hookData.sharedData[SHARED_DATA_METHOD] = method
-                        hookData.sharedData[SHARED_DATA_DATABASE] = database
-                        hookData.sharedData[KEY_NAME] = name
+                    if (method.startsWith("GET_") && name == null) {
+                        return@hookBefore hookData.doSkipAfter()
                     }
 
-                    if (!method.startsWith("GET_")) return@hookBefore saveData()
-                    if (name == null) return@hookBefore hookData.doSkipAfter()
-
-                    val overriddenDatabase = getOverriddenDatabaseName(database, name)
-                    if (overriddenDatabase != database) {
-                        logD(TAG) { "@spoofSettings CALL-b redirect $database/$name -> $overriddenDatabase" }
-                        frame.setArgument(methodIdx, "GET_$overriddenDatabase")
-                        database = overriddenDatabase
-                    }
-
-                    saveData()
+                    hookData.sharedData[SHARED_DATA_CALLER] = caller
+                    hookData.sharedData[SHARED_DATA_METHOD] = method
+                    hookData.sharedData[SHARED_DATA_DATABASE] = database
+                    hookData.sharedData[KEY_NAME] = name
                 },
                 hookAfter = hookAfter@{ _, _, hookData ->
                     val caller = hookData.sharedData[SHARED_DATA_CALLER] as String
@@ -221,7 +211,7 @@ class ContentProviderHook : IFrameworkHook {
                                 }
 
                                 val key = line.substring(0, sep)
-                                val (replaced, spoofed) = resolveSetting(caller, database, key)
+                                val [replaced, spoofed] = resolveSetting(caller, database, key)
                                 if (replaced) {
                                     filteredEntryCount++
                                     if (spoofed != null) out.add("$key=$spoofed")

@@ -19,5 +19,10 @@ class AccessibilityPreset : BasePreset(NAME) {
             value = null,
             Constants.SETTINGS_SECURE,
         ),
+        ReplacementItem(
+            name = Settings.Secure.TOUCH_EXPLORATION_ENABLED,
+            value = "0",
+            Constants.SETTINGS_SECURE,
+        ),
     )
 }
