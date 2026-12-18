@@ -111,11 +111,12 @@ class AccessibilityHook : IFrameworkHook {
                     val userId = args[2] as Int
                     if (userId !in allowedUserIds) return@hookAfter
 
-                    val caller = getPackagesForUidLocal().firstOrNull { callerIsSpoofed(it) }
-                    val remove = (callback as? IInterface)?.asBinder()?.let {
-                        getClients(userId).remove(it)
-                    } ?: false
-                    if (caller != null && remove) {
+                    val caller = getPackagesForUidLocal().firstOrNull { caller ->
+                        callerIsSpoofed(caller) && (callback as? IInterface)?.asBinder()?.let {
+                            getClients(userId).remove(it)
+                        } ?: false
+                    }
+                    if (caller != null) {
                         hookData.throwable = null
                         hookData.result = true
                     }
