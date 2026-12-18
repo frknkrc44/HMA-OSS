@@ -83,7 +83,16 @@ class AccessibilityHook : IFrameworkHook {
 
                 val caller = getPackagesForUidLocal().firstOrNull { callerIsSpoofed(it) }
                 if (caller != null) {
-                    (callback as? IInterface)?.asBinder()?.let { getClients(userId).add(it) }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        (callback as? IInterface)?.asBinder()?.let {
+                            getClients(userId).add(it)
+
+                            try {
+                                it.linkToDeath({ getClients(userId).remove(it) }, 0)
+                            } catch (_: Throwable) {}
+                        }
+                    }
+
                     hookData.result = 0L
                 }
             }
