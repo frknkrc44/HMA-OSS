@@ -64,6 +64,7 @@ import org.frknkrc44.hma_oss.zygote.util.Logcat.logWithLevel
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.findApp
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.getLaunchIntentForPackageAsUser
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.isConflictingModuleInstalled
+import org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.systemPackagesShouldNotHide
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.ensureFileIsRW
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.findAndVerifyAppSignature
@@ -464,7 +465,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     fun shouldHide(caller: String?, query: String?): Boolean {
         if (caller == null || query == null) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
-        if (caller in Constants.packagesShouldNotHide || query in Constants.packagesShouldNotHide) return false
+        if (caller in packagesShouldNotHide || query in packagesShouldNotHide) return false
         if (caller == query) return false
 
         val config = getConfig()
@@ -475,7 +476,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     fun shouldHideMultiple(caller: String?, vararg queries: String?): Boolean {
         if (caller == null || queries.isEmpty()) return false
-        if (caller in Constants.packagesShouldNotHide) return false
+        if (caller in packagesShouldNotHide) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
 
         val config = getConfig()
@@ -484,7 +485,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         for (query in queries) {
             if (query == null) continue
             if (caller == query) continue
-            if (query in Constants.packagesShouldNotHide) continue
+            if (query in packagesShouldNotHide) continue
 
             if (shouldHideInt(caller, query, appConfig, config)) return true
         }
@@ -530,7 +531,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     fun shouldHideActivityLaunch(caller: String?, query: String?): Boolean {
         if (caller == null || query == null) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
-        if (caller in Constants.packagesShouldNotHide || query in Constants.packagesShouldNotHide) return false
+        if (caller in packagesShouldNotHide || query in packagesShouldNotHide) return false
         if (caller == query) return false
 
         val config = getConfig()
@@ -541,6 +542,10 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         } else {
             !config.disableActivityLaunchProtection
         }
+    }
+
+    private val packagesShouldNotHide by lazy {
+        Constants.packagesShouldNotHide + systemPackagesShouldNotHide
     }
 
     fun shouldHideInstallationSource(caller: String?, query: String?, callingUser: Int): Int {
@@ -852,8 +857,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     override fun getLoadedHooks(): Array<String> {
         val hookList = mutableListOf<String>()
 
-        for ((className, hookElements) in hooker.hooks) {
-            for ((_, methodName, argumentCount) in hookElements) {
+        for ([className, hookElements] in hooker.hooks) {
+            for ([_, methodName, argumentCount] in hookElements) {
                 hookList.add(JsonConfig.HookItem(className, methodName, argumentCount).toString())
             }
         }

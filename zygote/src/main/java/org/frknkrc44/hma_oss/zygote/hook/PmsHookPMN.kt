@@ -1,5 +1,6 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
+import icu.nullptr.hidemyapplist.common.Constants.sharedUsersShouldNotHide
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.resolvePackageNames
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
@@ -34,7 +35,9 @@ class PmsHookPMN : IFrameworkHook {
                 for (i in uids.indices) {
                     val name = names[i]?.takeIf { it.isNotEmpty() } ?: continue
                     val queries = if (name.startsWith("shared:")) {
-                        resolvePackageNames(name.removePrefix("shared:"))
+                        val sharedUser = name.removePrefix("shared:")
+                        if (sharedUser in sharedUsersShouldNotHide) continue
+                        resolvePackageNames(sharedUser).toTypedArray()
                     } else arrayOf(name)
                     if (callers.any { service.shouldHideMultiple(it, *queries) }) {
                         namesToRemove.add(name)

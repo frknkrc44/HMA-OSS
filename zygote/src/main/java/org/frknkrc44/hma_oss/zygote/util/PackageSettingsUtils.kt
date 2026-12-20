@@ -3,6 +3,7 @@ package org.frknkrc44.hma_oss.zygote.util
 import android.os.Build
 import android.util.ArraySet
 import com.v7878.unsafe.Reflection
+import icu.nullptr.hidemyapplist.common.Constants.sharedUsersShouldNotHide
 import org.frknkrc44.hma_oss.zygote.service.UserService.service
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logW
@@ -13,10 +14,18 @@ import java.util.concurrent.ConcurrentHashMap
 object PackageSettingsUtils {
     const val TAG = "PackageSettingsUtils"
 
+    val systemPackagesShouldNotHide get() = mutableSetOf<String>().apply {
+        sharedUsersShouldNotHide.forEach { sharedUser ->
+            addAll(resolvePackageNames(sharedUser))
+        }
+    }
+
     fun resolvePackageNames(sharedUser: String) = binderLocalScope {
-        sharedUsers?.get(sharedUser)?.let {
-            getPackageNames(it)?.toTypedArray()
-        } ?: emptyArray()
+        runCatching {
+            sharedUsers?.get(sharedUser)?.let {
+                getPackageNames(it)
+            }
+        }.getOrNull() ?: emptyList()
     }
 
     fun getPackageName(packageSettings: Any?): String? {
@@ -69,7 +78,7 @@ object PackageSettingsUtils {
         } as? ArraySet<*>
     }
 
-    private fun getPackageNames(sus: Any) = getPackages(sus)?.map {
+    private fun getPackageNames(sus: Any) = getPackages(sus)?.mapNotNull {
         getPackageName(it)
     }
 
