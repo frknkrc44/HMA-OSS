@@ -132,16 +132,20 @@ object PackageSettingsUtils {
     private var getSettingLPrResolved = false
 
     private fun resolveGetSettingLPrAccessor(settings: Any): MethodHandle? {
-        if (getSettingLPrHandle == null && !getSettingLPrResolved) {
-            try {
-                getSettingLPrHandle = settings.javaClass
-                    .getMethod("getSettingLPr", Int::class.javaPrimitiveType)
-                    .apply { isAccessible = true }
-                    .let { unreflect(it) }
-            } catch (cause: Throwable) {
-                logW(TAG, cause) { "@getSettingLPr: handler cannot be generated, using fallback" }
-            } finally {
-                getSettingLPrResolved = true
+        if (getSettingLPrHandle == null) {
+            synchronized(this) {
+                try {
+                    getSettingLPrHandle = settings.javaClass
+                        .getMethod("getSettingLPr", Int::class.javaPrimitiveType)
+                        .apply { isAccessible = true }
+                        .let { unreflect(it) }
+                } catch (cause: Throwable) {
+                    if (!getSettingLPrResolved) {
+                        logW(TAG, cause) { "@getSettingLPr: handler cannot be generated, using fallback" }
+                    }
+                } finally {
+                    getSettingLPrResolved = true
+                }
             }
         }
 
