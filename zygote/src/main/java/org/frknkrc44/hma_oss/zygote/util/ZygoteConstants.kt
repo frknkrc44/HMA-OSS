@@ -2,7 +2,6 @@ package org.frknkrc44.hma_oss.zygote.util
 
 object ZygoteConstants {
     const val SYSTEM_SERVER_CLASS = "com.android.server.SystemServer"
-    const val COMPUTER_CLASS = "com.android.server.pm.Computer"
     const val COMPUTER_ENGINE_CLASS = "com.android.server.pm.ComputerEngine"
     const val PACKAGE_MANAGER_SERVICE_CLASS = "com.android.server.pm.PackageManagerService"
     const val PMS_COMPUTER_TRACKER_CLASS = $$"com.android.server.pm.PackageManagerService$ComputerTracker"

@@ -94,6 +94,8 @@ object Utils {
 
     fun getUserFromCallingUid(uid: Int) = uid / 100000
 
+    fun getAppIdFromCallingUid(uid: Int) = uid % 100000
+
     fun PackageManager.isPackageAvailable(packageName: String) = try {
         getPackageUid(packageName, 0) >= 0
     } catch (_: Throwable) {

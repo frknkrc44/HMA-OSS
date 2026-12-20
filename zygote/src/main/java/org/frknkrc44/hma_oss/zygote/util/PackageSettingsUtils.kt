@@ -2,14 +2,17 @@ package org.frknkrc44.hma_oss.zygote.util
 
 import android.os.Build
 import android.util.ArraySet
-import com.v7878.unsafe.Reflection
+import com.v7878.unsafe.Reflection.unreflect
 import icu.nullptr.hidemyapplist.common.Constants.sharedUsersShouldNotHide
+import icu.nullptr.hidemyapplist.common.Utils.getAppIdFromCallingUid
 import org.frknkrc44.hma_oss.zygote.service.UserService.service
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logW
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.findField
+import java.lang.invoke.MethodHandle
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.collections.mapNotNull
 
 object PackageSettingsUtils {
     const val TAG = "PackageSettingsUtils"
@@ -37,6 +40,19 @@ object PackageSettingsUtils {
             resolvePackageNameAccessor(packageSettings.javaClass)
         }
         return runCatching { accessor(packageSettings) }.getOrNull()
+    }
+
+    fun getPackagesForUid(uid: Int): Array<String>? {
+        val appId = getAppIdFromCallingUid(uid)
+        val settings = settings ?: return null
+        val sus = runCatching {
+            resolveGetSettingLPrAccessor(settings)?.invoke(settings, appId)
+        }.getOrNull() ?: return service?.pms?.getPackagesForUid(uid)
+
+        val sharedPackages = runCatching { getPackages(sus) }.getOrNull()
+
+        return sharedPackages?.mapNotNull { getPackageName(it) }?.toTypedArray()
+            ?: getPackageName(sus)?.let { arrayOf(it) }
     }
 
     private val settings get(): Any? {
@@ -89,7 +105,7 @@ object PackageSettingsUtils {
     private fun resolvePackageNameAccessor(clazz: Class<*>): (Any) -> String? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val handle = runCatching {
-                Reflection.unreflect(clazz.getMethod("getPackageName"))
+                unreflect(clazz.getMethod("getPackageName"))
             }.getOrNull()
 
             if (handle != null) {
@@ -107,5 +123,23 @@ object PackageSettingsUtils {
 
         logE(TAG) { "@resolvePackageNameAccessor: Cannot find the accessor, all attempts failed" }
         return { null }
+    }
+
+    @Volatile
+    private var getSettingLPrHandle: MethodHandle? = null
+
+    private fun resolveGetSettingLPrAccessor(settings: Any): MethodHandle? {
+        if (getSettingLPrHandle == null) {
+            try {
+                getSettingLPrHandle = settings.javaClass
+                    .getMethod("getSettingLPr", Int::class.javaPrimitiveType)
+                    .apply { isAccessible = true }
+                    .let { unreflect(it) }
+            } catch (cause: Throwable) {
+                logW(TAG, cause) { "@getSettingLPr: handler cannot be generated, using fallback" }
+            }
+        }
+
+        return getSettingLPrHandle
     }
 }
