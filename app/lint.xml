@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Translations are synced from Crowdin after new strings land in values/strings.xml -->
+    <issue id="MissingTranslation" severity="warning" />
+</lint>

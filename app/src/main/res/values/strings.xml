@@ -89,6 +89,10 @@
     <string name="template_name">Template name</string>
     <string name="template_name_invalid">Name invalid</string>
     <string name="template_delete_title">Delete Template</string>
+    <string name="template_name_required_title">Name required</string>
+    <string name="template_name_required_message">Enter a name to save this template. If you leave now, your selections will be discarded.</string>
+    <string name="template_edit_name">Edit name</string>
+    <string name="template_discard">Discard</string>
     <string name="template_name_already_exist">Template name already exist</string>
     <string name="template_applied_count">Applied to %d apps</string>
     <string name="template_setting_count">%d settings added</string>
@@ -118,6 +122,10 @@
     <string name="app_hide_installation_source_system_desc">All of system apps will be spoofed as installed over nothing for this application</string>
     <string name="app_exclude_target_installation_source">Exclude the target app</string>
     <string name="app_exclude_target_installation_source_desc">You can enable it if this app is not available at Play Store</string>
+    <string name="app_exclude_vold_isolation">Exclude this app from vold app data isolation</string>
+    <string name="app_work_mode_change_title">Change work mode?</string>
+    <string name="app_work_mode_change_templates">%d applied templates will be removed because they don\'t match the new work mode.</string>
+    <string name="app_work_mode_change_lists">The additional visible and invisible app lists will be swapped.</string>
     <string name="app_force_stop_warning">Don\'t forget to force stop the target app after saving the configuration</string>
     <string name="app_invert_activity_launch_protection">Invert Activity launch protection</string>
     <string name="app_invert_activity_launch_protection_desc">This option will invert \"Disable Activity launch protection\" selection in Settings.</string>
@@ -172,7 +180,7 @@
     <string name="settings_overwrite_summary">This category items will be forced as enabled if the switches are checked</string>
     <string name="settings_default_value">Default value: %s</string>
     <string name="settings_data_isolation">Data isolation</string>
-    <string name="settings_data_isolation_summary">App data: %s\nVold app data: %s\nForce mount: %s</string>
+    <string name="settings_data_isolation_summary">App data: %1$s\nVold app data: %2$s\nForce mount: %3$s</string>
     <string name="settings_data_isolation_unsupported">This option is only available on Android 11 and above</string>
     <string name="settings_app_data_isolation">App data isolation</string>
     <string name="settings_vold_app_data_isolation">Vold app data isolation</string>
@@ -232,6 +240,15 @@
 
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Bulk config wizard</string>
+    <string name="bulk_config_not_set">Not set</string>
+    <string name="bulk_config_hint_no_config">Edit the app settings to choose a configuration before applying.</string>
+    <string name="bulk_config_hint_no_apps">Select at least one app to apply the configuration to.</string>
+    <string name="bulk_config_replace_title">Replace existing configurations?</string>
+    <string name="bulk_config_replace_message">%1$d of the %2$d selected apps already have a configuration. It will be replaced with the new configuration.</string>
+    <string name="bulk_config_remove_title">Remove existing configurations?</string>
+    <string name="bulk_config_remove_message">%1$d of the %2$d selected apps have a configuration. It will be removed and hiding will be disabled for them.</string>
+    <string name="bulk_config_applied">Configuration applied to %d apps</string>
+    <string name="bulk_config_removed">Configuration removed from %d apps</string>
 
     <!-- About -->
     <string name="about_description">
@@ -284,4 +301,1232 @@
     <string name="sick_mode_title">Sick mode is activated</string>
     <string name="sick_mode_description">HMA-OSS detected possibly conflictable modules and limited its functionality</string>
     <string name="sick_mode_notice">HMA/HMAL configs are compatible with HMA-OSS and you can begin to use with your existing config but you need to uninstall HMA/HMAL then reboot at first</string>
+
+    <!-- Redesign: shared vocabulary and app shell -->
+    <string name="shell_nav_overview">Overview</string>
+    <string name="shell_nav_apps">Apps</string>
+    <string name="shell_nav_library">Library</string>
+    <string name="shell_nav_activity">Activity</string>
+    <string name="shell_title_app_detail">App</string>
+    <string name="shell_title_defaults">Defaults for new apps</string>
+    <string name="shell_title_list_detail">List</string>
+    <string name="shell_title_new_list">New list</string>
+    <string name="shell_title_smart_list_detail">Smart list</string>
+    <string name="shell_title_override_set_detail">Setting overrides</string>
+    <string name="shell_title_new_override_set">New setting overrides</string>
+    <string name="shell_title_profile_detail">Profile</string>
+    <string name="shell_title_new_profile">New profile</string>
+    <string name="shell_title_settings">Settings</string>
+    <string name="shell_title_backup_restore">Backup &amp; restore</string>
+    <string name="shell_action_settings">Settings</string>
+    <string name="shell_navigate_up">Navigate up</string>
+    <string name="shell_close_pane">Close</string>
+    <string name="shell_undo">Undo</string>
+    <string name="shell_banner_details">Details</string>
+    <string name="shell_expanded">Expanded</string>
+    <string name="shell_collapsed">Collapsed</string>
+    <string name="shell_action_how_to_activate">How to activate</string>
+    <string name="shell_action_fix_issues">Fix issues</string>
+    <string name="shell_action_learn_more">Learn more</string>
+    <string name="shell_action_open_settings">Open Settings</string>
+    <string name="shell_readonly_loading_title">Connecting to the protection service…</string>
+    <string name="shell_readonly_loading_body">Editing becomes available as soon as it responds.</string>
+    <string name="shell_readonly_not_running_title">Protection isn\'t running</string>
+    <string name="shell_readonly_not_running_body">Changes can\'t be saved until the module is active. Enable it in your root manager, then reboot.</string>
+    <string name="shell_readonly_limited_title">Protection is limited</string>
+    <string name="shell_readonly_limited_body">Conflicting modules were found, so changes can\'t be saved until they are resolved.</string>
+    <string name="shell_readonly_crashed_title">Protection crashed</string>
+    <string name="shell_readonly_crashed_body">Apps, lists and backups can\'t be changed until the module starts normally. You can still change Settings, for example to turn off a failing hook.</string>
+    <string name="shell_readonly_config_mismatch_title">App and module don\'t match</string>
+    <string name="shell_readonly_config_mismatch_body">The app and the module use different configuration formats (module: %1$d, app: %2$d), so changes can\'t be saved. Install the same release of both.</string>
+    <string name="shell_error_read_only">Changes can\'t be saved right now. Check the status on Overview.</string>
+    <string name="shell_error_blank_name">Enter a name.</string>
+    <string name="shell_error_duplicate_name">“%1$s” already exists. Choose another name.</string>
+    <string name="shell_error_not_found_list">The list “%1$s” no longer exists.</string>
+    <string name="shell_error_not_found_smart_list">The smart list “%1$s” no longer exists.</string>
+    <string name="shell_error_not_found_override_set">The setting overrides “%1$s” no longer exist.</string>
+    <string name="shell_error_not_found_builtin_override_set">The built-in setting overrides “%1$s” no longer exist.</string>
+    <string name="shell_error_not_found_profile">The profile “%1$s” no longer exists.</string>
+    <string name="shell_error_empty_members">Add at least one app to “%1$s” before saving.</string>
+    <string name="shell_error_not_restricted">%1$s isn\'t restricted.</string>
+    <plurals name="shell_error_conflicting_extra_lists">
+        <item quantity="one">%1$d app is in both Also hide and Always show. Keep it in only one.</item>
+        <item quantity="other">%1$d apps are in both Also hide and Always show. Keep each in only one.</item>
+    </plurals>
+    <string name="shell_error_nothing_to_undo">Nothing to undo.</string>
+    <plurals name="shell_edit_detached">
+        <item quantity="one">%1$s · %2$d app unlinked from its profile</item>
+        <item quantity="other">%1$s · %2$d apps unlinked from their profiles</item>
+    </plurals>
+    <string name="shell_change_undone">Change undone</string>
+    <!-- /Redesign: shared vocabulary and app shell -->
+
+    <!-- Redesign: app picker -->
+    <string name="app_picker_close">Close</string>
+    <string name="app_picker_done">Done</string>
+    <string name="app_picker_confirm_with_count">%1$s (%2$d)</string>
+    <string name="app_picker_search_label">Search apps</string>
+    <string name="app_picker_search_placeholder">Name or package</string>
+    <string name="app_picker_clear_search">Clear search</string>
+    <string name="app_picker_filter_all">All</string>
+    <string name="app_picker_filter_selected">Selected (%d)</string>
+    <string name="app_picker_filter_status">Selection</string>
+    <string name="app_picker_filter_type">App type</string>
+    <string name="app_picker_filter_user">User apps</string>
+    <string name="app_picker_filter_system">System apps</string>
+    <string name="app_picker_filter_type_required">Selected. At least one app type stays on; turn on the other type first.</string>
+    <string name="app_picker_more_options">More options</string>
+    <string name="app_picker_select_all">Select all</string>
+    <string name="app_picker_select_all_description">Select all shown apps</string>
+    <string name="app_picker_deselect_all">Clear</string>
+    <string name="app_picker_deselect_all_description">Deselect all shown apps</string>
+    <plurals name="app_picker_selected_count">
+        <item quantity="one">%d app selected</item>
+        <item quantity="other">%d apps selected</item>
+    </plurals>
+    <plurals name="app_picker_shown_count">
+        <item quantity="one">%d shown</item>
+        <item quantity="other">%d shown</item>
+    </plurals>
+    <string name="app_picker_state_selected">Selected</string>
+    <string name="app_picker_state_not_selected">Not selected</string>
+    <string name="app_picker_loading">Loading apps</string>
+    <string name="app_picker_empty_no_match_title">No matching apps</string>
+    <string name="app_picker_empty_no_match_body">Try a different search or filter.</string>
+    <string name="app_picker_empty_no_match_system_body">Try a different search or filter. System apps are hidden; select System apps to include them.</string>
+    <string name="app_picker_empty_no_match_user_body">Try a different search or filter. User apps are hidden; select User apps to include them.</string>
+    <string name="app_picker_clear_filters">Clear filters</string>
+    <string name="app_picker_empty_no_apps_title">No apps visible</string>
+    <string name="app_picker_empty_no_apps_body">The list of installed apps could not be read. Make sure the module is active and that this app is allowed to see all installed apps, then refresh.</string>
+    <string name="app_picker_discard_title">Discard changes?</string>
+    <string name="app_picker_discard_body">Your changes to this selection will be lost.</string>
+    <string name="app_picker_discard">Discard</string>
+    <string name="app_picker_keep_editing">Keep editing</string>
+    <string name="app_picker_risky_hint">Restricting this app may break Google services</string>
+    <string name="app_picker_hint_pair">%1$s · %2$s</string>
+    <string name="app_picker_risky_affected">Affected: %1$s</string>
+    <string name="app_picker_paragraphs">%1$s\n\n%2$s</string>
+    <string name="app_picker_list_separator">", "</string>
+    <plurals name="app_picker_risky_skip">
+        <item quantity="one">Continue without it</item>
+        <item quantity="other">Continue without them</item>
+    </plurals>
+    <string name="app_picker_risky_include">Include anyway</string>
+    <string name="app_picker_risky_cancel">Cancel</string>
+    <!-- /Redesign: app picker -->
+
+    <!-- Redesign: apps -->
+    <string name="apps_search_label">Search apps</string>
+    <string name="apps_search_placeholder">Name or package</string>
+    <string name="apps_clear_search">Clear search</string>
+    <string name="apps_filter_all">All</string>
+    <string name="apps_filter_restricted">Restricted (%d)</string>
+    <string name="apps_filter_not_restricted">Not restricted</string>
+    <string name="apps_filter_status">Restriction status</string>
+    <string name="apps_more_options">More options</string>
+    <string name="apps_loading">Loading apps</string>
+    <string name="apps_action_open">Open</string>
+    <string name="apps_action_open_settings">Open settings</string>
+    <string name="apps_action_select">Select</string>
+    <string name="apps_action_deselect">Deselect</string>
+    <string name="apps_state_selected">Selected</string>
+    <string name="apps_state_not_selected">Not selected</string>
+    <plurals name="apps_selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="apps_exit_selection">Exit selection</string>
+    <string name="apps_selection_restrict">Restrict…</string>
+    <string name="apps_selection_add_lists">Add lists…</string>
+    <string name="apps_selection_apply_profile">Apply profile…</string>
+    <string name="apps_selection_copy_setup">Copy setup from…</string>
+    <string name="apps_selection_remove">Remove restriction</string>
+    <string name="apps_selection_select_all">Select all shown</string>
+    <string name="apps_selection_clear_all">Clear selection</string>
+    <string name="apps_selection_tip">Tip: long-press an app to select it, or use Select all. With several apps selected you can restrict them, add lists or apply a profile in one go.</string>
+    <string name="apps_selection_tip_dismiss">Dismiss tip</string>
+    <string name="apps_selection_read_only">Changes can\'t be saved right now</string>
+    <string name="apps_cancel">Cancel</string>
+    <string name="apps_empty_no_packages_title">No apps visible</string>
+    <string name="apps_empty_no_packages_body">The list of installed apps couldn\'t be read. Make sure the module is active and that HMA-OSS is allowed to see all installed apps, then refresh.</string>
+    <string name="apps_empty_no_restricted_title">No restricted apps yet</string>
+    <string name="apps_empty_no_restricted_body">Open an app and turn on Restrict this app, or long-press apps to restrict several at once. New restrictions start from Defaults for new apps.</string>
+    <string name="apps_empty_show_all">Show all apps</string>
+    <string name="apps_empty_no_match_title">No matching apps</string>
+    <string name="apps_empty_no_match_body">Try a different search or filter.</string>
+    <string name="apps_empty_no_match_system_body">Try a different search or filter. System apps are hidden; select System apps to include them.</string>
+    <string name="apps_empty_no_match_user_body">Try a different search or filter. User apps are hidden; select User apps to include them.</string>
+    <string name="apps_clear_filters">Clear filters</string>
+    <string name="apps_risky_open">Open anyway</string>
+    <string name="apps_two_sentences">%1$s %2$s</string>
+    <plurals name="apps_restrict_title">
+        <item quantity="one">Restrict %d app?</item>
+        <item quantity="other">Restrict %d apps?</item>
+    </plurals>
+    <string name="apps_restrict_body">They start with your Defaults for new apps. You can change each app afterwards.</string>
+    <plurals name="apps_restrict_already">
+        <item quantity="one">%d selected app is already restricted and stays as it is.</item>
+        <item quantity="other">%d selected apps are already restricted and stay as they are.</item>
+    </plurals>
+    <string name="apps_restrict_confirm">Restrict</string>
+    <plurals name="apps_remove_title">
+        <item quantity="one">Remove restriction from %d app?</item>
+        <item quantity="other">Remove restriction from %d apps?</item>
+    </plurals>
+    <plurals name="apps_remove_body">
+        <item quantity="one">%d app will see all installed apps again and its setup is removed. You can undo this right after.</item>
+        <item quantity="other">%d apps will see all installed apps again and their setups are removed. You can undo this right after.</item>
+    </plurals>
+    <string name="apps_remove_confirm">Remove</string>
+    <string name="apps_add_lists_title">Add lists</string>
+    <plurals name="apps_add_lists_subtitle">
+        <item quantity="one">Choose lists to add to %d selected app.</item>
+        <item quantity="other">Choose lists to add to %d selected apps.</item>
+    </plurals>
+    <string name="apps_add_lists_mode_note">Hide lists only work for apps that hide selected apps, and allow lists for apps that show only allowed apps. Lists that don\'t match an app are skipped.</string>
+    <plurals name="apps_list_hide">
+        <item quantity="one">Hide list · %d app</item>
+        <item quantity="other">Hide list · %d apps</item>
+    </plurals>
+    <plurals name="apps_list_allow">
+        <item quantity="one">Allow list · %d app</item>
+        <item quantity="other">Allow list · %d apps</item>
+    </plurals>
+    <string name="apps_add_lists_confirm">Add (%d)</string>
+    <string name="apps_no_lists_title">No lists yet</string>
+    <string name="apps_no_lists_body">Create lists in the Library, then add them to several apps at once here.</string>
+    <string name="apps_open_library">Open Library</string>
+    <string name="apps_apply_profile_title">Apply profile</string>
+    <string name="apps_apply_profile_subtitle">The profile replaces the setup of each selected app and stays linked, so later changes to it update every app.</string>
+    <string name="apps_no_profiles_title">No profiles yet</string>
+    <string name="apps_no_profiles_body">A profile is a setup you can reuse across apps and change in one place.</string>
+    <string name="apps_create_profile_in_library">Create profile in the Library</string>
+    <plurals name="apps_profile_lists">
+        <item quantity="one">%d list</item>
+        <item quantity="other">%d lists</item>
+    </plurals>
+    <string name="apps_apply_profile_review_title">Apply “%1$s”?</string>
+    <plurals name="apps_apply_profile_replaced">
+        <item quantity="one">%d app\'s current setup will be replaced.</item>
+        <item quantity="other">%d apps\' current setups will be replaced.</item>
+    </plurals>
+    <plurals name="apps_apply_profile_new">
+        <item quantity="one">%d app will be restricted.</item>
+        <item quantity="other">%d apps will be restricted.</item>
+    </plurals>
+    <plurals name="apps_apply_profile_linked">
+        <item quantity="one">%d app already uses this profile.</item>
+        <item quantity="other">%d apps already use this profile.</item>
+    </plurals>
+    <string name="apps_apply_confirm">Apply</string>
+    <string name="apps_copy_source_title">Copy setup from</string>
+    <string name="apps_copy_source_subtitle">Choose a restricted app. Its setup is copied to the selected apps.</string>
+    <string name="apps_copy_source_empty">No other restricted app to copy from.</string>
+    <string name="apps_copy_review_title">Copy setup from %1$s</string>
+    <plurals name="apps_copy_new">
+        <item quantity="one">%d app will be restricted with a copy.</item>
+        <item quantity="other">%d apps will be restricted with a copy.</item>
+    </plurals>
+    <plurals name="apps_copy_existing">
+        <item quantity="one">%d app is already restricted. Choose what happens to its setup:</item>
+        <item quantity="other">%d apps are already restricted. Choose what happens to their setups:</item>
+    </plurals>
+    <plurals name="apps_copy_linked">
+        <item quantity="one">%d of them uses a profile and is unlinked from it if its setup changes.</item>
+        <item quantity="other">%d of them use a profile and are unlinked from it if their setups change.</item>
+    </plurals>
+    <string name="apps_copy_merge">Add to their setup</string>
+    <string name="apps_copy_merge_description">Keeps their lists and apps and adds the ones from %1$s. Lists for the other mode are skipped.</string>
+    <string name="apps_copy_replace">Replace their setup</string>
+    <string name="apps_copy_replace_description">Each app gets an exact copy of the setup of %1$s.</string>
+    <string name="apps_copy_confirm">Copy</string>
+    <plurals name="apps_msg_restricted">
+        <item quantity="one">%d app restricted</item>
+        <item quantity="other">%d apps restricted</item>
+    </plurals>
+    <plurals name="apps_msg_unrestricted">
+        <item quantity="one">Restriction removed from %d app</item>
+        <item quantity="other">Restriction removed from %d apps</item>
+    </plurals>
+    <plurals name="apps_msg_lists_added">
+        <item quantity="one">Lists added to %d app</item>
+        <item quantity="other">Lists added to %d apps</item>
+    </plurals>
+    <plurals name="apps_msg_skipped">
+        <item quantity="one">%1$s · %2$d app skipped lists for the other mode</item>
+        <item quantity="other">%1$s · %2$d apps skipped lists for the other mode</item>
+    </plurals>
+    <plurals name="apps_msg_profile_applied">
+        <item quantity="one">“%1$s” applied to %2$d app</item>
+        <item quantity="other">“%1$s” applied to %2$d apps</item>
+    </plurals>
+    <plurals name="apps_msg_copied">
+        <item quantity="one">Setup of %1$s copied to %2$d app</item>
+        <item quantity="other">Setup of %1$s copied to %2$d apps</item>
+    </plurals>
+    <plurals name="apps_msg_set_up_together">
+        <item quantity="one">Setup applied to %d app</item>
+        <item quantity="other">Setup applied to %d apps</item>
+    </plurals>
+    <string name="apps_selection_set_up_together">Set up together…</string>
+    <string name="apps_bulk_help">How bulk setup works</string>
+    <string name="apps_msg_nothing_changed">Nothing changed. The selected apps already have this setup.</string>
+    <string name="apps_msg_lists_none_compatible">No lists added. Their type doesn\'t match the mode of the selected apps.</string>
+    <string name="apps_summary_hide">Hide selected</string>
+    <string name="apps_summary_show_only">Show only allowed</string>
+    <string name="apps_summary_profile">%1$s profile</string>
+    <string name="apps_summary_profile_out_of_sync">Profile “%1$s” out of sync</string>
+    <string name="apps_summary_list_join">%1$s, %2$s</string>
+    <string name="apps_summary_more">%1$s +%2$d</string>
+    <plurals name="apps_summary_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="apps_summary_setting_overrides">
+        <item quantity="one">%d setting override</item>
+        <item quantity="other">%d setting overrides</item>
+    </plurals>
+    <string name="apps_summary_nothing_hidden">Nothing hidden yet</string>
+    <string name="apps_summary_nothing_allowed">No apps allowed yet</string>
+    <string name="apps_summary_join">%1$s · %2$s</string>
+    <string name="apps_pane_empty_title">Select an app</string>
+    <string name="apps_pane_empty_body">Its restriction settings appear here.</string>
+    <plurals name="apps_summary_needs_hidden">
+        <item quantity="one">Needs %d hidden app</item>
+        <item quantity="other">Needs %d hidden apps</item>
+    </plurals>
+    <!-- /Redesign: apps -->
+
+    <!-- Redesign: app detail -->
+    <string name="app_detail_title_profile">Edit profile: %1$s</string>
+    <string name="app_detail_invalid_target">This screen couldn\'t be opened.</string>
+    <string name="app_detail_profile_missing_title">Profile not found</string>
+    <string name="app_detail_profile_missing_body">The profile “%1$s” no longer exists.</string>
+    <string name="app_detail_more_options">More options</string>
+    <string name="app_detail_copy_setup_to">Copy setup to…</string>
+    <string name="app_detail_copy_to_title">Copy setup of %1$s to…</string>
+    <string name="app_detail_next">Next</string>
+    <string name="app_detail_cancel">Cancel</string>
+    <string name="app_detail_apply">Apply</string>
+    <string name="app_detail_save">Save</string>
+    <string name="app_detail_skip">Skip</string>
+    <string name="app_detail_none">None</string>
+    <string name="app_detail_name_join">%1$s, %2$s</string>
+    <string name="app_detail_choose_user_title">Choose a user</string>
+    <string name="app_detail_user">User %1$d</string>
+    <string name="app_detail_copy_package">Copy package name</string>
+    <string name="app_detail_package_copied">Package name copied</string>
+    <plurals name="app_detail_filtered_count">
+        <item quantity="one">%d query filtered since boot</item>
+        <item quantity="other">%d queries filtered since boot</item>
+    </plurals>
+    <string name="app_detail_not_installed_title">App not installed</string>
+    <string name="app_detail_not_installed_body">This app isn\'t installed. Its restriction stays saved until you remove it.</string>
+    <string name="app_detail_remove_restriction">Remove restriction</string>
+    <string name="app_detail_restrict">Restrict this app</string>
+    <string name="app_detail_restrict_on_summary">Choose below what this app can\'t see</string>
+    <string name="app_detail_restrict_off_summary">Starts from Defaults for new apps</string>
+    <string name="app_detail_unrestricted_body">This app can see every installed app. Turn on Restrict this app to choose what it can\'t see.</string>
+    <string name="app_detail_restrict_with_profile">Restrict with a profile…</string>
+    <string name="app_detail_defaults_switch">Apply defaults to newly installed apps</string>
+    <string name="app_detail_defaults_on_summary">Newly installed apps are restricted with these settings</string>
+    <string name="app_detail_defaults_off_body">Newly installed apps aren\'t restricted automatically. Turn this on to restrict them with the settings you choose here.</string>
+    <string name="app_detail_profile_body_note">Changes are saved right away and update every app that uses this profile.</string>
+    <string name="app_detail_profile_title">Profile: %1$s</string>
+    <string name="app_detail_profile_none">Profile: none</string>
+    <string name="app_detail_profile_linked_summary">Settings come from this profile</string>
+    <string name="app_detail_profile_none_summary">Reuse a saved setup, or save this one to reuse it</string>
+    <string name="app_detail_profile_edit">Edit profile</string>
+    <string name="app_detail_profile_customize">Customize this app</string>
+    <string name="app_detail_profile_unlink">Unlink profile</string>
+    <string name="app_detail_profile_change">Change…</string>
+    <string name="app_detail_profile_use">Use a profile…</string>
+    <string name="app_detail_profile_save_new">Save as new profile…</string>
+    <string name="app_detail_profile_linked_note">Changes here will unlink this app from “%1$s”.</string>
+    <string name="app_detail_profile_linked_note_defaults">Changes here will unlink the defaults from “%1$s”.</string>
+    <string name="app_detail_out_of_sync_title">Out of sync with “%1$s”</string>
+    <string name="app_detail_out_of_sync_body">These settings differ from the profile, for example after a restore. Re-apply the profile, or keep these settings and unlink.</string>
+    <string name="app_detail_reapply">Re-apply profile</string>
+    <string name="app_detail_unlink">Unlink</string>
+    <string name="app_detail_choose_profile_title">Choose a profile</string>
+    <string name="app_detail_choose_profile_subtitle">The profile replaces the current settings. You can undo this.</string>
+    <string name="app_detail_no_profile">No profile</string>
+    <string name="app_detail_no_profile_summary">Keep the current settings and unlink</string>
+    <string name="app_detail_no_profiles">No profiles yet. Save these settings as a new profile, or create one in the Library.</string>
+    <string name="app_detail_save_profile_title">Save as new profile</string>
+    <string name="app_detail_save_profile_body">Creates a profile from these settings and links to it.</string>
+    <string name="app_detail_profile_name">Profile name</string>
+    <string name="app_detail_mode">Mode</string>
+    <string name="app_detail_mode_hide">Hide selected apps</string>
+    <string name="app_detail_mode_show_only">Show only allowed apps</string>
+    <string name="app_detail_mode_hide_summary">This app sees every app except the ones hidden below.</string>
+    <string name="app_detail_mode_show_only_summary">This app only sees the apps allowed below.</string>
+    <string name="app_detail_mode_confirm_title_hide">Switch to Hide selected apps?</string>
+    <string name="app_detail_mode_confirm_title_show_only">Switch to Show only allowed apps?</string>
+    <plurals name="app_detail_mode_confirm_lists">
+        <item quantity="one">Removes %1$d list that only works in the other mode: %2$s.</item>
+        <item quantity="other">Removes %1$d lists that only work in the other mode: %2$s.</item>
+    </plurals>
+    <string name="app_detail_mode_confirm_extra">Apps you added manually keep their meaning: Also hide (%1$d) and Always show (%2$d) are swapped into the new mode.</string>
+    <string name="app_detail_mode_confirm_undo">You can undo this.</string>
+    <string name="app_detail_mode_switch">Switch</string>
+    <string name="app_detail_hidden_from">Hidden from this app</string>
+    <string name="app_detail_visible_to">Visible to this app</string>
+    <string name="app_detail_add">Add</string>
+    <string name="app_detail_remove_item">Remove %1$s</string>
+    <string name="app_detail_lists_empty_hide">No lists yet. Add a list or smart list to hide apps from this app.</string>
+    <string name="app_detail_lists_empty_show">No lists yet. Add an allow list to choose which apps this app can see.</string>
+    <string name="app_detail_smart_lists_hide_note">Smart lists always hide their apps, in both modes.</string>
+    <string name="app_detail_lists_sheet_title_hide">Lists hidden from this app</string>
+    <string name="app_detail_lists_sheet_title_show">Lists for this app</string>
+    <string name="app_detail_your_lists">Your lists</string>
+    <string name="app_detail_smart_lists">Smart lists</string>
+    <string name="app_detail_smart_lists_summary">Detected automatically</string>
+    <string name="app_detail_incompatible_allow">Allow list — switch mode to use</string>
+    <string name="app_detail_incompatible_hide">Hide list — switch mode to use</string>
+    <string name="app_detail_no_lists">You have no lists yet. Create one in the Library.</string>
+    <string name="app_detail_open_library">Open Library</string>
+    <plurals name="app_detail_hide_list_count">
+        <item quantity="one">Hide list · %d app</item>
+        <item quantity="other">Hide list · %d apps</item>
+    </plurals>
+    <plurals name="app_detail_allow_list_count">
+        <item quantity="one">Allow list · %d app</item>
+        <item quantity="other">Allow list · %d apps</item>
+    </plurals>
+    <string name="app_detail_also_hide">Also hide</string>
+    <string name="app_detail_always_show">Always show</string>
+    <string name="app_detail_also_hide_summary">Hidden no matter which lists are used</string>
+    <string name="app_detail_always_show_summary">Visible no matter which lists are used</string>
+    <plurals name="app_detail_app_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="app_detail_also_hide_picker_title">Also hide from %1$s</string>
+    <string name="app_detail_always_show_picker_title">Always show to %1$s</string>
+    <string name="app_detail_this_app">this app</string>
+    <string name="app_detail_in_always_show">In Always show</string>
+    <string name="app_detail_in_also_hide">In Also hide</string>
+    <plurals name="app_detail_preview_row">
+        <item quantity="one">Preview: %d app hidden</item>
+        <item quantity="other">Preview: %d apps hidden</item>
+    </plurals>
+    <string name="app_detail_preview_row_loading">Preview: calculating…</string>
+    <string name="app_detail_preview_row_summary">What this app can\'t see, and why</string>
+    <string name="app_detail_preview_title">Preview</string>
+    <string name="app_detail_preview_close">Close preview</string>
+    <string name="app_detail_preview_note">Calculated by this app from the current settings. The module decides while the app runs, so results can differ slightly, for example for apps that use Google services.</string>
+    <plurals name="app_detail_preview_hidden">
+        <item quantity="one">Hidden (%d)</item>
+        <item quantity="other">Hidden (%d)</item>
+    </plurals>
+    <string name="app_detail_preview_kept_visible">Kept visible</string>
+    <string name="app_detail_preview_nothing_hidden">Nothing is hidden from this app.</string>
+    <string name="app_detail_group_count">%1$s (%2$d)</string>
+    <string name="app_detail_group_also_hide">Also hide</string>
+    <string name="app_detail_group_list">From list “%1$s”</string>
+    <string name="app_detail_group_smart_list">From smart list “%1$s”</string>
+    <string name="app_detail_group_not_allowed">Not allowed by any list</string>
+    <string name="app_detail_group_always_show">Always show</string>
+    <string name="app_detail_group_allowed_by">Allowed by list “%1$s”</string>
+    <string name="app_detail_group_system">System apps (excluded)</string>
+    <string name="app_detail_group_protected">Protected system components</string>
+    <string name="app_detail_group_google">Kept for Google services</string>
+    <string name="app_detail_advanced">Advanced</string>
+    <string name="app_detail_advanced_summary">Spoofing, setting overrides, launch protection, permissions</string>
+    <string name="app_detail_expanded">Expanded</string>
+    <string name="app_detail_collapsed">Collapsed</string>
+    <string name="app_detail_spoofing">Installation source spoofing</string>
+    <string name="app_detail_setting_overrides_count">Setting overrides (%1$d)</string>
+    <string name="app_detail_setting_overrides_summary">Values this app reads from system settings</string>
+    <string name="app_detail_shared_overrides">Shared setting overrides</string>
+    <string name="app_detail_builtin_overrides">Built-in setting overrides</string>
+    <string name="app_detail_no_shared_overrides">No shared setting overrides yet. Create them in the Library.</string>
+    <string name="app_detail_zygote_summary">%1$s %2$s</string>
+    <plurals name="app_detail_zygote_count">
+        <item quantity="one">%d restricted.</item>
+        <item quantity="other">%d restricted.</item>
+    </plurals>
+    <string name="app_detail_vold_unavailable">Available when the alternative vold app data isolation is turned on in Settings.</string>
+    <string name="app_detail_quick_setup_title">Start with smart lists?</string>
+    <string name="app_detail_quick_setup_body">Smart lists detect common apps automatically. Choose the ones this app shouldn\'t see.</string>
+    <string name="app_detail_msg_restricted">%1$s restricted</string>
+    <string name="app_detail_msg_unrestricted">Restriction removed</string>
+    <string name="app_detail_msg_defaults_on">Defaults turned on</string>
+    <string name="app_detail_msg_defaults_off">Defaults turned off</string>
+    <string name="app_detail_msg_mode_hide">Switched to Hide selected apps</string>
+    <string name="app_detail_msg_mode_show_only">Switched to Show only allowed apps</string>
+    <string name="app_detail_msg_on">On</string>
+    <string name="app_detail_msg_off">Off</string>
+    <string name="app_detail_msg_force_stop">Force stop the app to apply</string>
+    <string name="app_detail_msg_removed">Removed “%1$s”</string>
+    <string name="app_detail_msg_lists_updated">Lists updated</string>
+    <string name="app_detail_msg_also_hide">Also hide updated</string>
+    <string name="app_detail_msg_always_show">Always show updated</string>
+    <string name="app_detail_msg_shared_overrides">Shared setting overrides updated</string>
+    <string name="app_detail_msg_builtin_overrides">Built-in setting overrides updated</string>
+    <string name="app_detail_msg_zygote">Zygote permissions updated</string>
+    <string name="app_detail_msg_linked">Now uses profile “%1$s”</string>
+    <string name="app_detail_msg_unlinked">Unlinked from “%1$s”</string>
+    <string name="app_detail_msg_reapplied">Profile “%1$s” re-applied</string>
+    <string name="app_detail_msg_saved_profile">Saved as profile “%1$s”</string>
+    <plurals name="app_detail_msg_synced">
+        <item quantity="one">%d linked app updated</item>
+        <item quantity="other">%d linked apps updated</item>
+    </plurals>
+    <string name="app_detail_msg_defaults_synced">Defaults for new apps updated</string>
+    <string name="app_detail_msg_defaults_unlinked">Defaults unlinked from “%1$s”</string>
+    <plurals name="app_detail_msg_copied">
+        <item quantity="one">Copied setup to %d app</item>
+        <item quantity="other">Copied setup to %d apps</item>
+    </plurals>
+    <string name="app_detail_msg_separator">%1$s · %2$s</string>
+    <plurals name="app_detail_bulk_title">
+        <item quantity="one">Set up %d app</item>
+        <item quantity="other">Set up %d apps</item>
+    </plurals>
+    <plurals name="app_detail_bulk_intro">
+        <item quantity="one">Choose the setup for the selected app. Nothing is saved until you tap Apply.</item>
+        <item quantity="other">Choose one setup for the %d selected apps. Nothing is saved until you tap Apply.</item>
+    </plurals>
+    <plurals name="app_detail_bulk_apply">
+        <item quantity="one">Apply to %d app</item>
+        <item quantity="other">Apply to %d apps</item>
+    </plurals>
+    <string name="app_detail_bulk_apply_confirm">Apply</string>
+    <string name="app_detail_these_apps">these apps</string>
+    <string name="app_detail_bulk_overrides_note">To change setting overrides of single apps, open each app after applying.</string>
+    <plurals name="app_detail_bulk_review_new">
+        <item quantity="one">%d app will be restricted with this setup.</item>
+        <item quantity="other">%d apps will be restricted with this setup.</item>
+    </plurals>
+    <plurals name="app_detail_bulk_review_existing">
+        <item quantity="one">%d app is already restricted.</item>
+        <item quantity="other">%d apps are already restricted.</item>
+    </plurals>
+    <plurals name="app_detail_bulk_review_linked">
+        <item quantity="one">%d of them uses a profile and is unlinked from it if its setup changes.</item>
+        <item quantity="other">%d of them use a profile and are unlinked from it if their setups change.</item>
+    </plurals>
+    <string name="app_detail_bulk_review_undo">You can undo this right after.</string>
+    <string name="app_detail_bulk_merge">Add to their setup</string>
+    <string name="app_detail_bulk_merge_description">Keeps their lists and apps and adds the ones chosen here. Lists for the other mode are skipped.</string>
+    <string name="app_detail_bulk_replace">Replace their setup</string>
+    <string name="app_detail_bulk_replace_description">Each app gets exactly the setup chosen here.</string>
+    <string name="app_detail_bulk_discard_title">Discard these changes?</string>
+    <string name="app_detail_bulk_discard_body">Nothing has been applied yet. The selected apps keep their current setup.</string>
+    <string name="app_detail_bulk_discard">Discard</string>
+    <string name="app_detail_bulk_keep_editing">Keep editing</string>
+    <string name="app_detail_needs">Needs</string>
+    <string name="app_detail_needs_intro">Apps this app uses to work, found in its app info. It may also use apps it doesn\'t declare.</string>
+    <string name="app_detail_needs_reason_play_services">Google Play services</string>
+    <string name="app_detail_needs_reason_push">Push messaging</string>
+    <string name="app_detail_needs_reason_billing">Play billing</string>
+    <string name="app_detail_needs_reason_licensing">Play licensing</string>
+    <string name="app_detail_needs_reason_library">Shared library: %1$s</string>
+    <string name="app_detail_needs_reason_join">%1$s, %2$s</string>
+    <string name="app_detail_needs_visible">Visible</string>
+    <string name="app_detail_needs_hidden">Hidden from this app</string>
+    <string name="app_detail_needs_open">Open %1$s</string>
+    <plurals name="app_detail_needs_show_all">
+        <item quantity="one">Show all (%d)</item>
+        <item quantity="other">Show all (%d)</item>
+    </plurals>
+    <string name="app_detail_needs_show_less">Show less</string>
+    <plurals name="app_detail_needs_warning_title">
+        <item quantity="one">This app needs %d hidden app to work properly</item>
+        <item quantity="other">This app needs %d hidden apps to work properly</item>
+    </plurals>
+    <string name="app_detail_needs_warning_body">Its setup hides apps it uses. It may crash or stop working until they are shown.</string>
+    <string name="app_detail_needs_always_show">Always show them</string>
+    <plurals name="app_detail_needs_preview_line">
+        <item quantity="one">Includes %d app this app needs</item>
+        <item quantity="other">Includes %d apps this app needs</item>
+    </plurals>
+    <plurals name="app_detail_msg_needs_shown">
+        <item quantity="one">%d app added to Always show</item>
+        <item quantity="other">%d apps added to Always show</item>
+    </plurals>
+    <plurals name="app_detail_used_by">
+        <item quantity="one">Used by %d app</item>
+        <item quantity="other">Used by %d apps</item>
+    </plurals>
+    <string name="app_detail_used_by_summary">Apps that need this app to work</string>
+    <string name="app_detail_used_by_title">Apps that need %1$s</string>
+    <string name="app_detail_used_by_close">Close</string>
+    <!-- /Redesign: app detail -->
+
+    <!-- Redesign: library -->
+    <string name="library_separator">" · "</string>
+    <string name="library_section_profiles">Profiles</string>
+    <string name="library_section_lists">Your lists</string>
+    <string name="library_section_smart_lists">Smart lists</string>
+    <string name="library_section_overrides">Setting overrides</string>
+    <string name="library_coming_soon">Coming soon</string>
+    <string name="library_more_options">More options</string>
+    <string name="library_open">Open %1$s</string>
+    <string name="library_open_app">Open settings for %1$s</string>
+    <string name="library_type">Type</string>
+    <string name="library_type_hide">Hide list</string>
+    <string name="library_type_allow">Allow list</string>
+    <string name="library_type_fixed">The type can\'t be changed after creation.</string>
+    <string name="library_hide_explanation">Apps in a hide list are hidden from the restricted apps that use it. Works with “Hide selected apps”.</string>
+    <string name="library_allow_explanation">Apps in an allow list stay visible to the restricted apps that use it. Works with “Show only allowed apps”.</string>
+    <plurals name="library_count_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="library_count_profiles">
+        <item quantity="one">%d profile</item>
+        <item quantity="other">%d profiles</item>
+    </plurals>
+    <plurals name="library_used_by_apps">
+        <item quantity="one">used by %d app</item>
+        <item quantity="other">used by %d apps</item>
+    </plurals>
+    <plurals name="library_in_profiles">
+        <item quantity="one">in %d profile</item>
+        <item quantity="other">in %d profiles</item>
+    </plurals>
+    <string name="library_in_defaults">in Defaults for new apps</string>
+    <string name="library_not_used">not used yet</string>
+    <string name="library_lists_empty_title">No lists yet</string>
+    <string name="library_lists_empty_body">A list is a named group of apps, like “Banking apps”. Use it in many restricted apps and edit it in one place.</string>
+    <string name="library_new">New</string>
+    <string name="library_new_description">Create a list or a profile</string>
+    <string name="library_new_list">New list</string>
+    <string name="library_new_profile">New profile</string>
+    <string name="library_smart_list">Smart list</string>
+    <string name="library_smart_auto">Auto-detected</string>
+    <plurals name="library_smart_detected">
+        <item quantity="one">Auto-detected · %d app</item>
+        <item quantity="other">Auto-detected · %d apps</item>
+    </plurals>
+    <string name="library_smart_unavailable_short">Auto-detected · count unavailable while protection is off</string>
+    <string name="library_refresh_detection">Refresh detection</string>
+    <string name="library_refresh_detection_running">Detecting apps…</string>
+    <string name="library_refresh_detection_done">Smart lists refreshed</string>
+    <string name="library_never_include">Never include in smart lists…</string>
+    <string name="library_never_include_title">Never include in smart lists</string>
+    <plurals name="library_never_include_saved">
+        <item quantity="one">%d app is never included in smart lists</item>
+        <item quantity="other">%d apps are never included in smart lists</item>
+    </plurals>
+    <string name="library_name">Name</string>
+    <string name="library_new_list_needs_apps">The list is saved once you choose at least one app, because empty lists are removed automatically.</string>
+    <string name="library_new_list_no_apps">Choose at least one app to create “%1$s”.</string>
+    <string name="library_choose_apps">Choose apps</string>
+    <string name="library_create">Create</string>
+    <string name="library_cancel">Cancel</string>
+    <string name="library_save">Save</string>
+    <string name="library_picker_members_title">Apps in “%1$s”</string>
+    <string name="library_picker_users_title">Apps that use “%1$s”</string>
+    <string name="library_list_created">List “%1$s” created</string>
+    <string name="library_rename_description">Rename list</string>
+    <string name="library_renamed">Renamed to “%1$s”</string>
+    <string name="library_segment_members">Apps in this list (%1$d)</string>
+    <string name="library_segment_users">Used by (%1$d)</string>
+    <string name="library_edit">Edit</string>
+    <string name="library_edit_members_description">Edit apps in this list</string>
+    <string name="library_edit_users_description">Edit apps that use this list</string>
+    <string name="library_members_hide_explanation">These apps are hidden from every restricted app that uses this list.</string>
+    <string name="library_members_allow_explanation">These apps stay visible to every restricted app that uses this list.</string>
+    <string name="library_users_hide_explanation">Restricted apps set to “Hide selected apps” can use this list.</string>
+    <string name="library_users_allow_explanation">Restricted apps set to “Show only allowed apps” can use this list.</string>
+    <string name="library_users_empty">No app uses this list yet.</string>
+    <string name="library_also_used_by">Also used by</string>
+    <string name="library_profile">Profile</string>
+    <string name="library_defaults_use_list">Uses this list</string>
+    <string name="library_not_installed">Not installed</string>
+    <string name="library_not_installed_with">Not installed · %1$s</string>
+    <string name="library_hint_will_be_restricted">Will be restricted</string>
+    <string name="library_hint_will_be_unlinked">Will be unlinked from “%1$s”</string>
+    <string name="library_disabled_other_mode_hide">Set to “Show only allowed apps”, so it can\'t use a hide list</string>
+    <string name="library_disabled_other_mode_allow">Set to “Hide selected apps”, so it can\'t use an allow list</string>
+    <plurals name="library_members_saved">
+        <item quantity="one">“%2$s” now has %1$d app</item>
+        <item quantity="other">“%2$s” now has %1$d apps</item>
+    </plurals>
+    <plurals name="library_users_saved">
+        <item quantity="one">%1$d app now uses “%2$s”</item>
+        <item quantity="other">%1$d apps now use “%2$s”</item>
+    </plurals>
+    <plurals name="library_users_created">
+        <item quantity="one">%d app restricted</item>
+        <item quantity="other">%d apps restricted</item>
+    </plurals>
+    <plurals name="library_users_incompatible">
+        <item quantity="one">%d app skipped because it uses the other mode</item>
+        <item quantity="other">%d apps skipped because they use the other mode</item>
+    </plurals>
+    <string name="library_empty_members_title">Remove every app?</string>
+    <string name="library_empty_members_body">A list needs at least one app. Delete “%1$s” instead?</string>
+    <string name="library_delete_list">Delete list</string>
+    <string name="library_keep_list">Keep list</string>
+    <string name="library_duplicate">Duplicate</string>
+    <string name="library_duplicate_title">Duplicate list</string>
+    <string name="library_copy_name">%1$s (copy)</string>
+    <string name="library_copy_name_numbered">%1$s (copy %2$d)</string>
+    <string name="library_duplicated">Copy “%1$s” created</string>
+    <string name="library_compare">Compare with…</string>
+    <string name="library_compare_choose">Compare “%1$s” with</string>
+    <string name="library_compare_no_lists">There are no other lists to compare with.</string>
+    <string name="library_compare_title">“%1$s” and “%2$s”</string>
+    <string name="library_compare_only_in">Only in “%1$s” (%2$d)</string>
+    <string name="library_compare_in_both">In both (%1$d)</string>
+    <string name="library_compare_none">None</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_delete_title">Delete “%1$s”?</string>
+    <string name="library_delete_consequence">It will be removed from %1$s. They keep the rest of their setup.</string>
+    <string name="library_deleted">List “%1$s” deleted</string>
+    <string name="library_deleted_title">“%1$s” was deleted</string>
+    <string name="library_deleted_body">Tap Undo to bring it back.</string>
+    <string name="library_missing_title">This list no longer exists</string>
+    <string name="library_missing_body">It may have been deleted or renamed.</string>
+    <string name="library_go_back">Go back</string>
+    <string name="library_smart_explanation">Apps detected automatically on this device. Turn an app off to never include it in any smart list.</string>
+    <string name="library_smart_loading">Loading detected apps</string>
+    <string name="library_smart_included">Included</string>
+    <string name="library_smart_never_included">Never included in smart lists</string>
+    <string name="library_smart_include_description">Include %1$s in smart lists</string>
+    <string name="library_smart_include_saved">%1$s is included in smart lists again</string>
+    <string name="library_smart_exclude_saved">%1$s is never included in smart lists</string>
+    <string name="library_smart_unavailable_title">Detection unavailable</string>
+    <string name="library_smart_unavailable_body">Smart lists are detected by the protection service. Activate the module to see the apps in this list.</string>
+    <string name="library_smart_empty_title">No apps detected</string>
+    <string name="library_smart_empty_body">No installed app matches this smart list. Try Refresh detection after installing apps.</string>
+    <string name="library_pane_empty_title">Select an item</string>
+    <string name="library_pane_empty_body">Open a list, smart list, profile or setting overrides to see it here.</string>
+    <string name="library_search_label">Search apps</string>
+    <string name="library_search_placeholder">Name or package</string>
+    <string name="library_clear_search">Clear search</string>
+    <string name="library_filter_system">System</string>
+    <string name="library_smart_not_installed_section">Not installed (%1$d)</string>
+    <string name="library_smart_no_match_title">No matching apps</string>
+    <string name="library_smart_no_match_body">Try another name or package.</string>
+    <string name="library_smart_no_match_system_body">Matching system apps are hidden. Turn on System to see them.</string>
+    <plurals name="library_smart_system_hidden">
+        <item quantity="one">%d system app is hidden. Turn on System to see it.</item>
+        <item quantity="other">%d system apps are hidden. Turn on System to see them.</item>
+    </plurals>
+    <string name="library_help">Help about lists</string>
+    <string name="library_help_title">Lists, smart lists and profiles</string>
+    <string name="library_help_intro">Lists decide which apps a restricted app can see. Each restricted app uses lists of the type that matches its mode.</string>
+    <string name="library_help_hide_body">The apps you choose are hidden from every restricted app that uses the list; everything else stays visible. Works with “Hide selected apps”, the recommended mode.</string>
+    <string name="library_help_allow_body">Only the apps you choose stay visible to restricted apps that use the list; other apps are hidden. Works with “Show only allowed apps”. A list\'s type can\'t be changed after creation.</string>
+    <string name="library_help_smart_body">Groups of apps detected automatically, like root apps. Their apps are hidden from the restricted apps that use them, in either mode. Turn off an app in a smart list to never include it.</string>
+    <string name="library_help_profiles_body">A profile is a setup you can reuse across apps: the mode, lists, smart lists and setting overrides. Apps linked to a profile change together when you edit it; changing a linked app\'s own settings unlinks it.</string>
+    <string name="library_help_close">Got it</string>
+    <!-- /Redesign: library -->
+
+    <!-- Redesign: setting overrides -->
+    <string name="overrides_new_set">New set</string>
+    <string name="overrides_library_empty">A shared set gives several apps the same setting overrides. Edit it once and every app that uses it follows.</string>
+    <plurals name="overrides_count_settings">
+        <item quantity="one">%d setting</item>
+        <item quantity="other">%d settings</item>
+    </plurals>
+    <string name="overrides_builtin">Built-in</string>
+    <string name="overrides_shared_set">Shared set</string>
+    <string name="overrides_db_global">Global</string>
+    <string name="overrides_db_secure">Secure</string>
+    <string name="overrides_db_system">System</string>
+    <string name="overrides_db_label">Settings table</string>
+    <string name="overrides_db_required">Choose the table that stores this setting.</string>
+    <string name="overrides_key">Setting name</string>
+    <string name="overrides_key_blank">Enter a setting name.</string>
+    <string name="overrides_key_duplicate">This setting is already overridden here. Edit that entry instead.</string>
+    <string name="overrides_value">Value</string>
+    <string name="overrides_value_empty_hint">Leave empty to report an empty value.</string>
+    <string name="overrides_not_set">Not set</string>
+    <string name="overrides_not_set_switch">Report as not set</string>
+    <string name="overrides_not_set_summary">Apps see this setting as missing instead of a value.</string>
+    <string name="overrides_value_empty">Empty value</string>
+    <string name="overrides_value_dynamic">Chosen automatically on the device</string>
+    <string name="overrides_item_description">%1$s, %2$s, %3$s</string>
+    <string name="overrides_edit_item_label">Edit %1$s</string>
+    <string name="overrides_editor_add_title">Add setting override</string>
+    <string name="overrides_editor_edit_title">Edit setting override</string>
+    <string name="overrides_suggestions_choose_db">Choose a table to see the setting names on this device.</string>
+    <string name="overrides_suggestions_loading">Loading setting names…</string>
+    <string name="overrides_suggestions_unavailable">Setting name suggestions appear while protection is running.</string>
+    <string name="overrides_use_suggestion">Use %1$s</string>
+    <string name="overrides_browse_all">Browse all (%1$d)</string>
+    <string name="overrides_browse_title">%1$s settings (%2$d)</string>
+    <string name="overrides_delete_item">Remove</string>
+    <string name="overrides_add">Add</string>
+    <string name="overrides_add_description">Add a setting override</string>
+    <string name="overrides_add_custom">Custom setting…</string>
+    <string name="overrides_add_random_id">Random Android ID</string>
+    <string name="overrides_add_keyboard">Default keyboard…</string>
+    <string name="overrides_keyboard_title">Choose a keyboard</string>
+    <string name="overrides_keyboard_none">No keyboards found.</string>
+    <string name="overrides_item_saved">“%1$s” saved</string>
+    <string name="overrides_item_removed">“%1$s” removed</string>
+    <string name="overrides_rename_description">Rename set</string>
+    <string name="overrides_segment_items">Settings (%1$d)</string>
+    <string name="overrides_items_explanation">Apps that use this set see these values for the listed settings.</string>
+    <string name="overrides_users_explanation">Restricted apps in either mode can use this set.</string>
+    <string name="overrides_edit_users_description">Edit apps that use this set</string>
+    <string name="overrides_users_empty">No app uses this set yet.</string>
+    <string name="overrides_defaults_use_set">Uses this set</string>
+    <string name="overrides_last_item_title">Remove the last setting?</string>
+    <string name="overrides_last_item_body">A set needs at least one setting. Delete “%1$s” instead?</string>
+    <string name="overrides_delete_set">Delete set</string>
+    <string name="overrides_keep_set">Keep set</string>
+    <string name="overrides_set_created">Set “%1$s” created</string>
+    <string name="overrides_set_deleted">Set “%1$s” deleted</string>
+    <string name="overrides_duplicate_title">Duplicate set</string>
+    <string name="overrides_missing_title">This set no longer exists</string>
+    <string name="overrides_set_missing_short">No longer exists</string>
+    <string name="overrides_new_explanation">The set is saved once it has at least one setting, because empty sets are removed automatically.</string>
+    <string name="overrides_new_empty">No settings yet. Use Add to choose the first one.</string>
+    <string name="overrides_new_needs_item">Add at least one setting to create “%1$s”.</string>
+    <string name="overrides_discard_title">Discard the new set?</string>
+    <string name="overrides_discard_body">Its settings haven\'t been saved yet.</string>
+    <string name="overrides_discard">Discard</string>
+    <string name="overrides_keep_editing">Keep editing</string>
+    <string name="overrides_builtin_explanation">Maintained by the app and updated with it, so its settings can\'t be edited. Add your own in a shared set or in an app\'s setting overrides.</string>
+    <string name="overrides_builtin_users_explanation">Choose built-in sets in each app\'s Advanced section.</string>
+    <string name="overrides_app_explanation">These overrides apply only to %1$s and take priority over shared and built-in sets.</string>
+    <string name="overrides_app_linked">%1$s uses the profile “%2$s”. Changing these overrides unlinks it and keeps its other values.</string>
+    <string name="overrides_app_section">For this app (%1$d)</string>
+    <string name="overrides_app_empty">No overrides for this app yet.</string>
+    <string name="overrides_app_also_applied">Also applied</string>
+    <string name="overrides_app_no_sets">No shared or built-in sets are applied.</string>
+    <string name="overrides_app_sets_hint">Choose shared and built-in sets in the app\'s Advanced section.</string>
+    <string name="overrides_app_not_restricted_title">This app isn\'t restricted</string>
+    <string name="overrides_app_not_restricted_body">Turn on Restrict this app to add setting overrides.</string>
+    <string name="overrides_defaults_explanation">New apps start with these overrides when you restrict them. Apps already restricted keep their own.</string>
+    <string name="overrides_defaults_linked">Defaults for new apps use the profile “%1$s”. Changing these overrides unlinks them and keeps their other values.</string>
+    <string name="overrides_defaults_section">For new apps (%1$d)</string>
+    <string name="overrides_defaults_empty">No overrides for new apps yet.</string>
+    <string name="overrides_defaults_sets_hint">Choose shared and built-in sets in the Advanced section of Defaults for new apps.</string>
+    <string name="overrides_defaults_off_title">Defaults for new apps are off</string>
+    <string name="overrides_defaults_off_body">Turn on Defaults for new apps to add setting overrides for them.</string>
+    <string name="overrides_profile_explanation">Every app using the profile “%1$s” gets these overrides.</string>
+    <plurals name="overrides_profile_linked_apps">
+        <item quantity="one">Changes are applied to %d app using this profile right away.</item>
+        <item quantity="other">Changes are applied to %d apps using this profile right away.</item>
+    </plurals>
+    <string name="overrides_profile_section">In this profile (%1$d)</string>
+    <string name="overrides_profile_empty">No overrides in this profile yet.</string>
+    <string name="overrides_profile_sets_hint">Choose shared and built-in sets in the profile\'s Advanced section.</string>
+    <string name="overrides_profile_missing_title">This profile no longer exists</string>
+    <string name="overrides_profile_subtitle">Profile “%1$s”</string>
+    <!-- /Redesign: setting overrides -->
+
+    <!-- Redesign: profiles -->
+    <string name="profiles_subtitle">Profile</string>
+    <string name="profiles_mode_hide_short">Hide</string>
+    <string name="profiles_mode_show_only_short">Show only</string>
+    <string name="profiles_mode_hide">Hide selected apps</string>
+    <string name="profiles_mode_show_only">Show only allowed apps</string>
+    <plurals name="profiles_count_lists">
+        <item quantity="one">%d list</item>
+        <item quantity="other">%d lists</item>
+    </plurals>
+    <plurals name="profiles_count_smart_lists">
+        <item quantity="one">%d smart list</item>
+        <item quantity="other">%d smart lists</item>
+    </plurals>
+    <plurals name="profiles_count_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="profiles_count_individual_apps">
+        <item quantity="one">%d individual app</item>
+        <item quantity="other">%d individual apps</item>
+    </plurals>
+    <plurals name="profiles_count_setting_overrides">
+        <item quantity="one">%d setting override</item>
+        <item quantity="other">%d setting overrides</item>
+    </plurals>
+    <plurals name="profiles_count_advanced">
+        <item quantity="one">%d advanced option changed</item>
+        <item quantity="other">%d advanced options changed</item>
+    </plurals>
+    <string name="profiles_nothing_hidden">nothing hidden yet</string>
+    <string name="profiles_nothing_allowed">nothing allowed yet</string>
+    <plurals name="profiles_used_by">
+        <item quantity="one">Used by %d app</item>
+        <item quantity="other">Used by %d apps</item>
+    </plurals>
+    <string name="profiles_used_by_defaults">Defaults for new apps</string>
+    <string name="profiles_not_used">Not used yet</string>
+    <plurals name="profiles_out_of_sync_warning">
+        <item quantity="one">%d app out of sync</item>
+        <item quantity="other">%d apps out of sync</item>
+    </plurals>
+    <string name="profiles_line_mode">Mode</string>
+    <string name="profiles_line_hides">Hides</string>
+    <string name="profiles_line_always_shows">Always shows</string>
+    <string name="profiles_line_allows">Allows</string>
+    <string name="profiles_line_also_hides">Also hides</string>
+    <string name="profiles_line_format">%1$s: %2$s</string>
+    <string name="profiles_summary_empty_hide">Nothing is hidden yet. Use Edit settings to choose lists and apps.</string>
+    <string name="profiles_summary_empty_allow">Nothing is allowed yet. Use Edit settings to choose lists and apps.</string>
+
+    <string name="profiles_empty">Profiles are reusable setups: give several apps the same settings and change them in one place.</string>
+    <string name="profiles_new_profile">New profile</string>
+    <string name="profiles_open">Open %1$s</string>
+    <plurals name="profiles_suggestion_title">
+        <item quantity="one">%d app shares the same setup</item>
+        <item quantity="other">%d apps share the same setup</item>
+    </plurals>
+    <string name="profiles_suggestion_body">Create a profile from it to change them all in one place?</string>
+    <string name="profiles_suggestion_setup">Setup: %1$s</string>
+    <string name="profiles_suggestion_create">Create profile</string>
+    <string name="profiles_suggestion_dismiss">Not now</string>
+    <string name="profiles_suggestion_name_title">Name the profile</string>
+    <string name="profiles_suggestion_default_name">Setup %1$d</string>
+    <plurals name="profiles_suggestion_created">
+        <item quantity="one">Profile “%2$s” created and used by %1$d app</item>
+        <item quantity="other">Profile “%2$s” created and used by %1$d apps</item>
+    </plurals>
+
+    <string name="profiles_rename_description">Rename profile</string>
+    <string name="profiles_renamed">Renamed to “%1$s”</string>
+    <string name="profiles_what_it_does">What it does</string>
+    <string name="profiles_edit_settings">Edit settings</string>
+    <string name="profiles_created_hint">Next, choose what this profile hides or allows.</string>
+    <string name="profiles_section_used_by">Used by (%1$d)</string>
+    <string name="profiles_edit">Edit</string>
+    <string name="profiles_users_explanation">Apps that use this profile get its settings. Editing the profile updates all of them.</string>
+    <string name="profiles_users_empty">No app uses this profile yet.</string>
+    <string name="profiles_picker_users_title">Apps that use “%1$s”</string>
+    <string name="profiles_hint_will_be_restricted">Will be restricted</string>
+    <string name="profiles_hint_will_be_replaced">Its current setup will be replaced</string>
+    <string name="profiles_hint_switches_profile">Will switch from “%1$s”</string>
+    <string name="profiles_hint_will_be_unlinked">Keeps its settings, unlinked</string>
+    <string name="profiles_replace_title">Replace current setups?</string>
+    <plurals name="profiles_replace_body">
+        <item quantity="one">The current setup of %1$d app will be replaced by “%2$s”. You can undo this.</item>
+        <item quantity="other">The current setups of %1$d apps will be replaced by “%2$s”. You can undo this.</item>
+    </plurals>
+    <string name="profiles_replace_confirm">Replace</string>
+    <string name="profiles_cancel">Cancel</string>
+    <plurals name="profiles_users_saved">
+        <item quantity="one">“%2$s” is used by %1$d app</item>
+        <item quantity="other">“%2$s” is used by %1$d apps</item>
+    </plurals>
+    <plurals name="profiles_users_created">
+        <item quantity="one">%d newly restricted</item>
+        <item quantity="other">%d newly restricted</item>
+    </plurals>
+    <plurals name="profiles_users_unlinked">
+        <item quantity="one">%d unlinked, settings kept</item>
+        <item quantity="other">%d unlinked, settings kept</item>
+    </plurals>
+    <string name="profiles_defaults_title">Use for new apps</string>
+    <string name="profiles_defaults_on">New apps get this profile when they are installed</string>
+    <string name="profiles_defaults_off_none">Defaults for new apps don’t use a profile</string>
+    <string name="profiles_defaults_off_other">Defaults for new apps use “%1$s”</string>
+    <string name="profiles_defaults_off_missing">New apps currently aren’t restricted automatically</string>
+    <string name="profiles_defaults_linked_saved">New apps will use “%1$s”</string>
+    <string name="profiles_defaults_unlinked_saved">Defaults for new apps no longer use “%1$s”</string>
+    <string name="profiles_section_out_of_sync">Out of sync (%1$d)</string>
+    <string name="profiles_out_of_sync_explanation">These apps use this profile but their settings differ, for example after a restore. Re-apply the profile, or unlink an app to keep its own settings.</string>
+    <string name="profiles_reapply">Re-apply</string>
+    <string name="profiles_reapply_all">Re-apply to all</string>
+    <string name="profiles_reapply_description">Re-apply “%1$s” to %2$s</string>
+    <string name="profiles_detach">Unlink</string>
+    <string name="profiles_detach_description">Unlink %1$s from “%2$s” and keep its settings</string>
+    <string name="profiles_reapplied">“%1$s” re-applied to %2$s</string>
+    <plurals name="profiles_reapplied_all">
+        <item quantity="one">“%2$s” re-applied to %1$d app</item>
+        <item quantity="other">“%2$s” re-applied to %1$d apps</item>
+    </plurals>
+    <string name="profiles_detached">%1$s no longer uses “%2$s”</string>
+    <string name="profiles_duplicate">Duplicate</string>
+    <string name="profiles_duplicate_title">Duplicate profile</string>
+    <string name="profiles_copy_name">%1$s (copy)</string>
+    <string name="profiles_copy_name_numbered">%1$s (copy %2$d)</string>
+    <string name="profiles_duplicated">Copy “%1$s” created</string>
+    <string name="profiles_delete">Delete</string>
+    <string name="profiles_delete_title">Delete “%1$s”?</string>
+    <plurals name="profiles_delete_consequence">
+        <item quantity="one">%d app keeps its current settings and is unlinked.</item>
+        <item quantity="other">%d apps keep their current settings and are unlinked.</item>
+    </plurals>
+    <string name="profiles_delete_consequence_defaults">Defaults for new apps keep their settings and are unlinked.</string>
+    <string name="profiles_delete_unused">No app uses this profile.</string>
+    <string name="profiles_deleted">Profile “%1$s” deleted</string>
+    <string name="profiles_deleted_title">“%1$s” was deleted</string>
+    <string name="profiles_deleted_body">Tap Undo to bring it back.</string>
+    <string name="profiles_missing_title">This profile no longer exists</string>
+    <string name="profiles_missing_body">It may have been deleted or renamed.</string>
+    <string name="profiles_go_back">Go back</string>
+
+    <string name="profiles_new_intro">A profile is a reusable setup. Apps that use it get the same settings, and you change them in one place.</string>
+    <string name="profiles_start_title">Start from</string>
+    <string name="profiles_start_empty">Start empty</string>
+    <string name="profiles_start_empty_summary">Hide selected apps, nothing chosen yet</string>
+    <string name="profiles_start_app">Copy from an app…</string>
+    <string name="profiles_start_app_summary">Use the setup of a restricted app</string>
+    <string name="profiles_start_app_none">No app is restricted yet</string>
+    <string name="profiles_start_app_choose">Choose app</string>
+    <string name="profiles_start_app_change">Change app</string>
+    <string name="profiles_link_source">Link %1$s to this profile</string>
+    <string name="profiles_link_source_summary">It keeps its setup and gets future changes of the profile.</string>
+    <string name="profiles_start_defaults">Copy from Defaults for new apps</string>
+    <string name="profiles_start_defaults_summary">Use the setup new apps get</string>
+    <string name="profiles_create">Create profile</string>
+    <string name="profiles_created">Profile “%1$s” created</string>
+    <string name="profiles_created_linked">Profile “%1$s” created and used by %2$s</string>
+    <string name="profiles_choose_app_title">Copy setup from</string>
+    <string name="profiles_search">Search restricted apps</string>
+    <string name="profiles_choose_app_empty">No matching restricted app</string>
+    <string name="profiles_choose_app_description">Copy setup from %1$s</string>
+    <string name="profiles_uses_profile">Uses “%1$s”</string>
+    <!-- /Redesign: profiles -->
+
+    <!-- Redesign: overview -->
+    <string name="overview_help">Help</string>
+    <string name="overview_how_to_use">How to use</string>
+    <string name="overview_open_wiki">Open the wiki</string>
+    <string name="overview_loading">Checking protection status</string>
+    <string name="overview_status_active_title">Active</string>
+    <plurals name="overview_status_protecting">
+        <item quantity="one">Protecting %d app</item>
+        <item quantity="other">Protecting %d apps</item>
+    </plurals>
+    <string name="overview_status_versions">Module %1$s · service %2$d</string>
+    <string name="overview_status_starting_title">Starting up</string>
+    <string name="overview_status_starting_body">The module is still attaching to the system.</string>
+    <string name="overview_status_version_mismatch_title">App and module versions differ</string>
+    <string name="overview_status_version_mismatch_body">Module %1$s · app %2$s. Update the module so they match. Your changes are still saved.</string>
+    <string name="overview_status_config_mismatch_title">App and module don\'t match</string>
+    <string name="overview_status_config_mismatch_body">The app and the module use different configuration formats (module: %1$d, app: %2$d), so changes can\'t be saved until both come from the same release.</string>
+    <string name="overview_status_not_running_title">HMA-OSS isn\'t active</string>
+    <string name="overview_status_not_running_body">Your settings are saved but not applied. Enable the module in your root manager, then reboot.</string>
+    <string name="overview_status_limited_title">Protection is limited</string>
+    <string name="overview_status_limited_body">HMA-OSS found a conflicting module and limited its functionality. Changes can\'t be saved until it\'s fixed.</string>
+    <string name="overview_status_crashed_title">The module crashed</string>
+    <string name="overview_status_crashed_body">The module started but couldn\'t attach, so nothing is hidden and changes can\'t be saved. Reboot the device and check the logs if it happens again.</string>
+    <string name="overview_action_how_to_activate">How to activate</string>
+    <string name="overview_action_fix_issues">Fix issues</string>
+    <string name="overview_action_view_logs">View logs</string>
+    <string name="overview_action_update_module">Update module</string>
+    <string name="overview_action_get_release">Get the latest release</string>
+    <string name="overview_count_restricted">Restricted apps</string>
+    <string name="overview_count_filtered">Filtered since boot</string>
+    <string name="overview_count_most_active">Most active: %1$s</string>
+    <plurals name="overview_count_most_active_queries">
+        <item quantity="one">%s query filtered</item>
+        <item quantity="other">%s queries filtered</item>
+    </plurals>
+    <string name="overview_open_apps">Open Apps</string>
+    <string name="overview_open_app">Open %1$s</string>
+    <string name="overview_first_run_title">Restrict your first app</string>
+    <string name="overview_first_run_body">Pick an app that shouldn\'t see what else is installed, such as a banking app. HMA-OSS hides other apps from it.</string>
+    <string name="overview_first_run_action">Choose an app</string>
+    <string name="overview_quick_actions">Quick actions</string>
+    <string name="overview_quick_restrict">Restrict an app</string>
+    <string name="overview_quick_new_list">New list</string>
+    <string name="overview_quick_new_profile">New profile</string>
+    <string name="overview_attention">Needs attention</string>
+    <plurals name="overview_attention_uninstalled_title">
+        <item quantity="one">%d restricted app is uninstalled</item>
+        <item quantity="other">%d restricted apps are uninstalled</item>
+    </plurals>
+    <plurals name="overview_attention_uninstalled_body">
+        <item quantity="one">Clean up removes the settings kept for it. You can undo this right after.</item>
+        <item quantity="other">Clean up removes the settings kept for them. You can undo this right after.</item>
+    </plurals>
+    <string name="overview_attention_clean_up">Clean up</string>
+    <plurals name="overview_cleanup_done">
+        <item quantity="one">Removed settings of %d uninstalled app</item>
+        <item quantity="other">Removed settings of %d uninstalled apps</item>
+    </plurals>
+    <plurals name="overview_attention_out_of_sync_title">
+        <item quantity="one">%1$d app differs from profile “%2$s”</item>
+        <item quantity="other">%1$d apps differ from profile “%2$s”</item>
+    </plurals>
+    <string name="overview_attention_out_of_sync_body">Changes to the profile don\'t reach those apps until you apply it to them again or unlink them.</string>
+    <string name="overview_attention_open_profile">Open profile</string>
+    <string name="overview_attention_update_title">Version %1$s is available</string>
+    <string name="overview_attention_update_body">You\'re using %1$s. Updating keeps your settings.</string>
+    <string name="overview_attention_view">View</string>
+    <string name="overview_attention_conflict_title">%1$s is installed</string>
+    <string name="overview_attention_conflict_body">Protection stays limited while it\'s installed. Migrate its settings to HMA-OSS and uninstall it, then reboot.</string>
+    <string name="overview_fix_issues_intro">These modules conflict with HMA-OSS, so protection is limited. Migrate their settings to HMA-OSS or only uninstall them, then reboot.</string>
+    <string name="overview_fix_issues_row_summary">Migrate data or uninstall</string>
+    <string name="overview_fix_issues_loading">Looking for conflicting modules</string>
+    <string name="overview_fix_issues_empty_title">No conflicting modules found</string>
+    <string name="overview_fix_issues_empty_body">If protection is still limited, reboot the device.</string>
+    <!-- /Redesign: overview -->
+
+    <!-- Redesign: activity -->
+    <string name="activity_segment_statistics">Statistics</string>
+    <string name="activity_segment_logs">Logs</string>
+    <string name="activity_refresh">Refresh</string>
+    <string name="activity_more_options">More options</string>
+    <string name="activity_refreshing">Refreshing</string>
+    <string name="activity_loading">Loading</string>
+    <string name="activity_cancel">Cancel</string>
+    <string name="activity_stats_total_title">Filtered queries</string>
+    <plurals name="activity_stats_total_apps">
+        <item quantity="one">Across %d restricted app</item>
+        <item quantity="other">Across %d restricted apps</item>
+    </plurals>
+    <plurals name="activity_stats_app_total">
+        <item quantity="one">%s query filtered</item>
+        <item quantity="other">%s queries filtered</item>
+    </plurals>
+    <string name="activity_stats_category_apps">App lookups %s</string>
+    <string name="activity_stats_category_launches">Launches %s</string>
+    <string name="activity_stats_category_settings">Settings %s</string>
+    <string name="activity_stats_category_installer">Install source %s</string>
+    <string name="activity_stats_category_other">Other %s</string>
+    <string name="activity_stats_open_app">Open settings for %s</string>
+    <string name="activity_stats_help">What the numbers mean</string>
+    <string name="activity_stats_reset">Reset statistics</string>
+    <string name="activity_stats_reset_title">Reset statistics?</string>
+    <string name="activity_stats_reset_consequence">Every filtered-query count goes back to zero. This can\'t be undone.</string>
+    <string name="activity_stats_reset_confirm">Reset</string>
+    <string name="activity_stats_reset_done">Statistics reset</string>
+    <string name="activity_stats_read_failed">The statistics couldn\'t be read. Try refreshing.</string>
+    <string name="activity_stats_empty_title">Nothing filtered yet</string>
+    <string name="activity_stats_empty_body">Counts appear here when restricted apps look for hidden apps or settings.</string>
+    <string name="activity_stats_unavailable_title">Statistics unavailable</string>
+    <string name="activity_stats_unavailable_body">The protection service isn\'t running or doesn\'t report statistics. Activate the module, reboot, then refresh.</string>
+    <string name="activity_logs_search_label">Search logs</string>
+    <string name="activity_logs_search_placeholder">Message or tag</string>
+    <string name="activity_logs_clear_search">Clear search</string>
+    <string name="activity_logs_min_level">Minimum level</string>
+    <string name="activity_logs_oldest_first">Oldest first</string>
+    <string name="activity_log_level_verbose">Verbose</string>
+    <string name="activity_log_level_debug">Debug</string>
+    <string name="activity_log_level_info">Info</string>
+    <string name="activity_log_level_warn">Warning</string>
+    <string name="activity_log_level_error">Error</string>
+    <string name="activity_log_level_unknown">Unknown (%s)</string>
+    <string name="activity_logs_shown_count">Showing %1$d of %2$d</string>
+    <string name="activity_logs_show_more">Show more</string>
+    <string name="activity_logs_show_less">Show less</string>
+    <string name="activity_logs_copy">Copy</string>
+    <string name="activity_logs_copy_description">Copy log entry</string>
+    <string name="activity_logs_copied">Log entry copied</string>
+    <string name="activity_logs_export">Export logs</string>
+    <string name="activity_logs_exported">Logs exported</string>
+    <string name="activity_logs_export_failed">The logs couldn\'t be exported.</string>
+    <string name="activity_logs_nothing_to_export">There are no logs to export.</string>
+    <string name="activity_logs_clear">Clear logs</string>
+    <string name="activity_logs_clear_title">Clear logs?</string>
+    <string name="activity_logs_clear_consequence">Deletes every log entry the module has recorded. This can\'t be undone, so export the logs first if you need them.</string>
+    <string name="activity_logs_clear_confirm">Clear</string>
+    <string name="activity_logs_cleared">Logs cleared</string>
+    <string name="activity_logs_empty_title">No log entries</string>
+    <string name="activity_logs_empty_body">The module hasn\'t recorded anything yet.</string>
+    <string name="activity_logs_no_match_title">No matching log entries</string>
+    <string name="activity_logs_no_match_body">Try a different search or a lower minimum level.</string>
+    <string name="activity_logs_show_all">Show all</string>
+    <string name="activity_logs_unavailable_title">Logs unavailable</string>
+    <string name="activity_logs_unavailable_body">The protection service isn\'t running, so its logs can\'t be read. Activate the module, reboot, then refresh.</string>
+    <!-- /Redesign: activity -->
+
+    <!-- Redesign: settings and backup -->
+    <string name="settings_v2_section_appearance">Appearance</string>
+    <string name="settings_v2_section_protection">Module &amp; protection</string>
+    <string name="settings_v2_section_maintenance">Maintenance</string>
+    <string name="settings_v2_section_updates">Updates</string>
+    <string name="settings_v2_wallpaper_alpha">Wallpaper overlay</string>
+    <string name="settings_v2_wallpaper_alpha_value">%1$d%%</string>
+    <string name="settings_v2_launcher_icon_option">Launcher icon %1$d</string>
+    <string name="settings_v2_launcher_icon_hidden">Unavailable while the icon is hidden</string>
+    <string name="settings_v2_advanced_troubleshooting">Advanced — for troubleshooting</string>
+    <plurals name="settings_v2_disabled_functions_count">
+        <item quantity="one">%d function disabled</item>
+        <item quantity="other">%d functions disabled</item>
+    </plurals>
+    <string name="settings_v2_no_functions">The module didn\'t report any functions. Make sure protection is running.</string>
+    <string name="settings_v2_backup_restore_summary">Save your setup to a file or restore it from one</string>
+    <string name="settings_v2_reload_config">Reload config from file</string>
+    <string name="settings_v2_reload_config_summary">Read the saved configuration again from the module, for example after editing the file by hand</string>
+    <string name="settings_v2_reload_config_done">Config reloaded from file</string>
+    <string name="settings_v2_requires_service">Available while protection is running</string>
+    <string name="settings_v2_reset_done">Configuration reset to defaults</string>
+    <string name="settings_v2_clear_uninstalled_done">Removed the configs of uninstalled apps</string>
+    <string name="settings_v2_installed_apps_unavailable">Installed apps couldn\'t be read, so nothing was removed.</string>
+    <string name="settings_v2_working">Working…</string>
+    <string name="settings_v2_about_summary">Version %1$s · credits and links</string>
+    <string name="settings_v2_selected">Selected</string>
+    <string name="settings_v2_not_selected">Not selected</string>
+    <string name="about_v2_role_hma_oss_developer">HMA-OSS developer</string>
+    <string name="about_v2_role_hma_oss_icon_designer">HMA-OSS alternative icon designer</string>
+    <string name="about_v2_role_hma_oss_contributor">HMA-OSS contributor</string>
+    <string name="about_v2_role_hma_developer">HMA developer</string>
+    <string name="about_v2_role_hma_collaborator">HMA collaborator</string>
+    <string name="about_v2_role_hma_icon_designer">HMA icon designer</string>
+    <string name="about_v2_role_hma_idea_provider">HMA idea provider</string>
+    <string name="about_v2_original_developers">Original HMA developers</string>
+    <string name="about_v2_license_mit">MIT License</string>
+    <string name="about_v2_license_apache">Apache-2.0 License</string>
+    <string name="about_v2_link_github" translatable="false">GitHub</string>
+    <string name="about_v2_link_telegram" translatable="false">Telegram</string>
+    <string name="about_v2_open_profile">Open the profile of %1$s</string>
+    <string name="about_v2_sponsor">Sponsor %1$s</string>
+    <string name="about_v2_show_original_developers">Show original HMA developers</string>
+    <string name="about_v2_hide_original_developers">Hide original HMA developers</string>
+    <string name="backup_v2_backup_title">Back up</string>
+    <string name="backup_v2_backup_body">Save your restricted apps, lists, setting overrides and profiles to a file.</string>
+    <string name="backup_v2_backup_action">Back up…</string>
+    <string name="backup_v2_restore_title">Restore</string>
+    <string name="backup_v2_restore_body">Open a backup file. You\'ll see what it contains before anything changes.</string>
+    <string name="backup_v2_restore_action">Choose backup file…</string>
+    <string name="backup_v2_category_apps">Restricted apps</string>
+    <string name="backup_v2_category_lists">Lists</string>
+    <string name="backup_v2_category_setting_overrides">Setting overrides</string>
+    <string name="backup_v2_category_profiles">Profiles</string>
+    <string name="backup_v2_category_settings">Global options</string>
+    <string name="backup_v2_category_settings_summary">Module options, logging, disabled functions and defaults for new apps</string>
+    <string name="backup_v2_category_settings_missing">Not included in this backup</string>
+    <plurals name="backup_v2_selected_of">
+        <item quantity="one">%1$d of %2$d selected</item>
+        <item quantity="other">%1$d of %2$d selected</item>
+    </plurals>
+    <string name="backup_v2_choose">Choose</string>
+    <string name="backup_v2_choose_description">Choose %1$s</string>
+    <string name="backup_v2_select_all">Select all</string>
+    <string name="backup_v2_select_none">Select none</string>
+    <string name="backup_v2_nothing_to_choose">Nothing to choose</string>
+    <string name="backup_v2_trim">Leave out apps that aren\'t installed</string>
+    <string name="backup_v2_trim_summary">Also removes them from lists and from Also hide / Always show</string>
+    <string name="backup_v2_saved">Backup saved</string>
+    <string name="backup_v2_kept_uninstalled">Backup saved. Installed apps couldn\'t be read, so apps that aren\'t installed were kept.</string>
+    <string name="backup_v2_preview_title">Restore this backup?</string>
+    <plurals name="backup_v2_count_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="backup_v2_count_lists">
+        <item quantity="one">%d list</item>
+        <item quantity="other">%d lists</item>
+    </plurals>
+    <plurals name="backup_v2_count_setting_overrides">
+        <item quantity="one">%d set of setting overrides</item>
+        <item quantity="other">%d sets of setting overrides</item>
+    </plurals>
+    <plurals name="backup_v2_count_profiles">
+        <item quantity="one">%d profile</item>
+        <item quantity="other">%d profiles</item>
+    </plurals>
+    <plurals name="backup_v2_count_not_installed">
+        <item quantity="one">%d app isn\'t installed on this device</item>
+        <item quantity="other">%d apps aren\'t installed on this device</item>
+    </plurals>
+    <string name="backup_v2_summary_separator">, </string>
+    <string name="backup_v2_mode_replace">Replace</string>
+    <string name="backup_v2_mode_add">Add</string>
+    <string name="backup_v2_mode_description">How to restore %1$s</string>
+    <string name="backup_v2_mode_replace_hint">Replace: your current items are removed. Add: they are kept, and items with the same name are taken from the backup.</string>
+    <string name="backup_v2_restore_settings">Restore global options</string>
+    <string name="backup_v2_restore_settings_summary">Replaces your current module options with the ones in the backup</string>
+    <string name="backup_v2_restore_confirm">Restore</string>
+    <string name="backup_v2_restored">Backup restored</string>
+    <string name="backup_v2_too_old_title">Backup version too old</string>
+    <string name="backup_v2_too_old_body">This backup is from a much older version and can\'t be restored. Backup version: %1$d. Oldest supported version: %2$d.</string>
+    <string name="backup_v2_newer_warning">This backup was made by a newer version (backup version %1$d, this app uses %2$d). Options this version doesn\'t know will be dropped.</string>
+    <!-- /Redesign: settings and backup -->
 </resources>

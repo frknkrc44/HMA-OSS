@@ -24,6 +24,10 @@ android {
         buildConfigField("String", "APP_VERSION_NAME", "\"$appVerName\"")
         buildConfigField("int", "APP_VERSION_CODE", appVerCode.toString())
     }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 kotlin {
@@ -34,4 +38,6 @@ dependencies {
     api(libs.kotlinx.serialization.json)
 
     compileOnly(projects.stub)
+
+    testImplementation(libs.junit)
 }

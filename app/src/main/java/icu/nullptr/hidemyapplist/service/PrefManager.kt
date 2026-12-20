@@ -30,8 +30,11 @@ object PrefManager {
     private const val PREF_DISABLE_UPDATE = "disable_update"
 
     private const val PREF_APP_FILTER_SHOW_SYSTEM = "app_filter_show_system"
+    private const val PREF_APP_FILTER_SHOW_USER = "app_filter_show_user"
     private const val PREF_APP_FILTER_SORT_METHOD = "app_filter_sort_method"
     private const val PREF_APP_FILTER_REVERSE_ORDER = "app_filter_reverse_order"
+    private const val PREF_APPS_TAB_FILTER = "apps_tab_filter"
+    private const val PREF_APPS_SELECTION_TIP_DISMISSED = "apps_selection_tip_dismissed"
     private const val PREF_LOG_FILTER_LEVEL = "log_filter_level"
     private const val PREF_LOG_FILTER_REVERSE_ORDER = "log_filter_reverse_order"
 
@@ -123,6 +126,11 @@ object PrefManager {
         get() = pref.getBoolean(PREF_APP_FILTER_SHOW_SYSTEM, false)
         set(value) = pref.edit { putBoolean(PREF_APP_FILTER_SHOW_SYSTEM, value) }
 
+    /** Whether redesigned app lists show user apps; together with [appFilter_showSystem] at least one is on. */
+    var appFilter_showUser: Boolean
+        get() = pref.getBoolean(PREF_APP_FILTER_SHOW_USER, true)
+        set(value) = pref.edit { putBoolean(PREF_APP_FILTER_SHOW_USER, value) }
+
     var appFilter_sortMethod: SortMethod
         get() = SortMethod.entries[pref.getInt(PREF_APP_FILTER_SORT_METHOD, SortMethod.BY_LABEL.ordinal)]
         set(value) = pref.edit { putInt(PREF_APP_FILTER_SORT_METHOD, value.ordinal) }
@@ -130,6 +138,16 @@ object PrefManager {
     var appFilter_reverseOrder: Boolean
         get() = pref.getBoolean(PREF_APP_FILTER_REVERSE_ORDER, false)
         set(value) = pref.edit { putBoolean(PREF_APP_FILTER_REVERSE_ORDER, value) }
+
+    /** Restriction chip of the Apps tab (redesign), stored by name. */
+    var appsTab_filter: String?
+        get() = pref.getString(PREF_APPS_TAB_FILTER, null)
+        set(value) = pref.edit { putString(PREF_APPS_TAB_FILTER, value) }
+
+    /** Whether the Apps tab's "long-press to select" tip was dismissed or already acted on. */
+    var appsTab_selectionTipDismissed: Boolean
+        get() = pref.getBoolean(PREF_APPS_SELECTION_TIP_DISMISSED, false)
+        set(value) = pref.edit { putBoolean(PREF_APPS_SELECTION_TIP_DISMISSED, value) }
 
     var logFilter_level: Int
         get() = pref.getInt(PREF_LOG_FILTER_LEVEL, 0)

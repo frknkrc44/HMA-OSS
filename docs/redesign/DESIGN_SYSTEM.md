@@ -1,6 +1,6 @@
 # HMA-OSS Manager — Design System
 
-Status: **Phase 6 deliverable** — for review. Based on Material Design 3; the app already uses `Theme.Material3.DynamicColors.*`, so this formalizes and extends what exists rather than introducing a new visual language.
+Status: **Phase 6 deliverable — approved.** Implemented in Jetpack Compose (Material 3) for screen content, inside Views chrome (`NavigationBarView` / `NavigationRailView`). Based on Material Design 3; the app already uses `Theme.Material3.DynamicColors.*`, so this formalizes and extends what exists rather than introducing a new visual language.
 
 ---
 
@@ -23,7 +23,7 @@ Status: **Phase 6 deliverable** — for review. Based on Material Design 3; the 
 | `error` / `errorContainer` | theme | Destructive actions, failed state banner |
 | Status "warning" | custom role `warningContainer` (derived from existing amber `md_theme_material_amber_*`) | No-hooks / version mismatch banners |
 
-Preserved preferences: follow system accent, fixed theme color list, light/dark/system, **pure black** (`surface*` → `#000` variants), **wallpaper background** (surfaces at configured alpha). These become theme overlays applied in `MainActivity` — screens never read `PrefManager` for colors.
+Preserved preferences: follow system accent, fixed theme color list, light/dark/system, **pure black** (`surface*` → `#000` variants), **wallpaper background** (surfaces at configured alpha). These become theme overlays applied in `MainActivity` — screens never read `PrefManager` for colors. A single **theme bridge** builds the Compose `ColorScheme` from the active Views theme attributes (covers dynamic color, accent list, pure black and wallpaper alpha), so Views chrome and Compose content always match.
 
 Contrast: all text ≥ 4.5:1, large text/icons ≥ 3:1, verified on pure-black and wallpaper modes (wallpaper mode enforces a minimum surface alpha).
 
@@ -60,6 +60,8 @@ Respect user font scale up to 200%; rows grow vertically, never clip.
 | Hide list | `visibility_off` |
 | Allow list | `checklist` |
 | Smart list | `auto_awesome` |
+| Profile | `layers` |
+| Library (tab) | `collections_bookmark` |
 | Setting override | `tune` |
 | Activity / stats | `monitoring` |
 | Advanced | `build` |
@@ -74,6 +76,7 @@ App icons: 40 dp in rows, 56 dp in detail header, loaded with existing Coil/`Pac
 | **StatusBanner** | Icon + title + one-line body + optional action; variants success/warning/error/info | Color-only status card |
 | **AppRow** | Icon, label, package (mono), summary line, trailing: chevron / checkbox (selection) / switch (optional) | `AppItemView`, `ListItemView` |
 | **ListRow** | Type icon, name, "n apps · used by m" | `TemplateAdapter` rows |
+| **ProfileRow** | Profile icon, name, sentence summary ("Hide · 3 lists"), "used by n"; in App detail: linked state with *Edit profile* / *Customize this app*, or *Out of sync* warning | – |
 | **SummaryChip** | Assist chip with count; removable in edit context; tertiary color for smart lists | Count-only preference titles |
 | **FilterChipRow** | Horizontally scrolling filter chips; persisted state | Overflow menu toggles |
 | **AppPicker** | Full-screen picker with purpose title, search, chips, select-all, sticky Done | `ScopeFragment` |
@@ -85,7 +88,7 @@ App icons: 40 dp in rows, 56 dp in detail header, loaded with existing Coil/`Pac
 | **ExpandableSection** | For *Advanced* | Separate child-fragment pages |
 | **EmptyState** | Illustration-free: icon 48 dp, title, body, optional action | `layout_list_empty.xml` |
 | **SkeletonRow** | Loading placeholder | Indeterminate dialogs (`dialog_loading.xml`) where possible |
-| **SettingRow** | Title, summary, trailing control | AndroidX Preference rows (kept for Settings screen if Views remain) |
+| **SettingRow** | Title, summary, trailing control | AndroidX Preference rows |
 
 ## 7. Motion
 
@@ -99,7 +102,7 @@ App icons: 40 dp in rows, 56 dp in detail header, loaded with existing Coil/`Pac
 
 - Sentence case; verbs on buttons ("Restrict", "Add lists", "Remove restriction").
 - Explain consequences in one sentence before destructive actions.
-- Avoid internal terms in primary UI: no "scope", "template", "preset", "hook", "zygote", "database" outside *Advanced* and *Settings → Module*.
+- Avoid internal terms in primary UI: no "scope", "template", "preset", "hook", "zygote", "database" outside *Advanced* and *Settings → Module*. User-facing nouns: *restricted app*, *list*, *smart list*, *profile*, *setting override*, *Library*.
 - Numbers with units: "12 apps", "312 queries filtered".
 - All new strings in `values/strings.xml` only (Crowdin syncs the rest); use plurals resources for counts (current strings use `%d apps` without plurals).
 
@@ -110,5 +113,5 @@ App icons: 40 dp in rows, 56 dp in detail header, loaded with existing Coil/`Pac
 - Touch targets ≥ 48 dp; chip close buttons enlarged via touch delegate.
 - Status changes and Undo snackbars announced (`liveRegion = polite`).
 - Focus order: search → chips → list; after closing a sheet, focus returns to its invoker.
-- TalkBack custom actions on AppRow: *Select*, *Restrict/Unrestrict*, *Add lists*.
+- TalkBack custom actions on AppRow: *Select*, *Restrict/Unrestrict*, *Add lists*, *Apply profile*.
 - Tested with font scale 200%, display size largest, TalkBack, Switch Access, and keyboard navigation on large screens.

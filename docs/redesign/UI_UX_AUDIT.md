@@ -1,6 +1,6 @@
 # HMA-OSS Manager — UI/UX Audit
 
-Status: **Phase 1–3 deliverable** (assessment, journey mapping input, problem identification). No code has been changed.
+Status: **Phase 1–3 deliverable** (assessment, journey mapping input, problem identification). Describes the code before the redesign; bugs B1–B5 (§3.2) are scheduled for phase P0 in [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md).
 
 Related: [USER_JOURNEYS](USER_JOURNEYS.md) · [INFORMATION_ARCHITECTURE](INFORMATION_ARCHITECTURE.md) · [DESIGN_SYSTEM](DESIGN_SYSTEM.md) · [REDESIGN_PROPOSAL](REDESIGN_PROPOSAL.md) · [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md)
 
@@ -123,6 +123,18 @@ Severity: **S1** = causes data loss or wrong configuration, **S2** = blocks/slow
 | D5 | S2 | New template with empty name is silently discarded on back. | `TemplateManageFragment.kt:76` (`if (name.isNullOrEmpty()) return`) |
 | D6 | S2 | Config writes are fire-and-forget; if the service is down or rejects the version, the UI shows nothing. | `ServiceClient` proxy returns defaults |
 | D7 | S3 | Multi-choice dialogs (templates, presets, permissions) discard changes on outside-tap without notice. | `MaterialAlertDialogBuilder.setMultiChoiceItems` |
+| D8 | **S1** | **Restore ignores the "overwrite settings templates" switch.** `overwriteSettingsTemplates` reads `binding.switchOverwriteTemplates` (the app-templates switch) instead of `binding.switchOverwriteSettingsTemplates` (`@+id/switch_overwrite_settings_templates`), so settings templates are overwritten or kept according to the wrong control. | `BackupRestoreFragment.kt:47` (used at `:295`), `fragment_backup_restore.xml:84,104` |
+| D9 | S2 | The service deletes **empty** templates and settings templates on every load/write, then drops dangling references from `scope`. A list created without members disappears silently. Any new-list flow must require ≥ 1 member before saving. | `common/.../Utils.kt` `cleanRemnantsFromConfig` (STEP 1–2) |
+
+#### Bugs to fix before the redesign (phase P0)
+
+| Bug | Audit ID | Fix |
+|---|---|---|
+| B1 | D1 | Bulk Apply disabled until a config is chosen; confirm before overwriting existing configs |
+| B2 | D3 | Confirmation listing templates that will be removed and extra lists that will swap |
+| B3 | V3 | Correct `excludeVoldIsolation` title |
+| B4 | D5 | Inline name validation instead of silent discard |
+| B5 | D8 | Read `switchOverwriteSettingsTemplates` for `overwriteSettingsTemplates` |
 
 ### 3.3 Navigation & efficiency
 
@@ -137,6 +149,7 @@ Severity: **S1** = causes data loss or wrong configuration, **S2** = blocks/slow
 | N7 | S3 | Search, sort, "show system" are buried in overflow menus; filter state isn't visible on screen. | `menu_app_list.xml` |
 | N8 | S3 | Management screens are hidden entirely when hooks aren't working, with no explanation in place. | `HomeFragment.kt:312-325` |
 | N9 | S3 | "Default config for new apps" is hidden in Settings, not near app management. | `settings.xml` `defaultConfig` |
+| N10 | S3 | **Hidden feature:** long-pressing the status card calls `ServiceClient.reloadConfigFromFile()` and only shows a toast. Undiscoverable; must become an explicit, labelled action (Settings → Maintenance). | `HomeFragment.kt:368-369` |
 
 ### 3.4 Feedback & states
 
@@ -184,9 +197,10 @@ Ordinary users see: hook class/method lists (`disableHooks`), zygote GID permiss
 
 ## 5. Constraints for any redesign
 
-1. Persisted `JsonConfig` shape, field names, defaults and `configVersion` semantics must not change without explicit approval (shared with `system_server` module; version mismatch → writes rejected).
-2. Filtering precedence (extra lists → templates → presets → system-app exclusion → mode default) and settings-override precedence must be preserved.
-3. `PrefManager` (local) vs `JsonConfig` (service) separation must be respected.
-4. Must work when the service is absent (read-only/limited mode).
-5. minSdk 29, targetSdk 37; 26 locales via Crowdin — new strings only in `values/strings.xml`.
-6. No new concealment/detection-bypass capabilities; the redesign only re-presents existing ones.
+1. Persisted `JsonConfig` shape, field names, defaults and `configVersion` semantics must not change without explicit approval (shared with `system_server` module; version mismatch → writes rejected). The only approved change is the profiles addition (`JsonConfig.profiles`, `AppConfig.profile`, `configVerCode` 95 → 96) described in [REDESIGN_PROPOSAL §3.4](REDESIGN_PROPOSAL.md#34-data-model-impact).
+2. The service removes empty templates/settings templates and dangling references (`cleanRemnantsFromConfig`); the UI must never rely on persisting an empty list.
+3. Filtering precedence (extra lists → templates → presets → system-app exclusion → mode default) and settings-override precedence must be preserved.
+4. `PrefManager` (local) vs `JsonConfig` (service) separation must be respected.
+5. Must work when the service is absent (read-only/limited mode).
+6. minSdk 29, targetSdk 37; 26 locales via Crowdin — new strings only in `values/strings.xml`.
+7. No new concealment/detection-bypass capabilities; the redesign only re-presents existing ones.

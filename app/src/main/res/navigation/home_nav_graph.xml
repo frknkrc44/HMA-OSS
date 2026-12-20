@@ -2,222 +2,162 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/home_nav_graph"
-    app:startDestination="@id/nav_home">
+    app:startDestination="@id/nav_overview">
+
+    <!-- Redesign: top-level destinations (ids equal the items of menu_main_nav.xml) -->
 
     <fragment
-        android:id="@+id/nav_home"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.HomeFragment"
-        android:label="@string/title_home" />
+        android:id="@+id/nav_overview"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.overview.OverviewFragment"
+        android:label="@string/shell_nav_overview" />
 
     <fragment
-        android:id="@+id/nav_fix_issue"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.FixIssueFragment"
-        android:label="@string/home_migrate_data_fix_button" />
+        android:id="@+id/nav_apps"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.apps.AppsFragment"
+        android:label="@string/shell_nav_apps" />
 
     <fragment
-        android:id="@+id/nav_logs"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.TabbedLogsFragment"
-        android:label="@string/title_logs" />
+        android:id="@+id/nav_library"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.library.LibraryFragment"
+        android:label="@string/shell_nav_library" />
 
     <fragment
-        android:id="@+id/nav_settings"
-        android:name="icu.nullptr.hidemyapplist.ui.fragment.SettingsFragment"
-        android:label="@string/title_settings" />
+        android:id="@+id/nav_activity"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.activity.ActivityFragment"
+        android:label="@string/shell_nav_activity" />
 
+    <!-- Redesign: detail destinations -->
+
+    <!-- Exactly one target: packageName (an app), profileName (a profile body) or editDefaults. -->
     <fragment
-        android:id="@+id/nav_about"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.AboutFragment"
-        android:label="@string/title_about" />
-
-    <fragment
-        android:id="@+id/nav_template_manage"
-        android:name="icu.nullptr.hidemyapplist.ui.fragment.TemplateManageFragment"
-        android:label="@string/title_template_manage" />
-
-    <fragment
-        android:id="@+id/nav_presets"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.PresetManageFragment"
-        android:label="@string/title_preset_manage" />
-
-    <fragment
-        android:id="@+id/nav_template_settings"
-        android:name="icu.nullptr.hidemyapplist.ui.fragment.TemplateSettingsFragment"
-        android:label="@string/title_template_settings">
-
-        <argument
-            android:name="name"
-            app:argType="string"
-            app:nullable="true" />
-
-        <argument
-            android:name="isWhiteList"
-            app:argType="boolean" />
-
-    </fragment>
-
-    <fragment
-        android:id="@+id/nav_bulk_config_wizard"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.BulkConfigWizardFragment"
-        android:label="@string/title_template_settings">
-
-        <argument
-            android:name="name"
-            app:argType="string"
-            app:nullable="true" />
-
-        <argument
-            android:name="isWhiteList"
-            app:argType="boolean" />
-
-    </fragment>
-
-    <fragment
-        android:id="@+id/nav_setting_template_conf"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.SettingsTemplateConfFragment"
-        android:label="@string/title_settings_template_conf">
-
-        <argument
-            android:name="name"
-            app:argType="string"
-            app:nullable="true" />
-
-    </fragment>
-
-    <fragment
-        android:id="@+id/nav_app_manage"
-        android:name="icu.nullptr.hidemyapplist.ui.fragment.AppManageFragment"
-        android:label="@string/title_app_manage" />
-
-    <fragment
-        android:id="@+id/nav_preset_inner_manage"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.AppPresetFragment">
-
-        <argument
-            android:name="name"
-            app:argType="string" />
-
-        <argument
-            android:name="title"
-            app:argType="string" />
-
-    </fragment>
-
-    <fragment
-        android:id="@+id/nav_settings_templates_edit_setting"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.EditSettingFragment">
-
-        <argument
-            android:name="database"
-            app:argType="string"
-            app:nullable="true" />
-
-        <argument
-            android:name="name"
-            app:argType="string" />
-
-        <argument
-            android:name="value"
-            app:argType="string"
-            app:nullable="true" />
-
-    </fragment>
-
-    <fragment
-        android:id="@+id/nav_settings_preset_inner_manage"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.SettingsPresetFragment">
-
-        <argument
-            android:name="name"
-            app:argType="string" />
-
-        <argument
-            android:name="title"
-            app:argType="string" />
-
-    </fragment>
-
-    <fragment
-        android:id="@+id/nav_settings_template_inner_manage"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.SettingsTemplateInnerFragment">
-
-        <argument
-            android:name="items"
-            app:argType="android.os.Bundle" />
-
-    </fragment>
-
-    <fragment
-        android:id="@+id/nav_app_settings"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.AppSettingsV2Fragment"
-        android:label="@string/title_app_settings">
+        android:id="@+id/nav_app_detail"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.appdetail.AppDetailFragment"
+        android:label="@string/shell_title_app_detail">
 
         <argument
             android:name="packageName"
-            app:argType="string" />
-
-        <argument
-            android:name="inputConfig"
+            android:defaultValue="@null"
             app:argType="string"
-            app:nullable="true"
-            android:defaultValue="@null" />
+            app:nullable="true" />
 
         <argument
-            android:name="bulkConfigApps"
+            android:name="profileName"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+
+        <argument
+            android:name="editDefaults"
+            android:defaultValue="false"
+            app:argType="boolean" />
+
+        <!-- Several apps set up together: edits a draft until it is applied to them. -->
+        <argument
+            android:name="bulkPackages"
+            android:defaultValue="@null"
             app:argType="string[]"
-            app:nullable="true"
-            android:defaultValue="@null" />
+            app:nullable="true" />
+
+    </fragment>
+
+    <!-- name == null creates a new list. -->
+    <fragment
+        android:id="@+id/nav_list_detail"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.library.ListDetailFragment"
+        android:label="@string/shell_title_list_detail">
 
         <argument
-            android:name="mode"
-            app:argType="integer"
-            android:defaultValue="0" />
-
-        <argument
-            android:name="customSubtitle"
+            android:name="name"
+            android:defaultValue="@null"
             app:argType="string"
-            app:nullable="true"
-            android:defaultValue="@null" />
+            app:nullable="true" />
+
+        <argument
+            android:name="isWhitelist"
+            android:defaultValue="false"
+            app:argType="boolean" />
 
     </fragment>
 
     <fragment
-        android:id="@+id/nav_scope"
-        android:name="icu.nullptr.hidemyapplist.ui.fragment.ScopeFragment"
-        android:label="@string/title_app_select">
+        android:id="@+id/nav_smart_list_detail"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.library.SmartListDetailFragment"
+        android:label="@string/shell_title_smart_list_detail">
 
         <argument
-            android:name="filterOnlyEnabled"
-            app:argType="boolean" />
+            android:name="name"
+            app:argType="string" />
+
+    </fragment>
+
+    <!--
+        name == null creates a new shared set; builtIn opens a built-in (read-only) set;
+        packageName set edits the per-app overrides of that app instead.
+    -->
+    <fragment
+        android:id="@+id/nav_override_set_detail"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.overrides.OverrideSetDetailFragment"
+        android:label="@string/shell_title_override_set_detail">
 
         <argument
-            android:name="hideMyself"
-            app:argType="boolean"
-            android:defaultValue="true" />
+            android:name="name"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
 
         <argument
-            android:name="isOpposite"
-            app:argType="boolean"
-            android:defaultValue="false" />
-
-        <argument
-            android:name="isWhiteList"
+            android:name="builtIn"
             android:defaultValue="false"
             app:argType="boolean" />
 
         <argument
-            android:name="checked"
-            app:argType="string[]" />
+            android:name="packageName"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+
+        <!-- Per-app overrides of Defaults for new apps. -->
+        <argument
+            android:name="editDefaults"
+            android:defaultValue="false"
+            app:argType="boolean" />
+
+        <!-- Per-app overrides of a profile body. -->
+        <argument
+            android:name="profileName"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+
+    </fragment>
+
+    <!-- name == null creates a new profile. -->
+    <fragment
+        android:id="@+id/nav_profile_detail"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.profiles.ProfileDetailFragment"
+        android:label="@string/shell_title_profile_detail">
+
+        <argument
+            android:name="name"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
 
     </fragment>
 
     <fragment
-        android:id="@+id/nav_backup_restore"
-        android:name="org.frknkrc44.hma_oss.ui.fragment.BackupRestoreFragment">
+        android:id="@+id/nav_settings_v2"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.settings.SettingsV2Fragment"
+        android:label="@string/shell_title_settings" />
 
-        <argument
-            android:name="isBackupMode"
-            app:argType="boolean" />
+    <fragment
+        android:id="@+id/nav_backup_restore_v2"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.settings.BackupRestoreV2Fragment"
+        android:label="@string/shell_title_backup_restore" />
 
-    </fragment>
+    <fragment
+        android:id="@+id/nav_fix_issue"
+        android:name="org.frknkrc44.hma_oss.ui.redesign.overview.FixIssueFragment"
+        android:label="@string/overview_action_fix_issues" />
 
 </navigation>

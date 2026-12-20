@@ -82,12 +82,24 @@ object Utils {
         settingsTemplates.removeIf { _, template -> template.settingsList.isEmpty() }
 
         // STEP 2: Remove mismatching items
+        // Profile bodies are kept even when empty
+        for (app in scope.values) cleanAppConfigRemnants(app)
+        for (profile in profiles.values) cleanAppConfigRemnants(profile)
+        defaultConfig?.let { cleanAppConfigRemnants(it) }
+
+        // STEP 3: Unlink missing profiles; profiles don't nest
         for (app in scope.values) {
-            app.applyTemplates.removeIf { !templates.containsKey(it) }
-            app.applyPresets.removeIf { it !in AppPresets.instance.presetNames }
-            app.applySettingTemplates.removeIf { !settingsTemplates.containsKey(it) }
-            app.applySettingsPresets.removeIf { it !in SettingsPresets.instance.presetNames }
+            if (app.profile != null && !profiles.containsKey(app.profile)) app.profile = null
         }
+        for (profile in profiles.values) profile.profile = null
+        defaultConfig?.let { if (it.profile != null && !profiles.containsKey(it.profile)) it.profile = null }
+    }
+
+    private fun JsonConfig.cleanAppConfigRemnants(app: JsonConfig.AppConfig) {
+        app.applyTemplates.removeIf { !templates.containsKey(it) }
+        app.applyPresets.removeIf { it !in AppPresets.instance.presetNames }
+        app.applySettingTemplates.removeIf { !settingsTemplates.containsKey(it) }
+        app.applySettingsPresets.removeIf { it !in SettingsPresets.instance.presetNames }
     }
 
     fun getCallingUser() = getUserFromCallingUid(Binder.getCallingUid())

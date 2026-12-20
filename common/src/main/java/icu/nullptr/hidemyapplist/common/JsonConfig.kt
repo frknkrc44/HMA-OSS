@@ -74,6 +74,15 @@ data class JsonConfig(
     val settingsTemplates: MutableMap<String, SettingsTemplate> = mutableMapOf(),
 
     /**
+     * Reusable app configurations, keyed by profile name
+     *
+     * Linked apps (see [AppConfig.profile]) keep a fully materialized copy of
+     * the profile body in [scope], so the service ignores the link and never
+     * reads this map while filtering
+     */
+    var profiles: MutableMap<String, AppConfig> = mutableMapOf(),
+
+    /**
      * A list of disabled hooks, checked while the module is loading
      */
     val disabledHooks: MutableList<HookItem> = mutableListOf(),
@@ -205,6 +214,14 @@ data class JsonConfig(
          * - A list of extra unhidden apps on blacklist mode
          */
         var extraOppositeAppList: MutableSet<String> = mutableSetOf(),
+
+        /**
+         * Name of the linked profile from the global profile list, null if not linked
+         *
+         * The manager app keeps the other fields in sync with the profile body;
+         * the service does not read this field
+         */
+        var profile: String? = null,
     ) {
         override fun toString() = encoder.encodeToString(this)
 

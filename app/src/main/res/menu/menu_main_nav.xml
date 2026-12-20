@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item ids equal the top-level destination ids in home_nav_graph.xml (NavigationUI). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_overview"
+        android:icon="@drawable/nav_overview_selector"
+        android:title="@string/shell_nav_overview" />
+    <item
+        android:id="@+id/nav_apps"
+        android:icon="@drawable/baseline_apps_24"
+        android:title="@string/shell_nav_apps" />
+    <item
+        android:id="@+id/nav_library"
+        android:icon="@drawable/nav_library_selector"
+        android:title="@string/shell_nav_library" />
+    <item
+        android:id="@+id/nav_activity"
+        android:icon="@drawable/nav_activity_selector"
+        android:title="@string/shell_nav_activity" />
+</menu>

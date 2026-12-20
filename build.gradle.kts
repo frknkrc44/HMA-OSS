@@ -6,6 +6,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlin) apply false
+    alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.agp.app) apply false
     alias(libs.plugins.agp.lib) apply false
     alias(libs.plugins.nav.safeargs.kotlin) apply false
@@ -93,7 +94,7 @@ extra["appVerName"] = appVerName
  * DO NOT REMOVE THESE LINES
 */
 
-val configVerCode = 95
+val configVerCode = 96
 extra["configVerCode"] = configVerCode
 
 val minBackupVerCode = 65

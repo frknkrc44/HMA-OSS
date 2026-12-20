@@ -18,6 +18,7 @@ out/
 debug/
 release/
 app/debug
+!app/src/debug/
 
 # Gradle files
 .gradle/
@@ -43,10 +44,13 @@ captures/
 *.iml
 .idea/
 
-# Keystore files
-# Uncomment the following lines if you do not want to check your keystore files in.
-#*.jks
-#*.keystore
+# Keystore and signing files (signing config is read from local.properties)
+*.jks
+*.keystore
+*.p12
+*.pk8
+keystore.properties
+signing.properties
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
@@ -88,3 +92,20 @@ xposed/
 
 # ide files
 .vscode/
+.fleet/
+
+# Environment and secret files
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# AI assistant scratch files
+Copilot-Processing.md
+.copilot-scratch/
+.agent_work/
+.gaps_*.txt

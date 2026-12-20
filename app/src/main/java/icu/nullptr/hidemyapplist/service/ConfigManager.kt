@@ -41,10 +41,19 @@ object ConfigManager {
     private const val TAG = "ConfigManager"
     private var config = JsonConfig()
 
+    /**
+     * The `configVersion` of the config read from the service in [init], before it is
+     * overwritten with this build's version; null when it could not be read.
+     */
+    var serviceConfigVersion: Int? = null
+        private set
+
     fun init() {
+        serviceConfigVersion = null
         try {
             val rawConfig = ServiceClient.config
             config = JsonConfig.parse(rawConfig)
+            serviceConfigVersion = config.configVersion
         } catch (_: Throwable) {
             // ignore the issues
         }
