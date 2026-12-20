@@ -1,6 +1,5 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
-import icu.nullptr.hidemyapplist.common.Constants.sharedUsersShouldNotHide
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.resolvePackageNames
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument

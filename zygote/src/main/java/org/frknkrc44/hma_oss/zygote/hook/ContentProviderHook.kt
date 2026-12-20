@@ -53,7 +53,7 @@ class ContentProviderHook : IFrameworkHook {
                     if (uriIdx < 0) return@hookBefore hookData.doSkipAfter()
                     val uri = args[uriIdx] as Uri
 
-                    if (uri.authority != AUTHORITY_NAME) return@hookBefore hookData.doSkipAfter()
+                    if (uri.host != AUTHORITY_NAME) return@hookBefore hookData.doSkipAfter()
 
                     val segments = uri.pathSegments.ifEmpty { return@hookBefore hookData.doSkipAfter() }
 
@@ -155,8 +155,9 @@ class ContentProviderHook : IFrameworkHook {
                     }
                     if (methodIdx < 1) return@hookBefore hookData.doSkipAfter()
 
-                    val authority = args[methodIdx - 1]
-                    if (authority != AUTHORITY_NAME) return@hookBefore hookData.doSkipAfter()
+                    val authority = args[methodIdx - 1] as? String
+                    if (authority?.substringAfterLast('@') != AUTHORITY_NAME)
+                        return@hookBefore hookData.doSkipAfter()
 
                     val method = args[methodIdx] as? String ?: return@hookBefore hookData.doSkipAfter()
 

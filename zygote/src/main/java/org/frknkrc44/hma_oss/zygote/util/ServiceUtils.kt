@@ -98,6 +98,8 @@ object ServiceUtils {
                     "BulkHooker",
                     "com.v7878",
                     "MethodHandle",
+                    $$$$"$$$Invoker",
+                    "icu.nullptr.hidemyapplist",
                     BuildConfig.APP_PACKAGE_NAME,
                 ) && !item.fileName.containsMultiple(
                     "r8-map-id-",

@@ -85,10 +85,9 @@ class AccessibilityHook : IFrameworkHook {
                 if (caller != null) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         (callback as? IInterface)?.asBinder()?.let {
-                            getClients(userId).add(it)
-
                             try {
                                 it.linkToDeath({ getClients(userId).remove(it) }, 0)
+                                getClients(userId).add(it)
                             } catch (_: Throwable) {}
                         }
                     }
