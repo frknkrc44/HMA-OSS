@@ -128,8 +128,11 @@ object PackageSettingsUtils {
     @Volatile
     private var getSettingLPrHandle: MethodHandle? = null
 
+    @Volatile
+    private var getSettingLPrResolved = false
+
     private fun resolveGetSettingLPrAccessor(settings: Any): MethodHandle? {
-        if (getSettingLPrHandle == null) {
+        if (getSettingLPrHandle == null && !getSettingLPrResolved) {
             try {
                 getSettingLPrHandle = settings.javaClass
                     .getMethod("getSettingLPr", Int::class.javaPrimitiveType)
@@ -137,6 +140,8 @@ object PackageSettingsUtils {
                     .let { unreflect(it) }
             } catch (cause: Throwable) {
                 logW(TAG, cause) { "@getSettingLPr: handler cannot be generated, using fallback" }
+            } finally {
+                getSettingLPrResolved = true
             }
         }
 
