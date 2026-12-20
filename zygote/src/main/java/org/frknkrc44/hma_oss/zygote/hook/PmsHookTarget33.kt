@@ -8,8 +8,8 @@ import com.v7878.unsafe.Reflection.getDeclaredMethod
 import icu.nullptr.hidemyapplist.common.OSUtils
 import org.frknkrc44.hma_oss.zygote.service.SystemServerHook.classLoader
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
+import org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.getPackageName
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackageNameFromPackageSettings
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.APPS_FILTER_IMPL_CLASS
@@ -43,7 +43,7 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                         methodName,
                         hookData,
                         { Binder.getCallingUid() },
-                        { getPackageNameFromPackageSettings(frame.getArgument(1)) },
+                        { getPackageName(frame.getArgument(1)) },
                         ::getPackagesForUidLocal,
                         null,
                     )
@@ -57,7 +57,7 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                         methodName,
                         hookData,
                         { Binder.getCallingUid() },
-                        { getPackageNameFromPackageSettings(frame.getArgument(2)) },
+                        { getPackageName(frame.getArgument(2)) },
                         ::getPackagesForUidLocal,
                         null,
                     )
@@ -104,7 +104,7 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                     methodName,
                     hookData,
                     { frame.getArgument(2) as? Int },
-                    { getPackageNameFromPackageSettings(frame.getArgument(4)) },
+                    { getPackageName(frame.getArgument(4)) },
                     {
                         getPackagesForUidCE(frame.getArgument(1) /* CE */, it)
                     },
