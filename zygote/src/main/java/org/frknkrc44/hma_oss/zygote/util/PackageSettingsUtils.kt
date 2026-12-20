@@ -14,9 +14,11 @@ import java.util.concurrent.ConcurrentHashMap
 object PackageSettingsUtils {
     const val TAG = "PackageSettingsUtils"
 
-    val systemPackagesShouldNotHide get() = mutableSetOf<String>().apply {
-        sharedUsersShouldNotHide.forEach { sharedUser ->
-            addAll(resolvePackageNames(sharedUser))
+    val systemPackagesShouldNotHide by lazy {
+        mutableSetOf<String>().apply {
+            sharedUsersShouldNotHide.forEach { sharedUser ->
+                addAll(resolvePackageNames(sharedUser))
+            }
         }
     }
 

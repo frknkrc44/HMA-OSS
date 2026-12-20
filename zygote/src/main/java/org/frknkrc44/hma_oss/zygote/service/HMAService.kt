@@ -27,6 +27,7 @@ import icu.nullptr.hidemyapplist.common.Utils.generateRandomString
 import icu.nullptr.hidemyapplist.common.Utils.getInstalledApplicationsCompat
 import icu.nullptr.hidemyapplist.common.Utils.getPackageInfoCompat
 import icu.nullptr.hidemyapplist.common.Utils.isSystemApp
+import icu.nullptr.hidemyapplist.common.app_presets.CustomROMPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.BasePreset
 import icu.nullptr.hidemyapplist.common.settings_presets.InputMethodPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
@@ -465,7 +466,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     fun shouldHide(caller: String?, query: String?): Boolean {
         if (caller == null || query == null) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
-        if (caller in packagesShouldNotHide || query in packagesShouldNotHide) return false
+        if (caller in Constants.packagesShouldNotHide ||
+            caller in systemPackagesShouldNotHide ||
+            query in Constants.packagesShouldNotHide) return false
         if (caller == query) return false
 
         val config = getConfig()
@@ -476,7 +479,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     fun shouldHideMultiple(caller: String?, vararg queries: String?): Boolean {
         if (caller == null || queries.isEmpty()) return false
-        if (caller in packagesShouldNotHide) return false
+        if (caller in Constants.packagesShouldNotHide || caller in systemPackagesShouldNotHide) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
 
         val config = getConfig()
@@ -485,7 +488,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         for (query in queries) {
             if (query == null) continue
             if (caller == query) continue
-            if (query in packagesShouldNotHide) continue
+            if (query in Constants.packagesShouldNotHide) continue
 
             if (shouldHideInt(caller, query, appConfig, config)) return true
         }
@@ -510,6 +513,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             }
         }
 
+        if (isProtectedSystemPackage(appConfig, query)) return false
+
         if (query !in config.ignoredPackagesForPresets) {
             val presetContainsPackage = appConfig.applyPresets.any { presetName ->
                 AppPresets.instance.containsPackage(presetName, query)
@@ -531,7 +536,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     fun shouldHideActivityLaunch(caller: String?, query: String?): Boolean {
         if (caller == null || query == null) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
-        if (caller in packagesShouldNotHide || query in packagesShouldNotHide) return false
+        if (caller in Constants.packagesShouldNotHide ||
+            caller in systemPackagesShouldNotHide ||
+            query in Constants.packagesShouldNotHide) return false
         if (caller == query) return false
 
         val config = getConfig()
@@ -544,8 +551,10 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
     }
 
-    private val packagesShouldNotHide by lazy {
-        Constants.packagesShouldNotHide + systemPackagesShouldNotHide
+    private fun isProtectedSystemPackage(appConfig: JsonConfig.AppConfig, query: String): Boolean {
+        return query in systemPackagesShouldNotHide &&
+                !(CustomROMPreset.NAME in appConfig.applyPresets &&
+                        AppPresets.instance.containsPackage(CustomROMPreset.NAME, query))
     }
 
     fun shouldHideInstallationSource(caller: String?, query: String?, callingUser: Int): Int {
