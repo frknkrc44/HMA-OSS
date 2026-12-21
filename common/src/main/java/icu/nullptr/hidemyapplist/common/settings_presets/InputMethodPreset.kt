@@ -31,5 +31,11 @@ class InputMethodPreset : BasePreset(NAME) {
             Constants.SETTINGS_SECURE,
             connectToHook = true,
         ),
+        ReplacementItem(
+            Constants.INPUT_METHODS_SUBTYPE_HISTORY,
+            null,
+            Constants.SETTINGS_SECURE,
+            connectToHook = true,
+        ),
     )
 }

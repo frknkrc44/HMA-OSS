@@ -231,12 +231,6 @@ class ImmHook : IFrameworkHook {
                 val pkg = imiId.substringBefore('/')
 
                 val enabledIMs = imManager?.enabledInputMethodList ?: emptyList()
-                val enabledIM = enabledIMs.firstOrNull { it.packageName == pkg }
-                if (enabledIM == null) {
-                    setReturn(Collections.emptyList())
-                    return@hookAfter
-                }
-
                 if (service.shouldHide(caller, pkg)) {
                     val list = mutableListOf<InputMethodSubtype>().apply {
                         enabledIMs.forEach {
@@ -289,6 +283,18 @@ class ImmHook : IFrameworkHook {
                 return ReplacementItem(
                     replacementItem.name,
                     first.toString(),
+                    replacementItem.database,
+                )
+            }
+            Constants.INPUT_METHODS_SUBTYPE_HISTORY -> {
+                val first = (enabled.firstOrNull()
+                    ?: if (fakeIMInfo.subtypeCount > 0) {
+                        fakeIMInfo.getSubtypeAt(0)
+                    } else null)?.hashCode() ?: -1
+
+                return ReplacementItem(
+                    replacementItem.name,
+                    "${fakeIMInfo.id};$first",
                     replacementItem.database,
                 )
             }
