@@ -133,6 +133,19 @@ class UsageStatsHook : IFrameworkHook {
 
             hookAfter(
                 USAGE_STATS_BINDER_SERVICE_CLASS,
+                "queryEventsForPackage",
+            ) { methodName, frame, hookData ->
+                val result = hookData.result as? UsageEvents ?: return@hookAfter
+                val args = frame.dumpArgs()
+
+                applyUsageEventsHiding(
+                    methodName,
+                    result,
+                ) { args.lastOrNullWithType() }
+            }
+
+            hookAfter(
+                USAGE_STATS_BINDER_SERVICE_CLASS,
                 "getAppStandbyBucket",
             ) { methodName, frame, hookData ->
                 val caller = getPackagesForUidLocal().firstOrNull {
