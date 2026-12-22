@@ -153,6 +153,26 @@ class UsageStatsHook : IFrameworkHook {
 
             hookAfter(
                 USAGE_STATS_BINDER_SERVICE_CLASS,
+                "getAppMinStandbyBucket",
+            ) { methodName, frame, hookData ->
+                val caller = getPackagesForUidLocal().firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAfter
+
+                val query = frame.dumpArgs().firstOrNullWithType<String>() ?: return@hookAfter
+
+                if (service.shouldHide(caller, query)) {
+                    val last = lastFilteredApp.getAndSet(caller)
+                    if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
+                    logD(TAG) { "@$methodName: insecure query from $caller" }
+                    service.increasePMFilterCount(caller)
+                    hookData.throwable =
+                        IllegalArgumentException("Cannot get min standby bucket for non existent package ($query)")
+                }
+            }
+
+            hookAfter(
+                USAGE_STATS_BINDER_SERVICE_CLASS,
                 "getAppStandbyBuckets",
             ) { methodName, _, hookData ->
                 @Suppress("UNCHECKED_CAST") // I know what I do
