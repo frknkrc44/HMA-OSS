@@ -24,5 +24,10 @@ class AccessibilityPreset : BasePreset(NAME) {
             value = "0",
             Constants.SETTINGS_SECURE,
         ),
+        ReplacementItem(
+            name = Constants.ENABLED_NOTIFICATION_LISTENERS,
+            value = null,
+            Constants.SETTINGS_SECURE,
+        )
     )
 }

@@ -14,6 +14,7 @@ object Constants {
     val riskyPackages = arrayOf(GMS_PACKAGE_NAME, GSF_PACKAGE_NAME, VENDING_PACKAGE_NAME)
 
     const val INPUT_METHODS_SUBTYPE_HISTORY: String = "input_methods_subtype_history"
+    const val ENABLED_NOTIFICATION_LISTENERS: String = "enabled_notification_listeners"
 
     const val SETTINGS_GLOBAL = "global"
     const val SETTINGS_SYSTEM = "system"
