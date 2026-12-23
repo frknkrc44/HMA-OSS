@@ -10,24 +10,29 @@ class AccessibilityPreset : BasePreset(NAME) {
 
     override val settingsKVPairs = listOf(
         ReplacementItem(
-            name = Settings.Secure.ACCESSIBILITY_ENABLED,
-            value = "0",
+            Settings.Secure.ACCESSIBILITY_ENABLED,
+            "0",
             Constants.SETTINGS_SECURE,
         ),
         ReplacementItem(
-            name = Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-            value = null,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            null,
             Constants.SETTINGS_SECURE,
         ),
         ReplacementItem(
-            name = Settings.Secure.TOUCH_EXPLORATION_ENABLED,
-            value = "0",
+            Settings.Secure.TOUCH_EXPLORATION_ENABLED,
+            "0",
             Constants.SETTINGS_SECURE,
         ),
         ReplacementItem(
-            name = Constants.ENABLED_NOTIFICATION_LISTENERS,
-            value = null,
+            Constants.ENABLED_NOTIFICATION_LISTENERS,
+            null,
             Constants.SETTINGS_SECURE,
-        )
+        ),
+        ReplacementItem(
+            Constants.ENABLED_NOTIFICATION_ASSISTANT,
+            null,
+            Constants.SETTINGS_SECURE,
+        ),
     )
 }

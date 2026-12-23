@@ -15,6 +15,7 @@ object Constants {
 
     const val INPUT_METHODS_SUBTYPE_HISTORY: String = "input_methods_subtype_history"
     const val ENABLED_NOTIFICATION_LISTENERS: String = "enabled_notification_listeners"
+    const val ENABLED_NOTIFICATION_ASSISTANT: String = "enabled_notification_assistant"
 
     const val SETTINGS_GLOBAL = "global"
     const val SETTINGS_SYSTEM = "system"
