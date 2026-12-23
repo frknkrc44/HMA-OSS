@@ -49,7 +49,7 @@
     <string name="home_new_update">Nouvelle version disponible : %s</string>
     <string name="home_update">Mise à jour : %s</string>
     <string name="home_migrate_data_fix_button">Corriger le problème</string>
-    <string name="home_migrate_data">Transférer les données</string>
+    <string name="home_migrate_data">Transférer des données</string>
     <string name="home_migrate_data_summary">Dans les deux cas, une désinstallation de HMA/HMAL sera proposée. Transférer les anciennes données ?</string>
     <string name="home_migrate_data_failed">Échec de la copie des données ou détection de plusieurs versions de HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Transfert des données effectué. Un redémarrage de l\'appareil est nécessaire.</string>
@@ -63,22 +63,22 @@
     <string name="backup_restore_append">Ajouter</string>
     <string name="backup_restore_items_count">%d élément(s)</string>
     <!-- App select -->
-    <string name="list_show_system">Applications système</string>
+    <string name="list_show_system">Afficher les applis système</string>
     <string name="list_sorting">Tri</string>
     <string name="list_reverse_order">Ordre inverse</string>
     <string name="list_sort_by_label">Par nom d\'application</string>
-    <string name="list_sort_by_package_name">Par nom de package</string>
+    <string name="list_sort_by_package_name">Par nom de paquet</string>
     <string name="list_sort_by_install_time">Par date d\'installation</string>
     <string name="list_sort_by_update_time">Par date de mise à jour</string>
-    <string name="list_empty_no_enabled">Essayer d\'activer le masquage pour les applications avec le mode de fonctionnement de ce modèle et ces applications apparaîtront ici</string>
+    <string name="list_empty_no_enabled">Essayez d\'activer le masquage des applications avec le mode de fonctionnement de ce modèle : celles-ci s\'afficheront alors ici</string>
     <string name="list_empty_no_apps">Aucune application trouvée, cette application ne dispose peut-être pas de la permission d\'obtenir les informations relatives aux applications installées</string>
-    <string name="list_empty_preset">Aucune application ajoutée dans ce préréglage</string>
+    <string name="list_empty_preset">Aucune application n\'a été ajoutée à ce préréglage</string>
     <!-- Manage templates -->
-    <string name="template_usage_hint">Établir des modèles pour les applications \"sensibles\" afin de contrôler la liste d\'applications qu\'elles peuvent obtenir.\n\nListe noire (recommandée) : les applications sélectionnées dans le modèle seront invisibles aux applications qui appliquent le modèle.\nListe blanche : les applications non sélectionnées dans le modèle seront invisibles aux applications qui l\'appliquent.</string>
+    <string name="template_usage_hint">Établir des modèles pour les applications \"sensibles\" afin de contrôler la liste d\'applications qu\'elles peuvent obtenir.\n\nListe noire (recommandée) : les applications sélectionnées dans le modèle seront invisibles aux applications qui appliquent le modèle.\nListe blanche : les applications non sélectionnées dans le modèle seront invisibles pour les applications auxquelles ce modèle est appliqué.</string>
     <string name="template_new_blacklist">Créer un modèle de liste noire</string>
     <string name="template_new_whitelist">Créer un modèle de liste blanche</string>
     <string name="template_new_setting">Créer un modèle de paramètres</string>
-    <string name="template_delete">Supprimer ce modèle ?</string>
+    <string name="template_delete">Êtes vous sûr de supprimer ce modèle?</string>
     <string name="template_name">Nom du modèle</string>
     <string name="template_name_invalid">Nom incorrect</string>
     <string name="template_delete_title">Suppression de modèle</string>
