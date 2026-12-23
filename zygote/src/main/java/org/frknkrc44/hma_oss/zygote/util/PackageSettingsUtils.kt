@@ -1,8 +1,10 @@
 package org.frknkrc44.hma_oss.zygote.util
 
 import android.annotation.SuppressLint
+import android.os.Binder
 import android.os.Build
 import android.util.ArraySet
+import android.util.SparseArray
 import com.v7878.unsafe.Reflection.unreflect
 import icu.nullptr.hidemyapplist.common.Constants.sharedUsersShouldNotHide
 import icu.nullptr.hidemyapplist.common.Utils.getAppIdFromCallingUid
@@ -58,8 +60,33 @@ object PackageSettingsUtils {
             ?: getPackageName(sus)?.let { arrayOf(it) }
     }
 
+    fun getPreferredActivities(userId: Int): Iterator<*>? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return null
+        }
+
+        val sett = settings ?: return null
+        return mPrefActField.let { act ->
+            act.isAccessible = true
+            val mainList = act.get(sett) as? SparseArray<*> ?: return null
+            val userList = mainList.get(userId) ?: return null
+            userList.javaClass.getMethod("filterIterator").let { itr ->
+                itr.isAccessible = true
+                itr.invoke(userList) as? Iterator<*>
+            }
+        }
+    }
+
     private val ceClazz by lazy {
         SystemServerHook.classLoader.loadClass(COMPUTER_ENGINE_CLASS)
+    }
+
+    private val settingsClazz by lazy {
+        SystemServerHook.classLoader.loadClass("com.android.server.pm.Settings")
+    }
+
+    private val mPrefActField by lazy {
+        settingsClazz.getDeclaredField("mPreferredActivities")
     }
 
     private val settings get(): Any? {
