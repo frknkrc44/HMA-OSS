@@ -1,18 +1,22 @@
 package org.frknkrc44.hma_oss.zygote.util
 
+import android.annotation.SuppressLint
 import android.os.Build
 import android.util.ArraySet
 import com.v7878.unsafe.Reflection.unreflect
 import icu.nullptr.hidemyapplist.common.Constants.sharedUsersShouldNotHide
 import icu.nullptr.hidemyapplist.common.Utils.getAppIdFromCallingUid
+import org.frknkrc44.hma_oss.zygote.service.SystemServerHook
 import org.frknkrc44.hma_oss.zygote.service.UserService.service
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logW
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.findField
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_ENGINE_CLASS
 import java.lang.invoke.MethodHandle
 import java.util.concurrent.ConcurrentHashMap
 
+@SuppressLint("PrivateApi")
 object PackageSettingsUtils {
     const val TAG = "PackageSettingsUtils"
 
@@ -54,13 +58,17 @@ object PackageSettingsUtils {
             ?: getPackageName(sus)?.let { arrayOf(it) }
     }
 
+    private val ceClazz by lazy {
+        SystemServerHook.classLoader.loadClass(COMPUTER_ENGINE_CLASS)
+    }
+
     private val settings get(): Any? {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             service?.pmn?.let {
                 val pms = it.javaClass.getDeclaredField("mPm").apply { isAccessible = true }.get(it)
 
                 val computer = pms.javaClass.getMethod("snapshotComputer").invoke(pms)
-                val innerField = computer.javaClass.getDeclaredField("mSettings").apply {
+                val innerField = ceClazz.getDeclaredField("mSettings").apply {
                     isAccessible = true
                 }.get(computer)
 
