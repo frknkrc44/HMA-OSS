@@ -21,7 +21,8 @@ class AWSImplHook : IFrameworkHook {
                 @Suppress("UNCHECKED_CAST")
                 val result = hookData.result as? ParceledListSlice<AppWidgetProviderInfo> ?: return@hookAfter
 
-                val out = result.list as MutableList<AppWidgetProviderInfo>
+                val out = result.list
+                if (out.isEmpty()) return@hookAfter
                 val filtered = out.filterNot { info ->
                     service.shouldHide(caller, info.provider.packageName)
                 }
