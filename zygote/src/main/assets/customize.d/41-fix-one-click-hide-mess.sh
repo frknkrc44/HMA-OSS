@@ -12,6 +12,7 @@ for dir in /data/misc/hide_my_applist*
 do
     [ -d "$dir" ] || continue
     ui_print "- Applying filesystem permissions for $dir"
+    rm -rf "$dir/uid_scope" # remove another fork's mess
     chown -R system:system "$dir"
     find "$dir" -type d -exec chmod 700 {} \;
     find "$dir" -type f -exec chmod 600 {} \;
