@@ -12,8 +12,28 @@ for dir in /data/misc/hide_my_applist*
 do
     [ -d "$dir" ] || continue
     ui_print "- Applying filesystem permissions for $dir"
+
     rm -rf "$dir/uid_scope" # remove another fork's mess
-    chown -R system:system "$dir"
-    find "$dir" -type d -exec chmod 700 {} \;
-    find "$dir" -type f -exec chmod 600 {} \;
+
+    chown system:system "$dir" \
+        "$dir/log" \
+        "$dir/config.json" \
+        "$dir/preset_cache.json" \
+        "$dir/preset_cache_v2.json" \
+        "$dir/filter_count.json" \
+        "$dir/status.json" \
+        "$dir/maps_module_thread.txt" \
+        "$dir/log/old.log" \
+        "$dir/log/runtime.log" 2> /dev/null || true
+
+    chmod 700 "$dir" "$dir/log" 2> /dev/null || true
+
+    chmod 600 "$dir/config.json" \
+        "$dir/preset_cache.json" \
+        "$dir/preset_cache_v2.json" \
+        "$dir/filter_count.json" \
+        "$dir/status.json" \
+        "$dir/maps_module_thread.txt" \
+        "$dir/log/old.log" \
+        "$dir/log/runtime.log" 2> /dev/null || true
 done
