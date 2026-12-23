@@ -1,5 +1,6 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
+import android.os.Build
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.resolvePackageNames
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
@@ -29,7 +30,8 @@ class PmsHookPMN : IFrameworkHook {
                             "names: ${names.contentToString()}"
                 }
 
-                val namesToRemove = mutableSetOf<String>()
+                val applyNull = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+
                 var filteredEntryCount = 0
                 for (i in uids.indices) {
                     val name = names[i]?.takeIf { it.isNotEmpty() } ?: continue
@@ -37,16 +39,12 @@ class PmsHookPMN : IFrameworkHook {
                         resolvePackageNames(name.removePrefix("shared:")).toTypedArray()
                     } else arrayOf(name)
                     if (callers.any { service.shouldHideMultiple(it, *queries) }) {
-                        namesToRemove.add(name)
+                        names[i] = if (applyNull) null else ""
                         filteredEntryCount++
                     }
                 }
 
                 if (filteredEntryCount > 0) {
-                    hookData.result = names.toMutableList().apply {
-                        removeAll(namesToRemove)
-                    }.toTypedArray()
-
                     logD(TAG) {
                         "@$methodName: $filteredEntryCount entries filtered " +
                             "from ${callers.contentToString()}"
