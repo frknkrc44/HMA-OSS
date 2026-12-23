@@ -32,6 +32,7 @@ import icu.nullptr.hidemyapplist.common.settings_presets.BasePreset
 import icu.nullptr.hidemyapplist.common.settings_presets.InputMethodPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
 import org.frknkrc44.hma_oss.common.BuildConfig
+import org.frknkrc44.hma_oss.zygote.hook.AWSImplHook
 import org.frknkrc44.hma_oss.zygote.hook.AccessibilityHook
 import org.frknkrc44.hma_oss.zygote.hook.AccountManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.ActivityHook
@@ -356,6 +357,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             frameworkHooks.add(SyncManagerHook())
+            frameworkHooks.add(AWSImplHook())
         }
 
         for (hook in frameworkHooks) {

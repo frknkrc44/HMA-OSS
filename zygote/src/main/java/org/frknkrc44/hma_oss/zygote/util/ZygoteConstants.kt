@@ -35,6 +35,7 @@ object ZygoteConstants {
     const val SYNC_MANAGER_CLASS = "com.android.server.content.SyncManager"
     const val PACKAGE_INSTALLER_SERVICE_CLASS = "com.android.server.pm.PackageInstallerService"
     const val INSTALLER_CLASS = "com.android.server.pm.Installer"
+    const val APP_WIDGET_SERVICE_IMPL_CLASS = "com.android.server.appwidget.AppWidgetServiceImpl"
 
     const val CONSTRUCTOR_METHOD_NAME = "<init>"
 
