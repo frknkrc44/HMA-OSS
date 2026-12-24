@@ -78,7 +78,7 @@
     <string name="template_new_blacklist">Créer un modèle de liste noire</string>
     <string name="template_new_whitelist">Créer un modèle de liste blanche</string>
     <string name="template_new_setting">Créer un modèle de paramètres</string>
-    <string name="template_delete">Êtes vous sûr de supprimer ce modèle?</string>
+    <string name="template_delete">Êtes-vous sûr de supprimer ce modèle ?</string>
     <string name="template_name">Nom du modèle</string>
     <string name="template_name_invalid">Nom incorrect</string>
     <string name="template_delete_title">Suppression du modèle</string>
@@ -140,12 +140,12 @@
     <string name="settings_templates_name">Nom du paramètre</string>
     <string name="settings_templates_value">Valeur du paramètre</string>
     <!-- Settings templates - basic configuration types -->
-    <string name="settings_templates_custom">Paramètre personnalisé</string>
+    <string name="settings_templates_custom">Paramètre(s) personnalisé(s)</string>
     <string name="settings_templates_random_ssaid">SSAID aléatoire</string>
     <!-- Logs -->
-    <string name="logs_save">Enregistrer le journal</string>
-    <string name="logs_clear">Effacer le journal</string>
-    <string name="logs_empty">Aucun journal à enregistrer</string>
+    <string name="logs_save">Enregistrer les journaux</string>
+    <string name="logs_clear">Effacer les journaux</string>
+    <string name="logs_empty">Pas de journaux à sauvegarder</string>
     <string name="logs_saved">Journal enregistré</string>
     <!-- Filter logs -->
     <string name="title_filter_logs">Journal filtré</string>
