@@ -205,8 +205,8 @@
     <!-- Logging -->
     <string name="settings_logging">Logging</string>
     <string name="settings_logging_level">Logging level</string>
-    <string name="settings_logging_level_debug">Debugging</string>
-    <string name="settings_logging_level_default">Default</string>
+    <string name="settings_logging_level_debug">عیب‌یابی</string>
+    <string name="settings_logging_level_default">پیش‌فرض</string>
     <string name="settings_logging_level_error">Error-only</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">ابزار تنظیمات چندگانه</string>

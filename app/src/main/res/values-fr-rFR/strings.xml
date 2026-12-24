@@ -49,7 +49,7 @@
     <string name="home_new_update">Nouvelle version disponible : %s</string>
     <string name="home_update">Mise à jour : %s</string>
     <string name="home_migrate_data_fix_button">Corriger le problème</string>
-    <string name="home_migrate_data">Transférer les données</string>
+    <string name="home_migrate_data">Transférer des données</string>
     <string name="home_migrate_data_summary">Dans les deux cas, une désinstallation de HMA/HMAL sera proposée. Transférer les anciennes données ?</string>
     <string name="home_migrate_data_failed">Échec de la copie des données ou détection de plusieurs versions de HMA/HMAL.</string>
     <string name="home_migrate_data_completed">Transfert des données effectué. Un redémarrage de l\'appareil est nécessaire.</string>
@@ -63,41 +63,41 @@
     <string name="backup_restore_append">Ajouter</string>
     <string name="backup_restore_items_count">%d élément(s)</string>
     <!-- App select -->
-    <string name="list_show_system">Applications système</string>
+    <string name="list_show_system">Afficher les applis système</string>
     <string name="list_sorting">Tri</string>
     <string name="list_reverse_order">Ordre inverse</string>
     <string name="list_sort_by_label">Par nom d\'application</string>
-    <string name="list_sort_by_package_name">Par nom de package</string>
+    <string name="list_sort_by_package_name">Par nom de paquet</string>
     <string name="list_sort_by_install_time">Par date d\'installation</string>
     <string name="list_sort_by_update_time">Par date de mise à jour</string>
-    <string name="list_empty_no_enabled">Essayer d\'activer le masquage pour les applications avec le mode de fonctionnement de ce modèle et ces applications apparaîtront ici</string>
+    <string name="list_empty_no_enabled">Essayez d\'activer le masquage des applications avec le mode de fonctionnement de ce modèle : celles-ci s\'afficheront alors ici</string>
     <string name="list_empty_no_apps">Aucune application trouvée, cette application ne dispose peut-être pas de la permission d\'obtenir les informations relatives aux applications installées</string>
-    <string name="list_empty_preset">Aucune application ajoutée dans ce préréglage</string>
+    <string name="list_empty_preset">Aucune application n\'a été ajoutée à ce préréglage</string>
     <!-- Manage templates -->
-    <string name="template_usage_hint">Établir des modèles pour les applications \"sensibles\" afin de contrôler la liste d\'applications qu\'elles peuvent obtenir.\n\nListe noire (recommandée) : les applications sélectionnées dans le modèle seront invisibles aux applications qui appliquent le modèle.\nListe blanche : les applications non sélectionnées dans le modèle seront invisibles aux applications qui l\'appliquent.</string>
+    <string name="template_usage_hint">Établir des modèles pour les applications \"sensibles\" afin de contrôler la liste d\'applications qu\'elles peuvent obtenir.\n\nListe noire (recommandée) : les applications sélectionnées dans le modèle seront invisibles aux applications qui appliquent le modèle.\nListe blanche : les applications non sélectionnées dans le modèle seront invisibles pour les applications auxquelles ce modèle est appliqué.</string>
     <string name="template_new_blacklist">Créer un modèle de liste noire</string>
     <string name="template_new_whitelist">Créer un modèle de liste blanche</string>
     <string name="template_new_setting">Créer un modèle de paramètres</string>
-    <string name="template_delete">Supprimer ce modèle ?</string>
+    <string name="template_delete">Êtes-vous sûr de supprimer ce modèle ?</string>
     <string name="template_name">Nom du modèle</string>
     <string name="template_name_invalid">Nom incorrect</string>
-    <string name="template_delete_title">Suppression de modèle</string>
-    <string name="template_name_already_exist">Un modèle portant ce nom existe déjà</string>
+    <string name="template_delete_title">Suppression du modèle</string>
+    <string name="template_name_already_exist">Ce nom de modèle existe déjà</string>
     <string name="template_applied_count">Appliqué à %d applications</string>
     <string name="template_setting_count">%d paramètre(s) ajouté(s)</string>
     <string name="template_apps_visible_count">%d application(s) visible(s)</string>
     <string name="template_apps_invisible_count">%d application(s) invisibilisée(s)</string>
     <!-- App settings -->
     <string name="app_enable_hide">Activer le masquage</string>
-    <string name="app_template_config">Configuration des modèles</string>
-    <string name="app_choose_template">Sélection des modèles</string>
-    <string name="app_choose_preset">Sélection des préréglages</string>
-    <string name="app_exclude_system_apps">Exclusion des applications système</string>
-    <string name="app_exclude_system_apps_summary">Ne désactiver cette option qu\'en cas d\'absolue nécessité. Sa désactivation est susceptible de provoquer des plantages</string>
+    <string name="app_template_config">Configuration du modèle</string>
+    <string name="app_choose_template">Choisir le(s) modèle(s)</string>
+    <string name="app_choose_preset">Choisissez un préréglage</string>
+    <string name="app_exclude_system_apps">Exclure les applications système</string>
+    <string name="app_exclude_system_apps_summary">Ne désactivez cette option que si cela est vraiment nécessaire. Sa désactivation est susceptible de provoquer des plantages</string>
     <string name="app_template_using">%d modèle(s) utilisé(s)</string>
     <string name="app_preset_using">%d préréglage(s) utilisé(s)</string>
-    <string name="app_settings_preset_using">%d préréglage(s) de paramètres utilisé(s)</string>
-    <string name="app_settings_template_using">%d modèle(s) de paramètres utilisé(s)</string>
+    <string name="app_settings_preset_using">%d préréglage(s) de paramètre(s) utilisé(s)</string>
+    <string name="app_settings_template_using">Utilisation de %d modèle(s) de paramètre(s)</string>
     <string name="app_extra_settings_count">%d paramètre(s) supplémentaire(s) appliqué(s)</string>
     <string name="app_extra_apps_visible_count">%d application(s) additionnelle(s) visible(s)</string>
     <string name="app_extra_apps_invisible_count">%d application(s) supplémentaire(s) invisible(s)</string>
@@ -109,13 +109,13 @@
     <string name="app_hide_installation_source_system">Usurpation des applications système</string>
     <string name="app_hide_installation_source_system_desc">Toutes les applications système seront présentées comme n\'ayant aucune source d\'installation pour cette application</string>
     <string name="app_exclude_target_installation_source">Exclusion de l\'application cible</string>
-    <string name="app_exclude_target_installation_source_desc">Activer si cette application n\'est pas disponible sur le Play Store</string>
+    <string name="app_exclude_target_installation_source_desc">Activer cette application si celle-ci n\'est pas disponible sur le Play Store</string>
     <string name="app_force_stop_warning">Ne pas oublier de forcer l\'arrêt de l\'application cible après avoir enregistré la configuration</string>
     <string name="app_invert_activity_launch_protection">Inversion de la protection contre le lancement d\'activité</string>
-    <string name="app_invert_activity_launch_protection_desc">Cette option inversera l\'option \"Interrompre l\'activité de l\'application si elle n\'est pas utilisée\" dans les paramètres de l\'application sur l\'appareil.</string>
-    <string name="app_global_activity_launch_protection_state">L\'option de protection globale est : %s</string>
+    <string name="app_invert_activity_launch_protection_desc">Cette option inversera l\'option \"Interrompre l\'activité de l\'application si elle n\'est pas utilisée\" dans les paramètres.</string>
+    <string name="app_global_activity_launch_protection_state">L\'option de protection globale est de %s</string>
     <string name="app_force_stop_launch">Forcer l\'arrêt et relancer</string>
-    <string name="app_launch">Démarrer</string>
+    <string name="app_launch">Lancement</string>
     <string name="app_launch_failed">Échec du démarrage de l\'application. Pour plus de détails, consulter les journaux d\'erreurs</string>
     <string name="app_restrict_zygote_permissions">Restriction des permissions de Zygote</string>
     <string name="app_restrict_zygote_permissions_desc">Cette option peut provoquer des plantages ou des faux positifs et doit être utilisée avec prudence.</string>
@@ -125,8 +125,8 @@
     <string name="title_preset_manage">Affichage des préréglages</string>
     <string name="title_ignored_apps_for_presets">Applications ignorées</string>
     <string name="preset_xposed">Modules LSPosed/Xposed</string>
-    <string name="preset_root_apps">Gestionnaires de root/Applications \"root\"</string>
-    <string name="preset_custom_rom">Applications des ROM personnalisées</string>
+    <string name="preset_root_apps">Gestionnaires de droits root / Applications rootées</string>
+    <string name="preset_custom_rom">Applications pour ROM personnalisées</string>
     <string name="preset_sus_apps">Applications suspectes</string>
     <string name="preset_detector_apps">Applications de détection/vérification</string>
     <string name="preset_shizuku_dhizuku">Applications Shizuku/Dhizuku</string>
@@ -140,12 +140,12 @@
     <string name="settings_templates_name">Nom du paramètre</string>
     <string name="settings_templates_value">Valeur du paramètre</string>
     <!-- Settings templates - basic configuration types -->
-    <string name="settings_templates_custom">Paramètre personnalisé</string>
+    <string name="settings_templates_custom">Paramètre(s) personnalisé(s)</string>
     <string name="settings_templates_random_ssaid">SSAID aléatoire</string>
     <!-- Logs -->
-    <string name="logs_save">Enregistrer le journal</string>
-    <string name="logs_clear">Effacer le journal</string>
-    <string name="logs_empty">Aucun journal à enregistrer</string>
+    <string name="logs_save">Enregistrer les journaux</string>
+    <string name="logs_clear">Effacer les journaux</string>
+    <string name="logs_empty">Pas de journaux à sauvegarder</string>
     <string name="logs_saved">Journal enregistré</string>
     <!-- Filter logs -->
     <string name="title_filter_logs">Journal filtré</string>
