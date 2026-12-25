@@ -32,12 +32,12 @@ object SystemServerHook {
 
         thread {
             try {
-                classLoader = awaitSystemServerClassLoader() ?: return@thread
                 val pms = waitForService(PACKAGE_MANAGER_SERVICE) as? IPackageManager
                 if (pms == null) {
                     logE(TAG) { "Package manager unavailable" }
                     return@thread
                 }
+                classLoader = awaitSystemServerClassLoader(pms) ?: return@thread
                 val pmn = waitForService(PACKAGE_MANAGER_NATIVE_SERVICE)
                 logD(TAG) { "Got pms: $pms, $pmn" }
 
@@ -51,7 +51,7 @@ object SystemServerHook {
         }
     }
 
-    private fun awaitSystemServerClassLoader(): ClassLoader? {
+    private fun awaitSystemServerClassLoader(pms: IPackageManager): ClassLoader? {
         val start = SystemClock.elapsedRealtime()
         val deadline = start + CLASS_LOADER_TIMEOUT_MS
         var warned = false
@@ -70,10 +70,15 @@ object SystemServerHook {
             }
         }
 
+        // After boot the main thread may have a shared context loader. The local
+        // package manager implementation can still see the system server classes.
+        val serviceLoader = pms.javaClass.classLoader
         while (SystemClock.elapsedRealtime() < deadline) {
-            val loader = resolve(Looper.getMainLooper()?.thread?.contextClassLoader)
+            val contextLoader = Looper.getMainLooper()?.thread?.contextClassLoader
+            val loader = resolve(contextLoader) ?: resolve(serviceLoader.takeUnless { it === contextLoader })
             if (loader != null) {
-                logI(TAG) { "Class loader ready in ${SystemClock.elapsedRealtime() - start} ms" }
+                val source = if (loader === contextLoader) "main thread" else "package manager"
+                logI(TAG) { "Class loader ready via $source in ${SystemClock.elapsedRealtime() - start} ms" }
                 return loader
             }
             val remaining = deadline - SystemClock.elapsedRealtime()
