@@ -48,12 +48,15 @@ class PermissionManagerHook : PmsHookTargetBase() {
                 val permissionName = frame.getArgument(1) as? String ?: return@hookAfter
                 val targetUid = frame.getArgument(3) as? Int ?: return@hookAfter
 
+                val callingUid = Binder.getCallingUid()
+                val callingApps = getPackagesForUidLocal(callingUid)
+
                 applyPackageHidingLambda(
                     methodName,
                     hookData,
-                    { Binder.getCallingUid() },
-                    { getPackagesForUidLocal(targetUid).firstOrNull() },
-                    ::getPackagesForUidLocal,
+                    { callingUid },
+                    { takeTargetApp(targetUid, callingApps) },
+                    { callingApps },
                     {
                         returnSystemUidGrantedPermission(targetUid, permissionName)
                     },
@@ -67,28 +70,41 @@ class PermissionManagerHook : PmsHookTargetBase() {
                 if (hookData.result == PackageManager.PERMISSION_DENIED) return@hookAfter
 
                 val args = frame.dumpArgs()
+                val callingUid = if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+                    args[4] as? Int
+                } else {
+                    Binder.getCallingUid()
+                } ?: return@hookAfter
+
+                val callingApps = getPackagesForUidLocal(callingUid)
+
                 val permissionName = args.firstOrNullWithType<String>() ?: return@hookAfter
-                val uid = args.firstWithType<Int>()
+                val targetUid = args.firstWithType<Int>()
 
                 applyPackageHidingLambda(
                     methodName,
                     hookData,
+                    { callingUid },
+                    { takeTargetApp(targetUid, callingApps) },
+                    { callingApps },
                     {
-                        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
-                            args[4] as? Int
-                        } else {
-                            Binder.getCallingUid()
-                        }
-                    },
-                    { getPackagesForUidLocal(uid).firstOrNull() },
-                    ::getPackagesForUidLocal,
-                    {
-                        returnSystemUidGrantedPermission(uid, permissionName)
+                        returnSystemUidGrantedPermission(targetUid, permissionName)
                     },
                 )
             }
         }
     }
+
+    private fun takeTargetApp(
+        targetUid: Int,
+        callingApps: Array<String>,
+    ) = getPackagesForUidLocal(targetUid).takeIf { list ->
+        list.all { pkg ->
+            callingApps.any { caller ->
+                service.shouldHide(caller, pkg)
+            }
+        }
+    }?.firstOrNull()
 
     /**
      * This is a replica of https://android.googlesource.com/platform/frameworks/base/+/android-17.0.0_r1/services/permission/java/com/android/server/permission/access/permission/PermissionService.kt#627

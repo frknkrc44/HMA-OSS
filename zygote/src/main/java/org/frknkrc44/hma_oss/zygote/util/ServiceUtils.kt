@@ -11,7 +11,6 @@ import android.os.ServiceManager
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
-import com.v7878.unsafe.Reflection
 import icu.nullptr.hidemyapplist.common.JsonConfig
 import icu.nullptr.hidemyapplist.common.PropertyUtils
 import icu.nullptr.hidemyapplist.common.Utils.containsMultiple
@@ -22,10 +21,7 @@ import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logV
-import org.frknkrc44.hma_oss.zygote.util.Logcat.logW
-import org.frknkrc44.hma_oss.zygote.util.ZLUtils.findField
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 
 object ServiceUtils {
     private const val TAG = "ServiceUtils"
@@ -47,40 +43,6 @@ object ServiceUtils {
         } while ((ServiceManager.getService(name).also { service = it }) == null && ++count < 100)
 
         return service
-    }
-
-    private val packageNameAccessors = ConcurrentHashMap<Class<*>, (Any) -> String?>()
-
-    fun getPackageNameFromPackageSettings(packageSettings: Any?): String? {
-        if (packageSettings == null) return null
-
-        val accessor = packageNameAccessors.computeIfAbsent(packageSettings.javaClass) {
-            resolvePackageNameAccessor(packageSettings.javaClass)
-        }
-        return runCatching { accessor(packageSettings) }.getOrNull()
-    }
-
-    private fun resolvePackageNameAccessor(clazz: Class<*>): (Any) -> String? {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val handle = runCatching {
-                Reflection.unreflect(clazz.getMethod("getPackageName"))
-            }.getOrNull()
-
-            if (handle != null) {
-                return { handle.invoke(it) as? String }
-            }
-
-            logW(TAG) { "@resolvePackageNameAccessor: Cannot find the accessor, trying alt method" }
-        }
-
-        val name = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) "mName" else "name"
-        val field = findField(clazz, name)?.takeIf { it.type == String::class.java }
-        if (field != null) {
-            return { field.get(it) as? String }
-        }
-
-        logE(TAG) { "@resolvePackageNameAccessor: Cannot find the accessor, all attempts failed" }
-        return { null }
     }
 
     fun findAndVerifyAppSignature(pms: IPackageManager): Int {
@@ -136,6 +98,8 @@ object ServiceUtils {
                     "BulkHooker",
                     "com.v7878",
                     "MethodHandle",
+                    $$$$"$$$Invoker",
+                    "icu.nullptr.hidemyapplist",
                     BuildConfig.APP_PACKAGE_NAME,
                 ) && !item.fileName.containsMultiple(
                     "r8-map-id-",

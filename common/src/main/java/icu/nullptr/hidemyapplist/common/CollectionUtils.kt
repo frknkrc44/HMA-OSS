@@ -9,21 +9,16 @@ object CollectionUtils {
         return this.filter { (key, value) -> predicate(key, value) }.count { this.remove(it.key) != null }
     }
 
-    inline fun <K> MutableSet<K>.removeIfWithCount(predicate: (K) -> Boolean): Int {
+    inline fun <K> MutableCollection<K>.removeIfWithCount(predicate: (K) -> Boolean): Int {
         return this.filter { key -> predicate(key) }.count { this.remove(it) }
     }
 
-    inline fun <reified T> MutableList<T>.sync(elements: Array<T>) {
+    inline fun <reified T> MutableCollection<T>.sync(elements: Array<T>) {
         clear()
         addAll(elements)
     }
 
-    inline fun <reified T> MutableList<T>.sync(elements: Iterable<T>) {
-        clear()
-        addAll(elements)
-    }
-
-    inline fun <reified T> MutableSet<T>.sync(elements: Iterable<T>) {
+    inline fun <reified T> MutableCollection<T>.sync(elements: Iterable<T>) {
         clear()
         addAll(elements)
     }

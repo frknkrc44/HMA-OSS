@@ -24,11 +24,14 @@ class BroadcastHook : IFrameworkHook {
     override fun load() {
         hooker.apply {
             if (modernHooks) {
-                hookBefore(
-                    BROADCAST_PROCESS_QUEUE_CLASS,
-                    "enqueueOutgoingBroadcast",
-                    hook = ::enqueueBroadcastLocked,
-                )
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
+                    Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.CINNAMON_BUN_2) {
+                    hookBefore(
+                        BROADCAST_PROCESS_QUEUE_CLASS,
+                        "enqueueOutgoingBroadcast",
+                        hook = ::enqueueBroadcastLocked,
+                    )
+                }
 
                 hookBefore(
                     BROADCAST_PROCESS_QUEUE_CLASS,
