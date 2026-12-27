@@ -4,8 +4,8 @@ import android.os.SystemProperties
 import android.util.Log
 import org.frknkrc44.hma_oss.common.BuildConfig
 import org.frknkrc44.hma_oss.zygote.service.UserService.service
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ExecutorService
@@ -22,6 +22,8 @@ object Logcat {
         { r -> Thread(r) },
         ThreadPoolExecutor.DiscardOldestPolicy()
     )
+
+    private val dateFormat = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss", Locale.US)
 
     inline fun logV(tag: String, cause: Throwable? = null, msg: () -> String) = logWithLevel(Log.VERBOSE, tag, cause, msg)
 
@@ -59,7 +61,7 @@ object Logcat {
                 Log.ERROR   -> "ERROR"
                 else        -> "?WTF?"
             }
-            val date = SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
+            val date = dateFormat.format(ZonedDateTime.now())
             append("[$levelStr] <$date> ($tag) $msg")
             if (!endsWith('\n')) append('\n')
             if (cause != null) {
