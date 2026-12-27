@@ -9,7 +9,9 @@ class HookData(initialValue: Any? = null) {
     var skipAfter: Boolean = false
         private set
 
-    val sharedData = mutableMapOf<String, Any?>()
+    val sharedData by lazy(LazyThreadSafetyMode.NONE) {
+        mutableMapOf<String, Any?>()
+    }
 
     var result: Any? = initialValue
         set(newValue) {

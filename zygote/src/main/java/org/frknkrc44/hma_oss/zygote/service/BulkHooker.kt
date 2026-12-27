@@ -164,18 +164,23 @@ class BulkHooker {
         frame: EmulatedStackFrame,
         crossinline hook: (methodName: String, frame: EmulatedStackFrame, hookData: HookData) -> Unit,
     ) {
-        val value = HookData()
+        var throwable: Throwable? = null
 
         try {
             Transformers.invokeExactPlain(original, frame)
         } catch (it: Throwable) {
             logD(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on original function" }
-            value.throwable = it
+            throwable = it
         }
 
-        if (value.throwable == null) {
-            value.result = frame.accessor().getValue(RETURN_VALUE_IDX)
-        }
+        val value = HookData(
+            if (throwable == null) {
+                frame.accessor().getValue(RETURN_VALUE_IDX)
+            } else {
+                null
+            }
+        )
+        value.throwable = throwable
 
         if (handleAfterThrows || value.throwable == null) {
             try {
@@ -191,7 +196,9 @@ class BulkHooker {
             throw it
         }
 
-        frame.setReturnValue(value.result)
+        if (value.replace) {
+            frame.setReturnValue(value.result)
+        }
     }
 
     inline fun hookBeforeNAfter(
