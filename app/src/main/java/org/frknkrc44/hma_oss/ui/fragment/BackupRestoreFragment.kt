@@ -12,7 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.androidbroadcast.vbpd.viewBinding
-import icu.nullptr.hidemyapplist.common.CollectionUtils.removeIf
+import icu.nullptr.hidemyapplist.common.CollectionUtils.removeIfWithCount
 import icu.nullptr.hidemyapplist.common.CollectionUtils.sync
 import icu.nullptr.hidemyapplist.common.Constants.CONFIG_VERSION_NO_SETTINGS
 import icu.nullptr.hidemyapplist.common.JsonConfig
@@ -319,15 +319,15 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
     }
 
     private fun clearNotImportedItems(onFinish: () -> Unit) {
-        importedConfig.scope.removeIf { pkg, _ ->
+        importedConfig.scope.removeIfWithCount { pkg, _ ->
             !markedForBackup[BRCategory.APP]!!.contains(pkg)
         }
 
-        importedConfig.templates.removeIf { template, _ ->
+        importedConfig.templates.removeIfWithCount { template, _ ->
             !markedForBackup[BRCategory.TEMPLATE]!!.contains(template)
         }
 
-        importedConfig.settingsTemplates.removeIf { template, _ ->
+        importedConfig.settingsTemplates.removeIfWithCount { template, _ ->
             !markedForBackup[BRCategory.SETTINGS_TEMPLATE]!!.contains(template)
         }
 
