@@ -169,6 +169,12 @@ class BulkHooker {
             throwable = it
         }
 
+        if (!handleAfterThrows && throwable != null) {
+            ServiceUtils.clearStackTraces(throwable)
+
+            throw throwable
+        }
+
         val value = HookData(
             if (throwable == null) {
                 frame.accessor().getValue(RETURN_VALUE_IDX)
@@ -178,12 +184,10 @@ class BulkHooker {
         )
         value.throwable = throwable
 
-        if (handleAfterThrows || value.throwable == null) {
-            try {
-                hook.onHook(methodName, frame, value)
-            } catch (it: Throwable) {
-                logE(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on hook" }
-            }
+        try {
+            hook.onHook(methodName, frame, value)
+        } catch (it: Throwable) {
+            logE(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on hook" }
         }
 
         value.throwable?.let {
