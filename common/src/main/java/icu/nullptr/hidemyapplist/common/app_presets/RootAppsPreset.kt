@@ -68,7 +68,6 @@ class RootAppsPreset(private val appPresets: AppPresets) : BasePreset(NAME) {
         "ua.polodarb.gmsflags.reborn",
         "com.tortel.syslog",
         "com.jhc.detach",
-        "com.sunilpaulmathew.debloater",
         "com.rk.taskmanager",
         "be.mygod.vpnhotspot",
         "com.emanuelef.remote_capture",
