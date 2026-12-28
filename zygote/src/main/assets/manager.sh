@@ -80,6 +80,6 @@ install_launch_manager() {
     fi
   done
 
-  install_manager
+  install_pkg "$CURRENT_USER"
   launch_pkg "$CURRENT_USER"
 }
