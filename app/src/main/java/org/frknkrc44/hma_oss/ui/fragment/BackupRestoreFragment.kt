@@ -114,7 +114,7 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
                         else R.string.home_restore_config
             ),
             menuRes = R.menu.menu_backup_restore,
-            onMenuOptionSelected = this@BackupRestoreFragment::onMenuOptionSelected
+            onMenuOptionSelected = ::onMenuOptionSelected
         )
 
         if (isBackupMode) {
