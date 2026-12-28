@@ -5,6 +5,7 @@ import android.content.pm.IPackageManager
 import android.os.Build
 import android.os.Bundle
 import icu.nullptr.hidemyapplist.common.Constants.PROVIDER_AUTHORITY
+import icu.nullptr.hidemyapplist.common.Utils.getAppIdFromUid
 import icu.nullptr.hidemyapplist.common.Utils.getUserFromCallingUid
 import org.frknkrc44.hma_oss.common.BuildConfig
 import org.frknkrc44.hma_oss.zygote.util.ActivityManagerUtils.getContentProviderExternal
@@ -25,7 +26,9 @@ object UserService {
 
     private val uidObserver = object : UidObserverAdapter() {
         override fun onUidActive(uid: Int) {
-            if (managerAppUid < 0 || uid != managerAppUid) {
+            // The manager is one package with one app id in every user. managerAppUid is the uid of the first user
+            // that has it, so compare app ids: with user 0 headless, the person opens it in user 10 or above.
+            if (managerAppUid < 0 || getAppIdFromUid(uid) != getAppIdFromUid(managerAppUid)) {
                 return
             }
 
