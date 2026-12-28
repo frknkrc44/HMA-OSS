@@ -37,6 +37,8 @@ object ZygoteConstants {
     const val PACKAGE_INSTALLER_SERVICE_CLASS = "com.android.server.pm.PackageInstallerService"
     const val INSTALLER_CLASS = "com.android.server.pm.Installer"
     const val APP_WIDGET_SERVICE_IMPL_CLASS = "com.android.server.appwidget.AppWidgetServiceImpl"
+    const val PACKAGE_INSTALLER_SESSION_CLASS = "com.android.server.pm.PackageInstallerSession"
+    const val PACKAGE_MANAGER_EXCEPTION_CLASS = "com.android.server.pm.PackageManagerException"
 
     const val CONSTRUCTOR_METHOD_NAME = "<init>"
 
@@ -47,4 +49,7 @@ object ZygoteConstants {
     const val GBOARD_CLASS_NAME = "com.android.inputmethod.latin.LatinIME"
 
     const val PARAMETER_COUNT_UNKNOWN = -1
+
+    const val INSTALL_FAILED_INVALID_APK = -2
+    const val MISSING_EXISTING_BASE_PACKAGE = "Missing existing base package"
 }
