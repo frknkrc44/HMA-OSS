@@ -34,12 +34,7 @@ launch_pkg() {
 CURRENT_USER=$(am get-current-user 2>/dev/null)
 case "$CURRENT_USER" in
   '' | *[!0-9]*)
-    if is_hsum
-    then
-      CURRENT_USER=10
-    else
-      CURRENT_USER=0
-    fi
+    CURRENT_USER=0
     ;;
 esac
 
