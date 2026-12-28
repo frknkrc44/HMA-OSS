@@ -43,6 +43,18 @@ case "$CURRENT_USER" in
     ;;
 esac
 
+if is_hsum && [ "$CURRENT_USER" -eq 0 ]
+then
+  CURRENT_USER=10
+fi
+
+# fix previous issues
+if is_hsum && test -n "$(pm list packages --user 0 org.frknkrc44.hma_oss)"
+then
+  pm install-existing --user $CURRENT_USER org.frknkrc44.hma_oss
+  pm uninstall --user 0 org.frknkrc44.hma_oss
+fi
+
 install_manager() {
   # we need to determine the manager app was installed or not at first
   installed=0
