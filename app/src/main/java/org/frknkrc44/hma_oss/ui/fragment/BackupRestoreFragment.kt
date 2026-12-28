@@ -8,6 +8,8 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.clearFragmentResultListener
+import androidx.fragment.app.setFragmentResultListener
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -17,10 +19,12 @@ import icu.nullptr.hidemyapplist.common.CollectionUtils.sync
 import icu.nullptr.hidemyapplist.common.Constants.CONFIG_VERSION_NO_SETTINGS
 import icu.nullptr.hidemyapplist.common.JsonConfig
 import icu.nullptr.hidemyapplist.common.Utils.cleanRemnantsFromConfig
+import icu.nullptr.hidemyapplist.data.AppConstants
 import icu.nullptr.hidemyapplist.service.ConfigManager
 import icu.nullptr.hidemyapplist.ui.util.applyPageWindowInsets
 import icu.nullptr.hidemyapplist.ui.util.contentResolver
 import icu.nullptr.hidemyapplist.ui.util.navController
+import icu.nullptr.hidemyapplist.ui.util.navigate
 import icu.nullptr.hidemyapplist.ui.util.setupToolbar
 import icu.nullptr.hidemyapplist.ui.util.showToast
 import icu.nullptr.hidemyapplist.util.PackageHelper.loadAppLabel
@@ -176,6 +180,10 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
                 if (isBackupMode) R.string.backup_restore_backup_settings
                 else R.string.backup_restore_restore_settings
             )
+
+            setOnCheckedChangeListener { _, value ->
+                binding.defaultConfig.isEnabled = isRestoreDefaultConfigEnabled(value)
+            }
         }
 
         with(binding.switchOverwriteApps) {
@@ -220,6 +228,26 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
                         R.string.backup_restore_append
                     }
                 )
+            }
+        }
+
+        with(binding.defaultConfig) {
+            isEnabled = isRestoreDefaultConfigEnabled()
+
+            setOnClickListener {
+                setFragmentResultListener("bulk_app_settings") { _, bundle ->
+                    val appConfigStr = bundle.getString("appConfig")
+                    importedConfig.defaultConfig =
+                        if (appConfigStr != null) JsonConfig.AppConfig.parse(appConfigStr) else null
+                    clearFragmentResultListener("bulk_app_settings")
+                }
+                val args = AppSettingsV2FragmentArgs(
+                    packageName = "bulk_config",
+                    inputConfig = importedConfig.defaultConfig?.toString(),
+                    mode = AppConstants.APP_CONFIG_MODE_BULK_CONFIG,
+                    customSubtitle = getString(R.string.settings_default_config),
+                )
+                navigate(R.id.nav_app_settings, args.toBundle())
             }
         }
 
@@ -299,15 +327,15 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
                 }
             }
 
+            val currentConfig = ConfigManager.getRawConfig(true)
             if (!includeSettings || importedConfig.configVersion == CONFIG_VERSION_NO_SETTINGS) {
-                val currentConfig = ConfigManager.getRawConfig(true)
-
                 currentConfig.scope.sync(importedConfig.scope)
                 currentConfig.templates.sync(importedConfig.templates)
                 currentConfig.settingsTemplates.sync(importedConfig.settingsTemplates)
 
                 ConfigManager.importConfig(currentConfig.toString())
             } else {
+                importedConfig.disabledHooks.sync(currentConfig.disabledHooks)
                 ConfigManager.importConfig(importedConfig.toString())
             }
 
@@ -382,4 +410,7 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
             }
             .show()
     }
+
+    private fun isRestoreDefaultConfigEnabled(settingsIncluded: Boolean = includeSettings) =
+        settingsIncluded && importedConfig.configVersion != CONFIG_VERSION_NO_SETTINGS
 }
