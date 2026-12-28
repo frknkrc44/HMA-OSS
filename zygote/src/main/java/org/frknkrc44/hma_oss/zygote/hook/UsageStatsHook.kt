@@ -1,19 +1,25 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
 import android.app.usage.AppStandbyInfo
+import android.app.usage.StorageStats
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStats
+import android.content.pm.PackageManager
 import android.content.pm.ParceledListSlice
 import android.os.Build
+import android.os.ParcelableException
 import com.v7878.unsafe.AndroidUnsafe
 import com.v7878.unsafe.Reflection.fieldOffset
+import org.frknkrc44.hma_oss.zygote.service.HookData
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.lastOrNullWithType
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getObjectField
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.setObjectField
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.STORAGE_STATS_SERVICE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.USAGE_STATS_BINDER_SERVICE_CLASS
 import java.util.concurrent.atomic.AtomicReference
 
@@ -229,6 +235,36 @@ class UsageStatsHook : IFrameworkHook {
                     hookData.result = false
                 }
             }
+
+            hookAfter(
+                STORAGE_STATS_SERVICE_CLASS,
+                "queryStatsForPackage",
+            ) { methodName, frame, hookData ->
+                val stats = hookData.result as? StorageStats ?: return@hookAfter
+
+                applyStorageStatsHiding(
+                    methodName,
+                    stats,
+                    frame.getArgument(2) as? String,
+                    hookData,
+                )
+            }
+
+            hookAfter(
+                STORAGE_STATS_SERVICE_CLASS,
+                "queryStatsForUid",
+            ) { methodName, frame, hookData ->
+                val stats = hookData.result as? StorageStats ?: return@hookAfter
+
+                applyStorageStatsHiding(
+                    methodName,
+                    stats,
+                    (frame.getArgument(2) as? Int)?.let {
+                        getPackagesForUidLocal(it).firstOrNull()
+                    },
+                    hookData,
+                )
+            }
         }
     }
 
@@ -290,4 +326,31 @@ class UsageStatsHook : IFrameworkHook {
 
     private fun UsageEvents.Event.getTaskRootClass() =
         getObjectField(this, "mTaskRootClass") as? String
+
+    private fun applyStorageStatsHiding(
+        methodName: String,
+        stats: StorageStats,
+        callerInput: String?,
+        hookData: HookData,
+    ) {
+        val caller = callerInput ?: return
+        val target = stats.getPackageName()
+
+        if (service.shouldHide(caller, target)) {
+            val last = lastFilteredApp.getAndSet(caller)
+            if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
+            logD(TAG) { "@$methodName: caller: $caller target: $target" }
+
+            hookData.throwable = ParcelableException(PackageManager.NameNotFoundException(target))
+        }
+    }
+
+    private fun StorageStats.getPackageName() =
+        getPNField() ?: getUidField()?.let { getPackagesForUidLocal(it).firstOrNull() }
+
+    private fun StorageStats.getPNField() =
+        getObjectField(this, "packageName") as? String
+
+    private fun StorageStats.getUidField() =
+        getObjectField(this, "uid") as? Int
 }
