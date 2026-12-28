@@ -245,7 +245,7 @@ class UsageStatsHook : IFrameworkHook {
                 applyStorageStatsHiding(
                     methodName,
                     stats,
-                    frame.getArgument(2) as? String,
+                    frame.dumpArgs().lastOrNullWithType(),
                     hookData,
                 )
             }
@@ -259,9 +259,7 @@ class UsageStatsHook : IFrameworkHook {
                 applyStorageStatsHiding(
                     methodName,
                     stats,
-                    (frame.getArgument(2) as? Int)?.let {
-                        getPackagesForUidLocal(it).firstOrNull()
-                    },
+                    frame.dumpArgs().lastOrNullWithType(),
                     hookData,
                 )
             }
