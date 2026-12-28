@@ -90,7 +90,7 @@ object ZLUtils {
     }
 
     fun EmulatedStackFrame.setReturnValue(value: Any?) {
-        if (type().returnType() != Void::class.java) {
+        if (type().returnType() != Void.TYPE) {
             accessor().setValue(RETURN_VALUE_IDX, value)
         }
     }
