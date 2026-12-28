@@ -398,16 +398,8 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
         MaterialAlertDialogBuilder(requireContext())
             .setCancelable(false)
             .setTitle(R.string.home_import_failed)
-            .setMessage(cause.message)
+            .setMessage(cause.stackTraceToString())
             .setPositiveButton(android.R.string.ok, null)
-            .setNegativeButton(R.string.show_crash_log) { _, _ ->
-                MaterialAlertDialogBuilder(requireActivity())
-                    .setCancelable(false)
-                    .setTitle(R.string.home_import_failed)
-                    .setMessage(cause.stackTraceToString())
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show()
-            }
             .show()
     }
 
