@@ -120,6 +120,8 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
         if (isBackupMode) {
             importedConfig = ConfigManager.getRawConfig(true)
             loadScreenContents()
+        }  else if (::importedConfig.isInitialized) {
+            loadScreenContents()
         } else {
             binding.mainLayout.isVisible = false
             restoreSAFLauncher.launch("application/json")
