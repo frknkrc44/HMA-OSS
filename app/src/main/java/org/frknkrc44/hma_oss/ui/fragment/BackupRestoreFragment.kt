@@ -184,7 +184,7 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
             )
 
             setOnCheckedChangeListener { _, value ->
-                binding.defaultConfig.isEnabled = isRestoreDefaultConfigEnabled(value)
+                binding.defaultConfig.buttonEnabled = isRestoreDefaultConfigEnabled(value)
             }
         }
 
@@ -234,7 +234,7 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
         }
 
         with(binding.defaultConfig) {
-            isEnabled = isRestoreDefaultConfigEnabled()
+            buttonEnabled = isRestoreDefaultConfigEnabled()
 
             setOnClickListener {
                 setFragmentResultListener("bulk_app_settings") { _, bundle ->
@@ -405,6 +405,6 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
             .show()
     }
 
-    private fun isRestoreDefaultConfigEnabled(settingsIncluded: Boolean = includeSettings) =
-        settingsIncluded && importedConfig.configVersion != CONFIG_VERSION_NO_SETTINGS
+    private fun isRestoreDefaultConfigEnabled(enabled: Boolean = includeSettings) =
+        enabled && importedConfig.configVersion != CONFIG_VERSION_NO_SETTINGS
 }

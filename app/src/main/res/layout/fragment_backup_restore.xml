@@ -119,7 +119,7 @@
             android:layout_height="wrap_content"
             app:text="@string/settings_default_config"
             app:buttonText="@string/edit"
-            app:icon="@drawable/outline_settings_24" />
+            app:icon="@drawable/add_moderator_24px" />
 
     </LinearLayout>
 </LinearLayout>
