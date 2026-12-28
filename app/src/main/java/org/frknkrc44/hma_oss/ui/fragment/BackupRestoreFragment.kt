@@ -397,11 +397,21 @@ class BackupRestoreFragment : Fragment(R.layout.fragment_backup_restore) {
     }
 
     private fun onImportFailed(cause: Throwable) {
-        MaterialAlertDialogBuilder(requireContext())
+        val context = requireContext()
+
+        MaterialAlertDialogBuilder(context)
             .setCancelable(false)
             .setTitle(R.string.home_import_failed)
-            .setMessage(cause.stackTraceToString())
+            .setMessage(cause.message)
             .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(R.string.show_crash_log) { _, _ ->
+                MaterialAlertDialogBuilder(context)
+                    .setCancelable(false)
+                    .setTitle(R.string.home_import_failed)
+                    .setMessage(cause.stackTraceToString())
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
             .show()
     }
 
