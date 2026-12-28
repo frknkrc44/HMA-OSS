@@ -2,29 +2,68 @@
 
 APK_FILE=$MODPATH/manager.apk
 
-install_pkg() {
-  pm install --user $1 $APK_FILE 2>&1
+is_hsum() {
+  mode=$(cmd user is-headless-system-user-mode 2>/dev/null)
+  if [ "$mode" = "true" ]
+  then
+    return 0
+  elif [ "$mode" = "false" ]
+  then
+    return 1
+  fi
 
-  [ $? -ne 0 ] && ui_print "! Cannot install the manager app for user "$user
+  prop=$(getprop ro.fw.mu.headless_system_user 2>/dev/null)
+  [ "$prop" = "true" ]
 }
 
-# we need to determine the manager app was installed or not at first
-if test -n "$(pm list packages --user -1 org.frknkrc44.hma_oss)"
-then
-  # determine the installed user
-  for user in $(pm list users | cut -f1 -d: | cut -f2 -d{ | tail -n +2)
-  do
-    # if path detected in user then install the manager app for it (except Xiaomi's dual app space)
-    if [ "$user" != "999" ] && pm path --user $user org.frknkrc44.hma_oss &> /dev/null
+install_pkg() {
+  target_user="$1"
+  if ! pm install --user "$target_user" "$APK_FILE" 2>&1
+  then
+    ui_print "! Cannot install the manager app for user ${target_user}"
+    return 1
+  fi
+}
+
+CURRENT_USER=$(am get-current-user 2>/dev/null)
+case "$CURRENT_USER" in
+  '' | *[!0-9]*)
+    if is_hsum
     then
-      ui_print "- Installing manager app update for user "$user
-
-      install_pkg $user
+      CURRENT_USER=10
+    else
+      CURRENT_USER=0
     fi
-  done
-else
-  ui_print "- Installing manager app for user 0"
+    ;;
+esac
 
-  # install it into user 0
-  install_pkg 0
+# fix previous issues
+if is_hsum && test -n "$(pm list packages --user 0 org.frknkrc44.hma_oss)"
+then
+  pm install-existing --user $CURRENT_USER org.frknkrc44.hma_oss
+  pm uninstall --user 0 org.frknkrc44.hma_oss
+fi
+
+# we need to determine the manager app was installed or not at first
+installed=0
+for user in $(pm list users 2>/dev/null | sed -n 's/.*UserInfo{\([0-9][0-9]*\):.*/\1/p')
+do
+  # if path detected in user then install the manager app for it (except Xiaomi's dual app space)
+  if [ "$user" != "999" ] && pm path --user $user org.frknkrc44.hma_oss &> /dev/null
+  then
+    ui_print "- Installing manager app update for user "$user
+
+    if install_pkg $user
+    then
+      installed=1
+    fi
+  fi
+done
+
+# install it into user 0 (CURRENT_USER for HSUM)
+if [ "$installed" -eq 0 ]
+then
+  ui_print "- Installing manager app for ${CURRENT_USER}"
+
+  install_pkg "$CURRENT_USER"
 fi
