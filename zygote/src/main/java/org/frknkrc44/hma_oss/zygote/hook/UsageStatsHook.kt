@@ -256,7 +256,7 @@ class UsageStatsHook : IFrameworkHook {
                 if (service.shouldHideMultiple(caller, *targets)) {
                     val last = lastFilteredApp.getAndSet(caller)
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
-                    logD(TAG) { "@$methodName: caller: $caller target: ${targets.contentToString()}" }
+                    logD(TAG) { "@$methodName: insecure query from $caller" }
 
                     hookData.throwable = ParcelableException(
                         PackageManager.NameNotFoundException(targets.first()))
@@ -278,9 +278,65 @@ class UsageStatsHook : IFrameworkHook {
                 if (service.shouldHideMultiple(caller, *targets)) {
                     val last = lastFilteredApp.getAndSet(caller)
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
-                    logD(TAG) { "@$methodName: caller: $caller target: ${targets.contentToString()}" }
+                    logD(TAG) { "@$methodName: insecure query from $caller" }
+                    service.increasePMFilterCount(caller)
 
                     hookData.result = newStorageStats(stats, secondArg)
+                }
+            }
+
+            hookAfter(
+                STORAGE_STATS_SERVICE_CLASS,
+                "getCacheQuotaBytes",
+            ) { methodName, frame, hookData ->
+                val args = frame.dumpArgs()
+                val caller = args.lastOrNullWithType<String>() ?: return@hookAfter
+                val targetUid = args.lastOrNullWithType<Int>() ?: return@hookAfter
+                val targets = getPackagesForUidLocal(targetUid)
+                if (service.shouldHideMultiple(caller, *targets)) {
+                    val last = lastFilteredApp.getAndSet(caller)
+                    if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
+                    logD(TAG) { "@$methodName: insecure query from $caller" }
+                    service.increasePMFilterCount(caller)
+
+                    hookData.result = defaultQuota
+                }
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                hookAfter(
+                    STORAGE_STATS_SERVICE_CLASS,
+                    "queryArtManagedStats",
+                ) { methodName, frame, hookData ->
+                    val caller = getPackagesForUidLocal().firstOrNull {
+                        service.isHookEnabled(it)
+                    } ?: return@hookAfter
+
+                    val target = frame.getArgument(1) as? String
+                    if (target.isNullOrEmpty()) {
+                        val old = hookData.result as StorageStats
+
+                        val uid = frame.getArgument(3) as Int
+                        val targets = getPackagesForUidLocal(uid)
+                        if (service.shouldHideMultiple(caller, *targets)) {
+                            val last = lastFilteredApp.getAndSet(caller)
+                            if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
+                            logD(TAG) { "@$methodName: insecure query from $caller" }
+                            service.increasePMFilterCount(caller)
+
+                            hookData.result = newStorageStats(old, uid)
+                        }
+                    } else {
+                        if (service.shouldHide(caller, target)) {
+                            val last = lastFilteredApp.getAndSet(caller)
+                            if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
+                            logD(TAG) { "@$methodName: insecure query from $caller" }
+                            service.increasePMFilterCount(caller)
+
+                            hookData.throwable = ParcelableException(
+                                PackageManager.NameNotFoundException(target))
+                        }
+                    }
                 }
             }
 
@@ -312,7 +368,8 @@ class UsageStatsHook : IFrameworkHook {
 
                     val last = lastFilteredApp.getAndSet(caller)
                     if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
-                    logD(TAG) { "@$methodName: caller: $caller targets: ${targets.contentToString()}" }
+                    logD(TAG) { "@$methodName: insecure query from $caller" }
+                    service.increasePMFilterCount(caller)
 
                     hookData.result = NetworkStatsHistory(
                         millis,
@@ -325,7 +382,7 @@ class UsageStatsHook : IFrameworkHook {
             hookAfter(
                 nsCollectionClazz,
                 "getSummary",
-            ) { _, frame, hookData ->
+            ) { methodName, frame, hookData ->
                 val callingUid = frame.getArgument(5) as? Int ?: return@hookAfter
                 val caller = getPackagesForUidLocal(callingUid).firstOrNull {
                     service.isHookEnabled(it)
@@ -341,13 +398,49 @@ class UsageStatsHook : IFrameworkHook {
                     }
                 }
 
-                if (result.size() == entries.size) return@hookAfter
+                val filteredEntryCount = result.size() - entries.size
+                if (filteredEntryCount < 1) return@hookAfter
+
+                val last = lastFilteredApp.getAndSet(caller)
+                if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
+                logD(TAG) { "@$methodName: $filteredEntryCount entries hidden from $caller" }
+                service.increasePMFilterCount(caller, filteredEntryCount)
 
                 hookData.result = NetworkStats(result.elapsedRealtime, entries.size).apply {
                     for (entry in entries) {
                         insertEntryCompat(entry)
                     }
                 }
+            }
+
+            hookAfter(
+                nsCollectionClazz,
+                "getRelevantUids",
+                2,
+            ) { methodName, frame, hookData ->
+                val result = hookData.result as? IntArray ?: return@hookAfter
+                if (result.isEmpty()) return@hookAfter
+
+                val callingUid = frame.getArgument(2) as? Int ?: return@hookAfter
+                val caller = getPackagesForUidLocal(callingUid).firstOrNull {
+                    service.isHookEnabled(it)
+                } ?: return@hookAfter
+
+                val filtered = result.filterNot {
+                    service.shouldHideMultiple(
+                        caller,
+                        *getPackagesForUidLocal(it),
+                    )
+                }
+                val filteredEntryCount = result.size - filtered.size
+                if (filteredEntryCount < 1) return@hookAfter
+
+                val last = lastFilteredApp.getAndSet(caller)
+                if (last != caller) logI(TAG) { "@$methodName: query from $caller" }
+                logD(TAG) { "@$methodName: $filteredEntryCount entries hidden from $caller" }
+                service.increasePMFilterCount(caller, filteredEntryCount)
+
+                hookData.result = filtered.toIntArray()
             }
         }
     }
@@ -424,6 +517,8 @@ class UsageStatsHook : IFrameworkHook {
                     getObjectField(old, "userHandle"))
             }
         }
+
+    private val defaultQuota = 64 * 1024 * 1024L
 
     private fun resolvePNFromArg(secondArg: Any): Array<String> {
         if (secondArg is String) {
