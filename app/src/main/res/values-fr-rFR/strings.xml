@@ -164,7 +164,7 @@
     <string name="settings_vold_warning">Cette option activera une fonctionnalité d\'AOSP qui isole le répertoire de stockage privé externe de l\'application. Cela peut améliorer le masquage des applications, mais est susceptible de provoquer des problèmes de stabilité. Cette fonctionnalité peut cesser de fonctionner à tout moment, car elle a été abandonnée dans AOSP.</string>
     <string name="settings_need_reboot">Modification nécessitant un redémarrage</string>
     <string name="settings_permission_denied">Permission refusée</string>
-    <string name="settings_force_mount_data">Assurer l\'isolement des données pour toutes les applications</string>
+    <string name="settings_force_mount_data">Isolement des données pour toutes les applications</string>
     <string name="settings_force_mount_data_summary">Par défaut, l\'isolement des données est désactivée pour les applications ciblant une API inférieure à la version 30</string>
     <string name="settings_max_log_size">Taille maximale du journal</string>
     <string name="settings_hide_icon">Masquer l\'icône du module dans le lanceur</string>
@@ -212,15 +212,13 @@
     <string name="title_bulk_config_wizard">Assistant de configuration en masse</string>
     <!-- About -->
     <string name="about_description">
-        Détecter l\'installation d\'applications spécifiques n\'est pas une pratique très correcte, d\'autant plus que beaucoup d\'applications s\'exécutant avec des privilèges root ne savent pas masquer leur présence par un nom de package aléatoire. 
-Ces applications (comme certaines applications de masquage de localisation ou d\'isolation de stockage) lorsqu\'elles sont détectées, peuvent révéler que l\'appareil est \"rooté\".\n\nCertaines applications incluent dans leur code des méthodes exploitant des failles leur permettant de récupérer la liste des applications installées.\n\nCe module permet de tester si vos applications sont correctement masquées pour se protéger de cette pratique. Il est également capable de fonctionner comme un module Zygisk pour cacher des applications ou rejeter les demandes de détection d\'applications afin de protéger votre vie privée.
-    </string>
+        Bien qu’il soit impossible de détecter l’installation d’une application spécifique, toutes les applications utilisant les droits root ne savent pas masquer leur présence par un nom de package aléatoire. Ces applications détectées qui utilisent les droits root (telles que « Fake Location » et « Storage Isolation ») sont considérées comme des applications root elles-mêmes.\n\nPar ailleurs, certaines applications « intelligentes » exploitent diverses failles pour accéder à votre liste d’applications, afin de dresser votre profil.\n\nCe module propose plusieurs méthodes pour vérifier si vous avez correctement masqué votre liste d’applications. Il peut également fonctionner comme un module Zygisk pour masquer des applications ou rejeter les demandes de d\'accès aux applications afin de protéger votre vie privée.    </string>
     <string name="about_fork_description">
-        Le projet HMA originel est passé en code fermé et son dernier code public ne contenait pas certaines de ses dernières modifications, nous avons donc créé ce fork pour poursuivre son développement en open source.
+        Le projet HMA d\'origine est désormais en code fermé et sa dernière version ne reprenait pas certaines des dernières modifications, nous avons donc créé ce fork pour poursuivre son développement en open source.
     </string>
     <string name="about_how_to_use_title">Comment utiliser ce module</string>
     <string name="about_how_to_use_description_1">
-        Créer des modèles dans \"Gestion des modèles\"\nAppliquer ensuite les modèles aux applications dans \"Gestion des applications\" (il est également possible de sélectionner des applications supplémentaires pour les cibler).
+        Vous pouvez créer des modèles dans la section « Gérer les modèles ».\nEnsuite appliquer ces modèles aux applications dans « Gérer les applications ». (Vous pouvez également sélectionner des applications supplémentaires pour les cibler.)
     </string>
     <string name="about_how_to_use_description_2">
         Les modifications de configuration sont appliquées en temps réel.
@@ -228,8 +226,8 @@ Ces applications (comme certaines applications de masquage de localisation ou d\
     <string name="about_how_to_use_description_3">
         Cette application fait désormais office de gestionnaire du module Zygisk. Un module Zygisk distinct doit par conséquent être installé et activé pour que ce gestionnaire fonctionne.
     </string>
-    <string name="about_translator">Traducteurs</string>
-    <string name="about_developer">Développeurs</string>
+    <string name="about_translator">Traducteur</string>
+    <string name="about_developer">Développeur</string>
     <string name="about_support">Assistance et retours d\'expérience</string>
     <string name="about_open_source">Licences open source</string>
     <!-- Colors -->
@@ -254,9 +252,9 @@ Ces applications (comme certaines applications de masquage de localisation ou d\
     <string name="color_blue_grey">Gris bleuté</string>
     <!-- Dark theme modes -->
     <string name="dark_theme">Thème sombre</string>
-    <string name="dark_theme_off">Désactivé</string>
-    <string name="dark_theme_on">Activé</string>
+    <string name="dark_theme_off">Toujours désactivé</string>
+    <string name="dark_theme_on">Toujours activé</string>
     <string name="sick_mode_title">Mode dégradé activé</string>
     <string name="sick_mode_description">HMA-OSS a détecté des modules susceptibles de provoquer des conflits et a limité ses fonctionnalités</string>
-    <string name="sick_mode_notice">Les configurations de HMA/HMAL sont compatibles avec HMA-OSS. Il est par conséquent possible de commencer à les utiliser avec la configuration existante, à condition de d\'abord désinstaller HMA/HMAL puis de redémarrer l\'appareil.</string>
+    <string name="sick_mode_notice">Les configurations de HMA/HMAL sont compatibles avec HMA-OSS. Vous pouvez donc commencer à les utiliser avec votre configuration actuelle, mais vous devrez d\'abord désinstaller HMA/HMAL, puis redémarrer votre ordinateur</string>
 </resources>
