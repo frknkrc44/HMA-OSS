@@ -146,25 +146,25 @@
     <string name="logs_save">Enregistrer les journaux</string>
     <string name="logs_clear">Effacer les journaux</string>
     <string name="logs_empty">Pas de journaux à sauvegarder</string>
-    <string name="logs_saved">Journal enregistré</string>
+    <string name="logs_saved">Fichiers journaux enregistrés</string>
     <!-- Filter logs -->
-    <string name="title_filter_logs">Journal filtré</string>
+    <string name="title_filter_logs">Filtrer les journaux</string>
     <!-- Settings -->
-    <string name="settings_module">Modules</string>
-    <string name="settings_overwrite">Forçages</string>
-    <string name="settings_overwritten">Forcé</string>
-    <string name="settings_overwrite_summary">Les options de cette catégorie sont activées de force lorsque les cases sont cochées</string>
+    <string name="settings_module">Module</string>
+    <string name="settings_overwrite">Écraser</string>
+    <string name="settings_overwritten">Écrasé</string>
+    <string name="settings_overwrite_summary">Les éléments de cette catégorie seront automatiquement activés si les cases sont cochées</string>
     <string name="settings_default_value">Valeur par défaut : %s</string>
-    <string name="settings_data_isolation">Isolation des données</string>
-    <string name="settings_data_isolation_summary">Données des applications : %s\nDonnées vold des applications : %s\nMontage forcé : %s</string>
-    <string name="settings_data_isolation_unsupported">Option disponible uniquement à partir d\'Android 11</string>
-    <string name="settings_app_data_isolation">Isolation des données d\'application</string>
-    <string name="settings_vold_app_data_isolation">Isolation des données d\'application vold</string>
+    <string name="settings_data_isolation">Isolement des données</string>
+    <string name="settings_data_isolation_summary">Données de l\'application : %s\nDonnées de l\'application Vold : %s\nMontage forcé : %s</string>
+    <string name="settings_data_isolation_unsupported">Option disponible qu\'à partir d\'Android 11 et ultérieures</string>
+    <string name="settings_app_data_isolation">Isolement des données des applications</string>
+    <string name="settings_vold_app_data_isolation">Isolement des données de l\'application vold</string>
     <string name="settings_warning">Avertissement</string>
     <string name="settings_vold_warning">Cette option activera une fonctionnalité d\'AOSP qui isole le répertoire de stockage privé externe de l\'application. Cela peut améliorer le masquage des applications, mais est susceptible de provoquer des problèmes de stabilité. Cette fonctionnalité peut cesser de fonctionner à tout moment, car elle a été abandonnée dans AOSP.</string>
     <string name="settings_need_reboot">Modification nécessitant un redémarrage</string>
     <string name="settings_permission_denied">Permission refusée</string>
-    <string name="settings_force_mount_data">Isolation des données pour toutes les applications</string>
+    <string name="settings_force_mount_data">Assurer l\'isolement des données pour toutes les applications</string>
     <string name="settings_force_mount_data_summary">Isolation des données désactivée par défaut pour les applications dont l\'API est en version inférieure à 30</string>
     <string name="settings_max_log_size">Taille maximale du journal</string>
     <string name="settings_hide_icon">Masquage de l\'icône du module dans le lanceur</string>
