@@ -22,6 +22,7 @@ class ContentProviderHook : IFrameworkHook {
         const val KEY_ID = "_id"
         const val KEY_NAME = "name"
         const val KEY_VALUE = "value"
+        const val KEY_OPLUS_DEBUG_PACKAGE = "debug_package"
 
         const val SHARED_DATA_CALLER = "caller"
         const val SHARED_DATA_DATABASE = "database"
@@ -43,8 +44,11 @@ class ContentProviderHook : IFrameworkHook {
                 CONTENT_PROVIDER_TRANSPORT_CLASS,
                 "query",
                 hookBefore = hookBefore@{ _, frame, hookData ->
-                    val caller = getPackagesForUidLocal().firstOrNull {
+                    val callers = getPackagesForUidLocal()
+                    val caller = callers.firstOrNull {
                         service.isAnySettingsReplacementsEnabled(it)
+                    } ?: callers.firstOrNull {
+                        service.isHookEnabled(it)
                     } ?: return@hookBefore hookData.doSkipAfter()
 
                     val args = frame.dumpArgs()
@@ -59,6 +63,13 @@ class ContentProviderHook : IFrameworkHook {
 
                     val database = segments[0]
                     if (database !in validDBs) return@hookBefore hookData.doSkipAfter()
+
+                    if (!service.isAnySettingsReplacementsEnabled(caller)) {
+                        if (database != Constants.SETTINGS_SECURE) return@hookBefore hookData.doSkipAfter()
+                        if (segments.size >= 2 && segments[1] != KEY_OPLUS_DEBUG_PACKAGE) {
+                            return@hookBefore hookData.doSkipAfter()
+                        }
+                    }
 
                     val projection = args[uriIdx + 1] as? Array<String>
 
@@ -108,13 +119,14 @@ class ContentProviderHook : IFrameworkHook {
                     result.use {
                         while (it.moveToNext()) {
                             val name = it.getString(nameIdx) ?: continue
-                            val (replaced, spoofed) = resolveSetting(caller, database, name)
+                            val realValue = it.getString(valueIdx)
+                            val (replaced, spoofed) = resolveSetting(caller, database, name, realValue)
                             val outValue = if (replaced) {
                                 logD(TAG) { "@spoofSettings SK_QUERY $name in $database replaced for $caller" }
                                 filteredEntryCount++
                                 spoofed
                             } else {
-                                it.getString(valueIdx)
+                                realValue
                             }
 
                             if (replaced && outValue == null) continue
@@ -144,8 +156,11 @@ class ContentProviderHook : IFrameworkHook {
                 CONTENT_PROVIDER_TRANSPORT_CLASS,
                 "call",
                 hookBefore = hookBefore@{ _, frame, hookData ->
-                    val caller = getPackagesForUidLocal().firstOrNull {
+                    val callers = getPackagesForUidLocal()
+                    val caller = callers.firstOrNull {
                         service.isAnySettingsReplacementsEnabled(it)
+                    } ?: callers.firstOrNull {
+                        service.isHookEnabled(it)
                     } ?: return@hookBefore hookData.doSkipAfter()
 
                     val args = frame.dumpArgs()
@@ -172,7 +187,14 @@ class ContentProviderHook : IFrameworkHook {
                         hookData.sharedData[KEY_NAME] = name
                     }
 
-                    if (!method.startsWith("GET_")) return@hookBefore saveData()
+                    val hasSettingsReplacements = service.isAnySettingsReplacementsEnabled(caller)
+
+                    if (!method.startsWith("GET_")) {
+                        if (!hasSettingsReplacements && database != Constants.SETTINGS_SECURE) {
+                            return@hookBefore hookData.doSkipAfter()
+                        }
+                        return@hookBefore saveData()
+                    }
                     if (name == null) return@hookBefore hookData.doSkipAfter()
 
                     val overriddenDatabase = getOverriddenDatabaseName(database, name)
@@ -180,6 +202,11 @@ class ContentProviderHook : IFrameworkHook {
                         logD(TAG) { "@spoofSettings CALL-b redirect $database/$name -> $overriddenDatabase" }
                         frame.setArgument(methodIdx, "GET_$overriddenDatabase")
                         database = overriddenDatabase
+                    }
+
+                    if (!hasSettingsReplacements &&
+                        (database != Constants.SETTINGS_SECURE || name != KEY_OPLUS_DEBUG_PACKAGE)) {
+                        return@hookBefore hookData.doSkipAfter()
                     }
 
                     saveData()
@@ -194,17 +221,19 @@ class ContentProviderHook : IFrameworkHook {
 
                     when (method) {
                         "GET_global", "GET_secure", "GET_system" -> {
-                            val replacement = service.getSpoofedSetting(caller, name, database)
                             val returnVal = hookData.result as? Bundle
                             val realValue = returnVal?.getString(Settings.NameValueTable.VALUE)
-                            if (replacement != null && realValue != null) {
-                                logD(TAG) { "@spoofSettings CALL $name in $database replaced for $caller" }
-                                (Bundle(returnVal)).apply {
-                                    putString(Settings.NameValueTable.VALUE, replacement.value)
-                                    hookData.result = this
-                                }
+                            if (name != null && returnVal != null && realValue != null) {
+                                val (replaced, spoofed) = resolveSetting(caller, database, name, realValue)
+                                if (replaced) {
+                                    logD(TAG) { "@spoofSettings CALL $name in $database replaced for $caller" }
+                                    (Bundle(returnVal)).apply {
+                                        putString(Settings.NameValueTable.VALUE, spoofed)
+                                        hookData.result = this
+                                    }
 
-                                service.increaseSettingsFilterCount(caller)
+                                    service.increaseSettingsFilterCount(caller)
+                                }
                             }
                         }
                         "LIST_global", "LIST_secure", "LIST_system" -> {
@@ -221,7 +250,8 @@ class ContentProviderHook : IFrameworkHook {
                                 }
 
                                 val key = line.substring(0, sep)
-                                val (replaced, spoofed) = resolveSetting(caller, database, key)
+                                val realValue = line.substring(sep + 1)
+                                val (replaced, spoofed) = resolveSetting(caller, database, key, realValue)
                                 if (replaced) {
                                     filteredEntryCount++
                                     if (spoofed != null) out.add("$key=$spoofed")
@@ -242,10 +272,40 @@ class ContentProviderHook : IFrameworkHook {
         }
     }
 
-    private fun resolveSetting(caller: String, database: String, name: String): Pair<Boolean, String?> {
+    private fun resolveSetting(
+        caller: String,
+        database: String,
+        name: String,
+        realValue: String? = null,
+    ): Pair<Boolean, String?> {
         val dbName = getOverriddenDatabaseName(database, name)
         val repl = service.getSpoofedSetting(caller, name, dbName)
-        return (repl != null) to repl?.value
+        if (repl != null) return true to repl.value
+
+        if (dbName == Constants.SETTINGS_SECURE && name == KEY_OPLUS_DEBUG_PACKAGE) {
+            return filterDebugPackageValue(caller, realValue)
+        }
+
+        return false to null
+    }
+
+    private fun filterDebugPackageValue(caller: String, realValue: String?): Pair<Boolean, String?> {
+        if (realValue.isNullOrEmpty()) return false to realValue
+
+        val kept = ArrayList<String>()
+        var filtered = false
+        for (entry in realValue.split(',')) {
+            val pkg = entry.trim()
+            if (pkg.isEmpty()) continue
+            if (service.shouldHide(caller, pkg)) {
+                filtered = true
+            } else {
+                kept.add(pkg)
+            }
+        }
+
+        if (!filtered) return false to realValue
+        return true to kept.takeIf { it.isNotEmpty() }?.joinToString(",")
     }
 
     private fun resolveColumnValue(cursor: Cursor, col: String): Any? {
