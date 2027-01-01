@@ -18,8 +18,6 @@ object UserManagerUtils {
     private val userService by lazy { waitForService(Context.USER_SERVICE) as IUserManager }
 
     private val localUsersService by lazy {
-        val localServices = classLoader.loadClass("com.android.server.LocalServices")
-        val getService = localServices.getMethod("getService", Class::class.java)
         val umiClazz = classLoader.loadClass(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 "com.android.server.pm.UserManagerInternal"
@@ -28,12 +26,12 @@ object UserManagerUtils {
             }
         )
 
-        getService.invoke(null, umiClazz)
+        LocalServicesUtils.getService(umiClazz)
     }
 
     private val existsMethod by lazy {
         unreflect(
-            localUsersService.javaClass.getMethod(
+            localUsersService!!.javaClass.getMethod(
                 "exists",
                 Int::class.javaPrimitiveType,
             )
@@ -75,5 +73,9 @@ object UserManagerUtils {
         }
     }
 
-    fun isUserExists(userId: Int) = existsMethod.invoke(localUsersService, userId) as Boolean
+    fun isSameProfileGroup(callingUserId: Int, otherUserId: Int) =
+        userService.isSameProfileGroup(callingUserId, otherUserId)
+
+    fun isUserExists(userId: Int) =
+        existsMethod.invoke(localUsersService, userId) as Boolean
 }

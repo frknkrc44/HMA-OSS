@@ -34,7 +34,8 @@ abstract class PmsHookTarget29N30 : PmsHookTargetBase() {
                 val valid = enforceCrossUserPermissionNoThrow(
                     getObjectField(frame.thisObject, "mPermissionManager")!!,
                     userId, ENFORCE_CROSS_USER_MSG_GPI, hookData,
-                    (flags.toLong() and 0x400000L) != 0L
+                    (flags.toLong() and 0x400000L) != 0L,
+                    false,
                 )
                 if (!valid) {
                     return@hookBefore
@@ -63,7 +64,8 @@ abstract class PmsHookTarget29N30 : PmsHookTargetBase() {
                 val valid = enforceCrossUserPermissionNoThrow(
                     getObjectField(frame.thisObject, "mPermissionManager")!!,
                     userId, ENFORCE_CROSS_USER_MSG_GAI, hookData,
-                    (flags.toLong() and 0x400000L) != 0L
+                    (flags.toLong() and 0x400000L) != 0L,
+                    true,
                 )
                 if (!valid) {
                     return@hookBefore
