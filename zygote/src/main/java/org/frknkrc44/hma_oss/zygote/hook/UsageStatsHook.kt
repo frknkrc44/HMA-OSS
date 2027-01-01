@@ -281,7 +281,7 @@ class UsageStatsHook : IFrameworkHook {
                     logD(TAG) { "@$methodName: insecure query from $caller" }
                     service.increasePMFilterCount(caller)
 
-                    hookData.result = newStorageStats(stats, secondArg)
+                    hookData.result = newStorageStats(stats)
                 }
             }
 
@@ -324,7 +324,7 @@ class UsageStatsHook : IFrameworkHook {
                             logD(TAG) { "@$methodName: insecure query from $caller" }
                             service.increasePMFilterCount(caller)
 
-                            hookData.result = newStorageStats(old, uid)
+                            hookData.result = newStorageStats(old)
                         }
                     } else {
                         if (service.shouldHide(caller, target)) {
@@ -504,15 +504,9 @@ class UsageStatsHook : IFrameworkHook {
     private fun UsageEvents.Event.getTaskRootClass() =
         getObjectField(this, "mTaskRootClass") as? String
 
-    private fun newStorageStats(old: StorageStats, secondArg: Any) =
+    private fun newStorageStats(old: StorageStats) =
         StorageStats::class.java.getDeclaredConstructor().newInstance().apply {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-                if (secondArg is String) {
-                    setObjectField(this, "packageName", secondArg)
-                } else if (secondArg is Int) {
-                    setObjectField(this, "uid", secondArg)
-                }
-
                 setObjectField(this, "userHandle",
                     getObjectField(old, "userHandle"))
             }
