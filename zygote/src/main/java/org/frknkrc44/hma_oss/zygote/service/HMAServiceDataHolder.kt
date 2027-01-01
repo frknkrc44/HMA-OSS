@@ -51,14 +51,8 @@ class HMAServiceDataHolder {
         return uidHideCache[uid]?.queries?.contains(query) == true
     }
 
-    fun shouldHideFromUidMultiple(uid: Int, vararg queries: String): Boolean {
-        for (query in queries) {
-            if (shouldHideFromUid(uid, query)) {
-                return true
-            }
-        }
-
-        return false
+    fun shouldHideFromUidMultiple(uid: Int, vararg queries: String) = queries.any {
+        shouldHideFromUid(uid, it)
     }
 
     fun putShouldHideUidCache(uid: Int, caller: String, query: String) {
