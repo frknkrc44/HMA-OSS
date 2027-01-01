@@ -105,7 +105,7 @@ abstract class InstallerHookTargetBase : IFrameworkHook {
                 }.getOrNull()
                 if (target.isNullOrEmpty()) return@hookBefore
 
-                val shouldHide = if (dataHolder.shouldHideFromUid(callingUid, target) == true) {
+                val shouldHide = if (dataHolder.shouldHideFromUid(callingUid, target)) {
                     true
                 } else {
                     val callingApps = getPackagesForUidLocal(callingUid)

@@ -173,7 +173,7 @@ class DpmHook : IFrameworkHook {
 
         val targetApp = getTargetApp() ?: return
 
-        if (dataHolder.shouldHideFromUid(callingUid, targetApp) == true) {
+        if (dataHolder.shouldHideFromUid(callingUid, targetApp)) {
             hookData.result = valueForHiding
             service.increasePMFilterCount(callingUid)
             logD(TAG) { "@$methodName caller cache: $callingUid, target: $targetApp" }

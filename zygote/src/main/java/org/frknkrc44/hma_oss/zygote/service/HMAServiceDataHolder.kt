@@ -45,10 +45,20 @@ class HMAServiceDataHolder {
 
     fun findCallerByUid(uid: Int) = uidHideCache[uid]?.caller
 
-    fun shouldHideFromUid(uid: Int, query: String?): Boolean? {
-        if (query == null) return null
+    fun shouldHideFromUid(uid: Int, query: String?): Boolean {
+        if (query == null) return false
 
         return uidHideCache[uid]?.queries?.contains(query) == true
+    }
+
+    fun shouldHideFromUidMultiple(uid: Int, vararg queries: String): Boolean {
+        for (query in queries) {
+            if (shouldHideFromUid(uid, query)) {
+                return true
+            }
+        }
+
+        return false
     }
 
     fun putShouldHideUidCache(uid: Int, caller: String, query: String) {
