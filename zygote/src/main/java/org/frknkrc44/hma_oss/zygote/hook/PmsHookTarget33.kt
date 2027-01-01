@@ -67,12 +67,13 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                     hookData.result = null
                     return@hookBefore
                 }
+                val flags = args.lastOrNullWithType<Long>() ?: 0L
                 val valid = enforceCrossUserPermissionNoThrow(
                     frame.thisObject, userId,
-                    ENFORCE_CROSS_USER_MSG_GPI, hookData
+                    ENFORCE_CROSS_USER_MSG_GPI, hookData,
+                    (flags and 0x400000L) != 0L
                 )
                 if (!valid) {
-                    hookData.result = null
                     return@hookBefore
                 }
 
@@ -96,12 +97,13 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                     hookData.result = null
                     return@hookBefore
                 }
+                val flags = args.lastOrNullWithType<Long>() ?: 0L
                 val valid = enforceCrossUserPermissionNoThrow(
                     frame.thisObject, userId,
-                    ENFORCE_CROSS_USER_MSG_GAI, hookData
+                    ENFORCE_CROSS_USER_MSG_GAI, hookData,
+                    (flags and 0x400000L) != 0L
                 )
                 if (!valid) {
-                    hookData.result = null
                     return@hookBefore
                 }
 

@@ -18,10 +18,17 @@ object CrossUserUtils {
         userId: Int,
         message: String,
         hookData: HookData,
+        requirePermissionWhenSameUser: Boolean,
         callingUid: Int = Binder.getCallingUid(),
     ): Boolean {
         return try {
-            enforceCrossUserPermission(computer, userId, message, callingUid)
+            enforceCrossUserPermission(
+                computer,
+                userId,
+                message,
+                requirePermissionWhenSameUser,
+                callingUid,
+            )
             true
         } catch (cause: SecurityException) {
             hookData.throwable = cause
@@ -29,10 +36,11 @@ object CrossUserUtils {
         }
     }
 
-    fun enforceCrossUserPermission(
+    private fun enforceCrossUserPermission(
         computer: Any,
         userId: Int,
         message: String,
+        requirePermissionWhenSameUser: Boolean,
         callingUid: Int = Binder.getCallingUid(),
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -46,7 +54,7 @@ object CrossUserUtils {
                         userId,
                         false,
                         false,
-                        false,
+                        requirePermissionWhenSameUser,
                         message,
                     )
                 } else {
@@ -56,7 +64,7 @@ object CrossUserUtils {
                         userId,
                         false,
                         false,
-                        false,
+                        requirePermissionWhenSameUser,
                         message,
                     )
                 }
@@ -68,7 +76,7 @@ object CrossUserUtils {
                 userId,
                 false,
                 false,
-                false,
+                requirePermissionWhenSameUser,
                 message,
             )
         } else {
@@ -78,7 +86,7 @@ object CrossUserUtils {
                 userId,
                 false,
                 false,
-                false,
+                requirePermissionWhenSameUser,
                 message,
             )
         }
