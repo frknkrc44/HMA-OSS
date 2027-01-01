@@ -25,7 +25,8 @@ class BroadcastHook : IFrameworkHook {
         hooker.apply {
             if (modernHooks) {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
-                    Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.CINNAMON_BUN_2) {
+                    // I confirmed that Google removed it in 17 QPR1
+                    Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.CINNAMON_BUN_1) {
                     hookBefore(
                         BROADCAST_PROCESS_QUEUE_CLASS,
                         "enqueueOutgoingBroadcast",

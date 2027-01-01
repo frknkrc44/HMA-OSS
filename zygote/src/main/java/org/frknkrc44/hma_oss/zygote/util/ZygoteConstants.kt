@@ -33,6 +33,8 @@ object ZygoteConstants {
     const val NETWORK_STATS_COLLECTION_PRE_T_CLASS = "com.android.server.net.NetworkStatsCollection"
     const val NETWORK_STATS_COLLECTION_T_CLASS = "android.net.NetworkStatsCollection"
     const val PERMISSION_MANAGER_SERVICE_CLASS = "com.android.server.pm.permission.PermissionManagerService"
+    const val PERMISSION_MANAGER_SERVICE_IMPL_CLASS =
+        $$"com.android.server.pm.permission.PermissionManagerService$PermissionManagerServiceInternalImpl"
     const val DEVICE_POLICY_MANAGER_CLASS = "com.android.server.devicepolicy.DevicePolicyManagerService"
     const val DP_OWNERS_CLASS = "com.android.server.devicepolicy.Owners"
     const val ACCOUNT_MANAGER_SERVICE_CLASS = "com.android.server.accounts.AccountManagerService"
@@ -55,4 +57,7 @@ object ZygoteConstants {
 
     const val INSTALL_FAILED_INVALID_APK = -2
     const val MISSING_EXISTING_BASE_PACKAGE = "Missing existing base package"
+
+    const val ENFORCE_CROSS_USER_MSG_GPI = "get package info"
+    const val ENFORCE_CROSS_USER_MSG_GAI = "get application info"
 }

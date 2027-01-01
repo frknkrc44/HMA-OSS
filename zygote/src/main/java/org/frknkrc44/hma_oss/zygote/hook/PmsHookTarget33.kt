@@ -6,11 +6,17 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import icu.nullptr.hidemyapplist.common.OSUtils
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
+import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.lastOrNullWithType
+import org.frknkrc44.hma_oss.zygote.util.CrossUserUtils.enforceCrossUserPermissionNoThrow
 import org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.getPackageName
+import org.frknkrc44.hma_oss.zygote.util.UserManagerUtils.isUserExists
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.thisObject
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.APPS_FILTER_IMPL_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_ENGINE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ENFORCE_CROSS_USER_MSG_GAI
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ENFORCE_CROSS_USER_MSG_GPI
 
 @SuppressLint("PrivateApi")
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -51,11 +57,24 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                 }
             }
 
-            hookAfter(
+            hookBefore(
                 COMPUTER_ENGINE_CLASS,
                 "getPackageInfoInternal",
             ) { methodName, frame, hookData ->
                 val args = frame.dumpArgs()
+                val userId = args.lastOrNullWithType<Int>() ?: 0
+                if (!isUserExists(userId)) {
+                    hookData.result = null
+                    return@hookBefore
+                }
+                val valid = enforceCrossUserPermissionNoThrow(
+                    frame.thisObject, userId,
+                    ENFORCE_CROSS_USER_MSG_GPI, hookData
+                )
+                if (!valid) {
+                    hookData.result = null
+                    return@hookBefore
+                }
 
                 applyPackageHiding(
                     methodName,
@@ -67,11 +86,24 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                 )
             }
 
-            hookAfter(
+            hookBefore(
                 COMPUTER_ENGINE_CLASS,
                 "getApplicationInfoInternal",
             ) { methodName, frame, hookData ->
                 val args = frame.dumpArgs()
+                val userId = args.lastOrNullWithType<Int>() ?: 0
+                if (!isUserExists(userId)) {
+                    hookData.result = null
+                    return@hookBefore
+                }
+                val valid = enforceCrossUserPermissionNoThrow(
+                    frame.thisObject, userId,
+                    ENFORCE_CROSS_USER_MSG_GAI, hookData
+                )
+                if (!valid) {
+                    hookData.result = null
+                    return@hookBefore
+                }
 
                 applyPackageHiding(
                     methodName,
