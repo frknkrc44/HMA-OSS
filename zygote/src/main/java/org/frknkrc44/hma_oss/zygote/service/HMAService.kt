@@ -47,6 +47,7 @@ import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget29
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget30
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget33
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget34
+import org.frknkrc44.hma_oss.zygote.hook.LauncherAppsHook
 import org.frknkrc44.hma_oss.zygote.hook.PermissionManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.PmsHookPMN
 import org.frknkrc44.hma_oss.zygote.hook.PmsHookTarget29
@@ -82,6 +83,7 @@ import kotlin.io.path.Path
 import kotlin.random.Random
 import kotlin.reflect.KClass
 
+@Suppress("DestructuringDeclaration")
 class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     companion object {
@@ -360,6 +362,10 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             frameworkHooks.add(SyncManagerHook())
             frameworkHooks.add(AWSImplHook())
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            frameworkHooks.add(LauncherAppsHook())
         }
 
         for (hook in frameworkHooks) {
