@@ -18,6 +18,9 @@ object OSUtils {
         val pkgMgr = context.packageManager
         val isHOS = SystemProperties.get("ro.mi.os.version.incremental").isNotBlank()
         val isMIUI = pkgMgr.isPackageAvailable("com.miui.system")
+        val isLOS = pkgMgr.getPackagesForUid(Constants.UID_SYSTEM)?.any { "lineage" in it } ?: false
+        val isPixel = !isLOS && pkgMgr.isPackageAvailable(
+            "com.google.android.apps.customization.pixel")
 
         append("HMA-OSS Log")
         append("\nApp version: ")
@@ -39,9 +42,9 @@ object OSUtils {
         append("\nIs Samsung: ")
         append(isSamsung())
         append("\nIs Pixel: ")
-        append(pkgMgr.isPackageAvailable("com.google.android.apps.customization.pixel"))
+        append(isPixel)
         append("\nIs LineageOS: ")
-        append(pkgMgr.getPackagesForUid(Constants.UID_SYSTEM)?.any { "lineage" in it })
+        append(isLOS)
 
         PACKAGES_TO_CHECK.forEach {
             append("\nIs $it available: ")
