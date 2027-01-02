@@ -2,6 +2,7 @@ package org.frknkrc44.hma_oss.zygote.util
 
 import android.os.SystemProperties
 import android.util.Log
+import icu.nullptr.hidemyapplist.common.JsonConfig
 import org.frknkrc44.hma_oss.common.BuildConfig
 import org.frknkrc44.hma_oss.zygote.service.UserService.service
 import java.time.ZonedDateTime
@@ -41,10 +42,21 @@ object Logcat {
     @JvmStatic
     fun logELegacy(tag: String, msg: String, cause: Throwable?) = logE(tag, cause) { msg }
 
+    @PublishedApi
+    @Volatile
+    internal var logSettingsCache = Pair(false, true)
+
+    fun updateLogSettingsCache(config: JsonConfig) {
+        logSettingsCache = Pair(
+            config.errorOnlyLog,
+            config.detailLog,
+        )
+    }
+
     inline fun logWithLevel(level: Int, tag: String, cause: Throwable? = null, msg: () -> String) {
-        val config = service?.getConfig()
-        if (level != Log.ERROR && config?.errorOnlyLog == true) return
-        if (level <= Log.DEBUG && config?.detailLog == false) return
+        [val errorOnlyLog, val detailLog] = logSettingsCache
+        if (level != Log.ERROR && errorOnlyLog) return
+        if (level <= Log.DEBUG && !detailLog) return
         if (level == Log.VERBOSE && !BuildConfig.DEBUG) return
 
         logWithLevelInternal(level, tag, cause, msg())

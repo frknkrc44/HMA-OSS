@@ -65,6 +65,7 @@ import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logW
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logWithLevel
+import org.frknkrc44.hma_oss.zygote.util.Logcat.updateLogSettingsCache
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.findApp
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.getLaunchIntentForPackageAsUser
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.isConflictingModuleInstalled
@@ -661,6 +662,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             dataHolder.clearUidCache()
 
             config.set(newConfig)
+            updateLogSettingsCache(newConfig)
 
             // remove filter counts for apps if they are not in config
             dataHolder.removeFilterCountsNotIn(newConfig.scope.keys)
@@ -981,6 +983,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             writeConfig(getConfig().copy(
                 configVersion = BuildConfig.CONFIG_VERSION).toString(), false)
         }
+
+        updateLogSettingsCache(getConfig())
 
         logI(TAG) { "Config loaded" }
     }
