@@ -119,6 +119,23 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                 )
             }
 
+
+            hookBefore(
+                COMPUTER_ENGINE_CLASS,
+                "getPackageUidInternal",
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) 5
+                else 4
+            ) { methodName, frame, hookData ->
+                applyPackageHiding(
+                    methodName,
+                    hookData,
+                    { frame.getArgument(4) as? Int },
+                    { frame.getArgument(1) as? String },
+                    ::getPackagesForUidLocal,
+                    -1,
+                )
+            }
+
             hookBefore(
                 APPS_FILTER_IMPL_CLASS,
                 "shouldFilterApplication",

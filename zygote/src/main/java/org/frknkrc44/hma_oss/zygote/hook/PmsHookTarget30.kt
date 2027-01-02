@@ -31,6 +31,20 @@ class PmsHookTarget30 : PmsHookTarget29N30() {
             }
 
             hookBefore(
+                PACKAGE_MANAGER_SERVICE_CLASS,
+                "getPackageUidInternal",
+            ) { methodName, frame, hookData ->
+                applyPackageHiding(
+                    methodName,
+                    hookData,
+                    { frame.getArgument(4) as? Int },
+                    { frame.getArgument(1) as? String },
+                    ::getPackagesForUidLocal,
+                    -1,
+                )
+            }
+
+            hookBefore(
                 APPS_FILTER_CLASS,
                 "shouldFilterApplication",
             ) { methodName, frame, hookData ->

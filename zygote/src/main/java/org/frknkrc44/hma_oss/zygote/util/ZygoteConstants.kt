@@ -62,4 +62,5 @@ object ZygoteConstants {
 
     const val ENFORCE_CROSS_USER_MSG_GPI = "get package info"
     const val ENFORCE_CROSS_USER_MSG_GAI = "get application info"
+    const val ENFORCE_CROSS_USER_MSG_GPU = "getPackageUid"
 }
