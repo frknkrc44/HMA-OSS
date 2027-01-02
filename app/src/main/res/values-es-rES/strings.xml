@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Permiso denegado</string>
     <string name="settings_force_mount_data">Aplicar el aislamiento de datos para todas las aplicaciones</string>
     <string name="settings_force_mount_data_summary">El aislamiento de datos está deshabilitado para aplicaciones con API de destino inferior a 30 por defecto</string>
-    <string name="settings_max_log_size">Max log size</string>
+    <string name="settings_max_log_size">Tamaño máximo de log</string>
     <string name="settings_hide_icon">Ocultar icono del módulo en el launcher</string>
     <string name="settings_hide_icon_summary">Todavía puedes abrir la aplicación en el gestor de root</string>
     <string name="settings_bypass_risky_package_warning">Omitir la advertencia de paquete riesgoso</string>
@@ -203,11 +203,11 @@
     <string name="settings_update">Actualización</string>
     <string name="settings_disable_update">Desactivar notificaciones de actualización</string>
     <!-- Logging -->
-    <string name="settings_logging">Logging</string>
-    <string name="settings_logging_level">Logging level</string>
-    <string name="settings_logging_level_debug">Debugging</string>
-    <string name="settings_logging_level_default">Default</string>
-    <string name="settings_logging_level_error">Error-only</string>
+    <string name="settings_logging">Registrando</string>
+    <string name="settings_logging_level">Nivel de log</string>
+    <string name="settings_logging_level_debug">Depuración</string>
+    <string name="settings_logging_level_default">Predeterminado</string>
+    <string name="settings_logging_level_error">Sólo errores</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Configuración múltiple</string>
     <!-- About -->

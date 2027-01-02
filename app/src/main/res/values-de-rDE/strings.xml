@@ -166,7 +166,7 @@
     <string name="settings_permission_denied">Zugriff verweigert</string>
     <string name="settings_force_mount_data">Erzwinge Datenisolation für alle Apps</string>
     <string name="settings_force_mount_data_summary">Datenisolation ist für Apps, die als Standard eine API von niedriger als 30 anvisieren, deaktiviert</string>
-    <string name="settings_max_log_size">Max log size</string>
+    <string name="settings_max_log_size">Max. Protokollgröße</string>
     <string name="settings_hide_icon">Modulsymbol im Launcher ausblenden</string>
     <string name="settings_hide_icon_summary">Sie können die App immer noch im Xposed-Manager öffnen</string>
     <string name="settings_bypass_risky_package_warning">Riskante Paketwarnung überspringen</string>
@@ -203,11 +203,11 @@
     <string name="settings_update">Aktualisierung</string>
     <string name="settings_disable_update">Updatebenachrichtigung deaktivieren</string>
     <!-- Logging -->
-    <string name="settings_logging">Logging</string>
-    <string name="settings_logging_level">Logging level</string>
-    <string name="settings_logging_level_debug">Debugging</string>
-    <string name="settings_logging_level_default">Default</string>
-    <string name="settings_logging_level_error">Error-only</string>
+    <string name="settings_logging">Protokollierung</string>
+    <string name="settings_logging_level">Protokollierungslevel</string>
+    <string name="settings_logging_level_debug">Fehlersuche</string>
+    <string name="settings_logging_level_default">Standard</string>
+    <string name="settings_logging_level_error">Nur Fehler</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">Mehrfachkonfigurations-Assistent</string>
     <!-- About -->

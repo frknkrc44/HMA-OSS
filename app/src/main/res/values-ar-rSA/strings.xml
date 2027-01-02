@@ -98,7 +98,7 @@
     <string name="app_preset_using">يتم استخدام%d من الضبط المسبق</string>
     <string name="app_settings_preset_using">يتم استخدام%d من إعدادات ضبط المسبق</string>
     <string name="app_settings_template_using">يتم استخدام %d قالب (قوالب) إعدادات</string>
-    <string name="app_extra_settings_count">%d additional settings applied</string>
+    <string name="app_extra_settings_count">تم تطبيق %d إعداد إضافي</string>
     <string name="app_extra_apps_visible_count">%d تطبيقات إضافية مرئية</string>
     <string name="app_extra_apps_invisible_count">%d تطبيقات إضافية غير مرئية</string>
     <string name="app_warning_risky_package_title">حِزْمَة خطيرة</string>
@@ -167,7 +167,7 @@
     <string name="settings_permission_denied">تم رفض الإذن</string>
     <string name="settings_force_mount_data">فرض عزل البيانات لكافة التطبيقات</string>
     <string name="settings_force_mount_data_summary">تم تعطيل عزل البيانات للتطبيقات التي تستهدف واجهة برمجة تطبيقات أقل من 30 بشكل افتراضي</string>
-    <string name="settings_max_log_size">Max log size</string>
+    <string name="settings_max_log_size">الحد الأقصى لحجم السجل</string>
     <string name="settings_hide_icon">إخفاء أيقونة الوحدة من قائمة التطبيقات</string>
     <string name="settings_hide_icon_summary">لا يزال بإمكانك فتح التطبيق في مدير Xposed</string>
     <string name="settings_bypass_risky_package_warning">تجاوز تحذيرات الحزم الخطرة</string>
@@ -204,11 +204,11 @@
     <string name="settings_update">تحديث</string>
     <string name="settings_disable_update">إيقاف إشعارات التحديث</string>
     <!-- Logging -->
-    <string name="settings_logging">Logging</string>
-    <string name="settings_logging_level">Logging level</string>
-    <string name="settings_logging_level_debug">Debugging</string>
-    <string name="settings_logging_level_default">Default</string>
-    <string name="settings_logging_level_error">Error-only</string>
+    <string name="settings_logging">التسجيل</string>
+    <string name="settings_logging_level">مستوى التسجيل</string>
+    <string name="settings_logging_level_debug">تصحيح الأخطاء</string>
+    <string name="settings_logging_level_default">الافتراضي</string>
+    <string name="settings_logging_level_error">الأخطاء فقط</string>
     <!-- Bulk config wizard -->
     <string name="title_bulk_config_wizard">معالج الإعدادات الجماعية</string>
     <!-- About -->
