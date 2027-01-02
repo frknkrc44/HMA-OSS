@@ -695,6 +695,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
             config.set(newConfig)
             updateLogSettingsCache(newConfig)
+            BroadcastHook.invalidateUsbStateStickyCache()
 
             // remove filter counts for apps if they are not in config
             dataHolder.removeFilterCountsNotIn(newConfig.scope.keys)
@@ -1002,6 +1003,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             dataHolder.clearUidCache()
             config.set(loading)
             cache = loading
+            BroadcastHook.invalidateUsbStateStickyCache()
         }
 
         if (cache.configVersion != BuildConfig.CONFIG_VERSION) {
