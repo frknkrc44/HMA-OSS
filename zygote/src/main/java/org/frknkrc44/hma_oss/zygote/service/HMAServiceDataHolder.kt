@@ -100,19 +100,24 @@ class HMAServiceDataHolder {
                 FilterHolder.FilterType.SETTINGS -> filterCount.settingsCount += amount
                 FilterHolder.FilterType.OTHERS -> filterCount.othersCount += amount
             }
+
+            totalFilterCount += amount
         }
 
         writeFilterCount()
     }
 
-    val totalFilterCount get() = synchronized(filterCountLock) { filterHolder.totalCount }
+    @Volatile
+    var totalFilterCount: Int = 0
 
     fun removeFilterCountsNotIn(keys: Collection<String>) = synchronized(filterCountLock) {
         filterHolder.filterCounts.removeIfWithCount { key, _ -> !keys.contains(key) }
+        totalFilterCount = filterHolder.filterCounts.values.sumOf { it.totalCount }
     }
 
     fun clearFilterCounts() = synchronized(filterCountLock) {
         filterHolder.filterCounts.clear()
+        totalFilterCount = 0
     }
 
     fun getDetailedFilterStats() = synchronized(filterCountLock) {

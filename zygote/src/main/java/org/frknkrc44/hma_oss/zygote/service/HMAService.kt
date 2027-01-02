@@ -281,6 +281,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             return
         }
         dataHolder.filterHolder = loading
+        dataHolder.totalFilterCount = loading.filterCounts.values.sumOf { it.totalCount }
         logI(TAG) { "Filter counts loaded" }
     }
 
@@ -674,11 +675,11 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     }
 
     private fun writeFilterCount(force: Boolean = false) {
-        if (!ensureManagerWorkModeOK()) return
-
         if (!force && dataHolder.totalFilterCount % 100 != 0) {
             return
         }
+
+        if (!ensureManagerWorkModeOK()) return
 
         synchronized(configLock) {
             try {
