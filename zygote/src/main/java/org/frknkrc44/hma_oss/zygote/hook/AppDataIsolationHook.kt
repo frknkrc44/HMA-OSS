@@ -120,42 +120,42 @@ class AppDataIsolationHook : IFrameworkHook {
                 }
             }
 
-            if (OSUtils.isSamsung()) {
-                hookAfter(
-                    STORAGE_MANAGER_SERVICE_LIFECYCLE_CLASS,
-                    "onStart"
-                ) { _, frame, _ ->
-                    if (config.altVoldAppDataIsolation && !voldHookSkipped) {
-                        val fuseEnabled = SystemProperties.getBoolean(FUSE_PROP, false)
+            hookAfter(
+                STORAGE_MANAGER_SERVICE_LIFECYCLE_CLASS,
+                "onStart"
+            ) { _, frame, _ ->
+                if (config.altVoldAppDataIsolation && !voldHookSkipped) {
+                    val fuseEnabled = SystemProperties.getBoolean(FUSE_PROP, false)
 
-                        if (!fuseEnabled) {
-                            logE(TAG) { "StorageManagerService - FUSE storage is not enabled, skip vold hook" }
-                            voldHookSkipped = true
-                            return@hookAfter
-                        }
+                    if (!fuseEnabled) {
+                        logE(TAG) { "StorageManagerService - FUSE storage is not enabled, skip vold hook" }
+                        voldHookSkipped = true
+                        return@hookAfter
+                    }
 
-                        val storageManagerService = getObjectField(
-                            frame.thisObject,
-                            "mStorageManagerService",
-                        )!!
+                    val storageManagerService = getObjectField(
+                        frame.thisObject,
+                        "mStorageManagerService",
+                    )!!
 
-                        val isolationEnabled = getBooleanField(
+                    val isolationEnabled = getBooleanField(
+                        storageManagerService,
+                        VOLD_APPDATA_ISOLATION_ENABLED,
+                    )
+
+                    if (!isolationEnabled) {
+                        setBooleanField(
                             storageManagerService,
                             VOLD_APPDATA_ISOLATION_ENABLED,
+                            true,
                         )
 
-                        if (!isolationEnabled) {
-                            setBooleanField(
-                                storageManagerService,
-                                VOLD_APPDATA_ISOLATION_ENABLED,
-                                true,
-                            )
-
-                            logI(TAG) { "StorageManagerService - Vold app data isolation is forced" }
-                        }
+                        logI(TAG) { "StorageManagerService - Vold app data isolation is forced" }
                     }
                 }
-            } else {
+            }
+
+            if (!OSUtils.isSamsung()) {
                 hookBefore(
                     STORAGE_MANAGER_SERVICE_CLASS,
                     "onVolumeStateChangedLocked",
