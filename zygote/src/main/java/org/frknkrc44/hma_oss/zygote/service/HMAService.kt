@@ -574,6 +574,26 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
     }
 
+    fun shouldHideActivityLaunchAlt(
+        caller: String?,
+        query: String?,
+        config: JsonConfig,
+        appConfig: JsonConfig.AppConfig?,
+    ): Boolean {
+        if (caller == null || query == null) return false
+        if (caller == BuildConfig.APP_PACKAGE_NAME) return false
+        if (caller in Constants.packagesShouldNotHide ||
+            caller in systemPackagesShouldNotHide ||
+            query in Constants.packagesShouldNotHide) return false
+        if (caller == query) return false
+
+        return appConfig != null && shouldHideInt(caller, query, appConfig, config) && if (appConfig.invertActivityLaunchProtection) {
+            config.disableActivityLaunchProtection
+        } else {
+            !config.disableActivityLaunchProtection
+        }
+    }
+
     private fun isProtectedSystemPackage(appConfig: JsonConfig.AppConfig, query: String): Boolean {
         return query in systemPackagesShouldNotHide &&
                 !(CustomROMPreset.NAME in appConfig.applyPresets &&

@@ -55,12 +55,15 @@ class ActivityHook : IFrameworkHook {
                 if (caller != null) {
                     logV(TAG) { "@$methodName: $caller requested a resolve info" }
 
+                    val config = config
+                    val appConfig = config.scope[caller]
+
                     val filteredList = list.filter { resolveInfo ->
                         val targetApp = resolveInfo.getPackageName()
 
                         logV(TAG) { "@$methodName: Checking $targetApp for $caller" }
 
-                        (!service.shouldHideActivityLaunch(caller, targetApp)).apply {
+                        (!service.shouldHideActivityLaunchAlt(caller, targetApp, config, appConfig)).apply {
                             if (!this) {
                                 logD(TAG) { "@$methodName: insecure query from $caller, target: $targetApp" }
                             }
