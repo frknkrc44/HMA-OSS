@@ -22,7 +22,7 @@ open class InstallerHookTarget29 : InstallerHookTargetBase() {
         super.load()
 
         hooker.apply {
-            hookBefore(
+            hookAfter(
                 pms.javaClass.name,
                 "getInstallerPackageName",
             ) { methodName, frame, hookData ->

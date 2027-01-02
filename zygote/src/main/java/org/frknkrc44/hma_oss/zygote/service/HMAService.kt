@@ -27,16 +27,19 @@ import icu.nullptr.hidemyapplist.common.Utils.generateRandomString
 import icu.nullptr.hidemyapplist.common.Utils.getInstalledApplicationsCompat
 import icu.nullptr.hidemyapplist.common.Utils.getPackageInfoCompat
 import icu.nullptr.hidemyapplist.common.Utils.isSystemApp
+import icu.nullptr.hidemyapplist.common.app_presets.CustomROMPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.BasePreset
 import icu.nullptr.hidemyapplist.common.settings_presets.InputMethodPreset
 import icu.nullptr.hidemyapplist.common.settings_presets.ReplacementItem
 import org.frknkrc44.hma_oss.common.BuildConfig
+import org.frknkrc44.hma_oss.zygote.hook.AWSImplHook
 import org.frknkrc44.hma_oss.zygote.hook.AccessibilityHook
 import org.frknkrc44.hma_oss.zygote.hook.AccountManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.ActivityHook
 import org.frknkrc44.hma_oss.zygote.hook.AppDataIsolationHook
 import org.frknkrc44.hma_oss.zygote.hook.BroadcastHook
 import org.frknkrc44.hma_oss.zygote.hook.ContentProviderHook
+import org.frknkrc44.hma_oss.zygote.hook.DeviceIdleControllerHook
 import org.frknkrc44.hma_oss.zygote.hook.DpmHook
 import org.frknkrc44.hma_oss.zygote.hook.IFrameworkHook
 import org.frknkrc44.hma_oss.zygote.hook.ImmHook
@@ -44,6 +47,7 @@ import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget29
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget30
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget33
 import org.frknkrc44.hma_oss.zygote.hook.InstallerHookTarget34
+import org.frknkrc44.hma_oss.zygote.hook.LauncherAppsHook
 import org.frknkrc44.hma_oss.zygote.hook.PermissionManagerHook
 import org.frknkrc44.hma_oss.zygote.hook.PmsHookPMN
 import org.frknkrc44.hma_oss.zygote.hook.PmsHookTarget29
@@ -61,9 +65,11 @@ import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logW
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logWithLevel
+import org.frknkrc44.hma_oss.zygote.util.Logcat.updateLogSettingsCache
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.findApp
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.getLaunchIntentForPackageAsUser
 import org.frknkrc44.hma_oss.zygote.util.PackageManagerUtils.isConflictingModuleInstalled
+import org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.systemPackagesShouldNotHide
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.ensureFileIsRW
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.findAndVerifyAppSignature
@@ -78,6 +84,7 @@ import kotlin.io.path.Path
 import kotlin.random.Random
 import kotlin.reflect.KClass
 
+@Suppress("DestructuringDeclaration")
 class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     companion object {
@@ -274,6 +281,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             return
         }
         dataHolder.filterHolder = loading
+        dataHolder.totalFilterCount = loading.filterCounts.values.sumOf { it.totalCount }
         logI(TAG) { "Filter counts loaded" }
     }
 
@@ -345,6 +353,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         frameworkHooks.add(DpmHook())
         frameworkHooks.add(PmsHookPMN())
         frameworkHooks.add(AccountManagerHook())
+        frameworkHooks.add(DeviceIdleControllerHook())
 
         // this detection is fixed at QPR2 Beta6, thanks avira for finding this
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
@@ -354,6 +363,11 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             frameworkHooks.add(SyncManagerHook())
+            frameworkHooks.add(AWSImplHook())
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            frameworkHooks.add(LauncherAppsHook())
         }
 
         for (hook in frameworkHooks) {
@@ -369,29 +383,40 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
     }
 
-    fun increasePMFilterCount(callingUid: Int?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        callingUid, amount, FilterHolder.FilterType.PACKAGE_MANAGER, ::writeFilterCount
+    fun increasePMFilterCount(callingUid: Int?, amount: Int = 1) {
+        val writeCount = dataHolder.increaseFilterCount(
+            callingUid, amount, FilterHolder.FilterType.PACKAGE_MANAGER)
+        if (writeCount) writeFilterCount()
+    }
+
+    fun increasePMFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.PACKAGE_MANAGER
     )
 
-    fun increasePMFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.PACKAGE_MANAGER, ::writeFilterCount
+    fun increaseALFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.ACTIVITY_LAUNCH
     )
 
-    fun increaseALFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.ACTIVITY_LAUNCH, ::writeFilterCount
+    fun increaseInstallerFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.INSTALLER
     )
 
-    fun increaseInstallerFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.INSTALLER, ::writeFilterCount
+    fun increaseSettingsFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.SETTINGS
     )
 
-    fun increaseSettingsFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.SETTINGS, ::writeFilterCount
+    fun increaseOthersFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.OTHERS
     )
 
-    fun increaseOthersFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.OTHERS, ::writeFilterCount
-    )
+    private fun increaseFilterCountInternal(
+        caller: String?,
+        amount: Int = 1,
+        filterType: FilterHolder.FilterType,
+    ) {
+        val writeCount = dataHolder.increaseFilterCount(caller, amount, filterType)
+        if (writeCount) writeFilterCount()
+    }
 
     fun getConfig() = config.get()!!
 
@@ -464,7 +489,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     fun shouldHide(caller: String?, query: String?): Boolean {
         if (caller == null || query == null) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
-        if (caller in Constants.packagesShouldNotHide || query in Constants.packagesShouldNotHide) return false
+        if (caller in Constants.packagesShouldNotHide ||
+            caller in systemPackagesShouldNotHide ||
+            query in Constants.packagesShouldNotHide) return false
         if (caller == query) return false
 
         val config = getConfig()
@@ -475,7 +502,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     fun shouldHideMultiple(caller: String?, vararg queries: String?): Boolean {
         if (caller == null || queries.isEmpty()) return false
-        if (caller in Constants.packagesShouldNotHide) return false
+        if (caller in Constants.packagesShouldNotHide || caller in systemPackagesShouldNotHide) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
 
         val config = getConfig()
@@ -509,6 +536,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             }
         }
 
+        if (isProtectedSystemPackage(appConfig, query)) return false
+
         if (query !in config.ignoredPackagesForPresets) {
             val presetContainsPackage = appConfig.applyPresets.any { presetName ->
                 AppPresets.instance.containsPackage(presetName, query)
@@ -530,7 +559,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     fun shouldHideActivityLaunch(caller: String?, query: String?): Boolean {
         if (caller == null || query == null) return false
         if (caller == BuildConfig.APP_PACKAGE_NAME) return false
-        if (caller in Constants.packagesShouldNotHide || query in Constants.packagesShouldNotHide) return false
+        if (caller in Constants.packagesShouldNotHide ||
+            caller in systemPackagesShouldNotHide ||
+            query in Constants.packagesShouldNotHide) return false
         if (caller == query) return false
 
         val config = getConfig()
@@ -541,6 +572,32 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         } else {
             !config.disableActivityLaunchProtection
         }
+    }
+
+    fun shouldHideActivityLaunchAlt(
+        caller: String?,
+        query: String?,
+        config: JsonConfig,
+        appConfig: JsonConfig.AppConfig?,
+    ): Boolean {
+        if (caller == null || query == null) return false
+        if (caller == BuildConfig.APP_PACKAGE_NAME) return false
+        if (caller in Constants.packagesShouldNotHide ||
+            caller in systemPackagesShouldNotHide ||
+            query in Constants.packagesShouldNotHide) return false
+        if (caller == query) return false
+
+        return appConfig != null && shouldHideInt(caller, query, appConfig, config) && if (appConfig.invertActivityLaunchProtection) {
+            config.disableActivityLaunchProtection
+        } else {
+            !config.disableActivityLaunchProtection
+        }
+    }
+
+    private fun isProtectedSystemPackage(appConfig: JsonConfig.AppConfig, query: String): Boolean {
+        return query in systemPackagesShouldNotHide &&
+                !(CustomROMPreset.NAME in appConfig.applyPresets &&
+                        AppPresets.instance.containsPackage(CustomROMPreset.NAME, query))
     }
 
     fun shouldHideInstallationSource(caller: String?, query: String?, callingUser: Int): Int {
@@ -609,7 +666,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             writeConfigInt(json)
         }
 
-        writeFilterCount(true)
+        writeFilterCount()
 
         writtenByManager = false
     }
@@ -637,6 +694,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             dataHolder.clearUidCache()
 
             config.set(newConfig)
+            updateLogSettingsCache(newConfig)
 
             // remove filter counts for apps if they are not in config
             dataHolder.removeFilterCountsNotIn(newConfig.scope.keys)
@@ -647,12 +705,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
     }
 
-    private fun writeFilterCount(force: Boolean = false) {
+    private fun writeFilterCount() {
         if (!ensureManagerWorkModeOK()) return
-
-        if (!force && dataHolder.totalFilterCount % 100 != 0) {
-            return
-        }
 
         synchronized(configLock) {
             try {
@@ -843,8 +897,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     override fun clearFilterStats() {
         dataHolder.clearFilterCounts()
-
-        writeFilterCount(true)
+        writeFilterCount()
     }
 
     override fun getServiceVersionName() = BuildConfig.APP_VERSION_NAME
@@ -852,8 +905,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     override fun getLoadedHooks(): Array<String> {
         val hookList = mutableListOf<String>()
 
-        for ((className, hookElements) in hooker.hooks) {
-            for ((_, methodName, argumentCount) in hookElements) {
+        for ([className, hookElements] in hooker.hooks) {
+            for ([_, methodName, argumentCount] in hookElements) {
                 hookList.add(JsonConfig.HookItem(className, methodName, argumentCount).toString())
             }
         }
@@ -957,6 +1010,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             writeConfig(getConfig().copy(
                 configVersion = BuildConfig.CONFIG_VERSION).toString(), false)
         }
+
+        updateLogSettingsCache(getConfig())
 
         logI(TAG) { "Config loaded" }
     }

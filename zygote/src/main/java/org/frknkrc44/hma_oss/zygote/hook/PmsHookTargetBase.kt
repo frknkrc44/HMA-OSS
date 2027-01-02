@@ -40,7 +40,7 @@ abstract class PmsHookTargetBase : IFrameworkHook {
 
         val targetApp = findTargetApp() ?: return
         logV(TAG) { "@$methodName incoming query: $callingUid => $targetApp" }
-        if (dataHolder.shouldHideFromUid(callingUid, targetApp) == true) {
+        if (dataHolder.shouldHideFromUid(callingUid, targetApp)) {
             hookData.result = generateValueForHiding()
             service.increasePMFilterCount(callingUid)
             logD(TAG) { "@$methodName caller cache: $callingUid, target: $targetApp" }

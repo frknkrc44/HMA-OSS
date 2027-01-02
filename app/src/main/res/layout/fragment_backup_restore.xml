@@ -113,5 +113,13 @@
             android:background="@null"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
 
+        <icu.nullptr.hidemyapplist.ui.view.ListItemView
+            android:id="@+id/default_config"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:text="@string/settings_default_config"
+            app:buttonText="@string/edit"
+            app:icon="@drawable/add_moderator_24px" />
+
     </LinearLayout>
 </LinearLayout>

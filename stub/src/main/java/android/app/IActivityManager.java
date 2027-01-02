@@ -1,6 +1,7 @@
 package android.app;
 
 import android.content.Intent;
+import android.content.pm.UserInfo;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.IInterface;
@@ -21,5 +22,8 @@ public interface IActivityManager extends IInterface {
                             Intent intent, String resolvedType, IBinder resultTo, String resultWho,
                             int requestCode, int flags, ProfilerInfo profilerInfo,
                             Bundle options, int userId)
+            throws RemoteException;
+
+    UserInfo getCurrentUser()
             throws RemoteException;
 }

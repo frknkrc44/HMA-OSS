@@ -1,37 +1,50 @@
 package icu.nullptr.hidemyapplist.common
 
 object CollectionUtils {
-    inline fun <K, V> MutableMap<K, V>.removeIf(predicate: (K, V) -> Boolean) {
-        this.filter { (key, value) -> predicate(key, value) }.forEach { this.remove(it.key) }
-    }
-
     inline fun <K, V> MutableMap<K, V>.removeIfWithCount(predicate: (K, V) -> Boolean): Int {
-        return this.filter { (key, value) -> predicate(key, value) }.count { this.remove(it.key) != null }
+        val iterator = this.iterator()
+        var count = 0
+        while (iterator.hasNext()) {
+            val element = iterator.next()
+            if (predicate(element.key, element.value)) {
+                iterator.remove()
+                count++
+            }
+        }
+
+        return count
     }
 
-    inline fun <K> MutableSet<K>.removeIfWithCount(predicate: (K) -> Boolean): Int {
-        return this.filter { key -> predicate(key) }.count { this.remove(it) }
+    inline fun <K> MutableCollection<K>.removeIfWithCount(predicate: (K) -> Boolean): Int {
+        val iterator = this.iterator()
+        var count = 0
+        while (iterator.hasNext()) {
+            val element = iterator.next()
+            if (predicate(element)) {
+                iterator.remove()
+                count++
+            }
+        }
+
+        return count
     }
 
-    inline fun <reified T> MutableList<T>.sync(elements: Array<T>) {
+    fun <T> MutableCollection<T>.sync(elements: Array<T>) {
         clear()
         addAll(elements)
     }
 
-    inline fun <reified T> MutableList<T>.sync(elements: Iterable<T>) {
+    fun <T> MutableCollection<T>.sync(elements: Iterable<T>) {
+        if (elements === this) return
         clear()
         addAll(elements)
     }
 
-    inline fun <reified T> MutableSet<T>.sync(elements: Iterable<T>) {
-        clear()
-        addAll(elements)
-    }
-
-    inline fun <reified K, reified V> MutableMap<K, V>.sync(from: Map<K, V>) {
+    fun <K, V> MutableMap<K, V>.sync(from: Map<K, V>) {
+        if (from === this) return
         clear()
         putAll(from)
     }
 
-    inline fun <reified T> Collection<T>?.contains(value: T) = this?.contains(value) ?: false
+    fun <T> Collection<T>?.contains(value: T) = this?.contains(value) ?: false
 }

@@ -1,21 +1,42 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
+import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.os.Binder
+import android.os.Build
+import com.v7878.unsafe.Reflection.getDeclaredMethod
 import com.v7878.unsafe.invoke.EmulatedStackFrame
 import icu.nullptr.hidemyapplist.common.Constants
 import org.frknkrc44.hma_oss.zygote.service.HookData
+import org.frknkrc44.hma_oss.zygote.service.SystemServerHook
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logD
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
+import org.frknkrc44.hma_oss.zygote.util.ZLUtils.thisObject
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.DEVICE_POLICY_MANAGER_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.DP_OWNERS_CLASS
 import java.util.concurrent.atomic.AtomicReference
 
+@SuppressLint("PrivateApi")
 class DpmHook : IFrameworkHook {
     override val TAG = "DpmHook"
 
     private val lastDPMApp: AtomicReference<String?> = AtomicReference(null)
+
+    private val getDeviceOwnerComponentMethod by lazy {
+        getDeclaredMethod(
+            SystemServerHook.classLoader.loadClass(DP_OWNERS_CLASS),
+            "getDeviceOwnerComponent",
+        ).apply { isAccessible = true }
+    }
+
+    private val getProfileOwnerComponentMethod by lazy {
+        getDeclaredMethod(
+            SystemServerHook.classLoader.loadClass(DP_OWNERS_CLASS),
+            "getProfileOwnerComponent",
+            Int::class.javaPrimitiveType,
+        ).apply { isAccessible = true }
+    }
 
     @Suppress("UNCHECKED_CAST")
     override fun load() {
@@ -66,6 +87,23 @@ class DpmHook : IFrameworkHook {
 
             hookAfter(
                 DP_OWNERS_CLASS,
+                "hasDeviceOwner",
+            ) { _, frame, hookData ->
+                hookData.result =
+                    getDeviceOwnerComponentMethod.invoke(frame.thisObject) != null
+            }
+
+            hookAfter(
+                DP_OWNERS_CLASS,
+                "hasProfileOwner",
+            ) { _, frame, hookData ->
+                val userId = frame.getArgument(1) as? Int ?: return@hookAfter
+                hookData.result =
+                    getProfileOwnerComponentMethod.invoke(frame.thisObject, userId) != null
+            }
+
+            hookAfter(
+                DP_OWNERS_CLASS,
                 "getDeviceOwnerComponent",
                 hook = ::applyOwnerComponentHiding,
             )
@@ -87,6 +125,20 @@ class DpmHook : IFrameworkHook {
                 "getProfileOwnerPackage",
                 hook = ::applyOwnerPackageHiding,
             )
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                hookBefore(
+                    DEVICE_POLICY_MANAGER_CLASS,
+                    "isPackageAllowedToAccessCalendarForUser",
+                    2,
+                ) { methodName, frame, hookData ->
+                    applyDPMPackageHiding(
+                        methodName,
+                        hookData,
+                        false,
+                    ) { frame.getArgument(1) as? String }
+                }
+            }
         }
     }
 
@@ -121,7 +173,7 @@ class DpmHook : IFrameworkHook {
 
         val targetApp = getTargetApp() ?: return
 
-        if (dataHolder.shouldHideFromUid(callingUid, targetApp) == true) {
+        if (dataHolder.shouldHideFromUid(callingUid, targetApp)) {
             hookData.result = valueForHiding
             service.increasePMFilterCount(callingUid)
             logD(TAG) { "@$methodName caller cache: $callingUid, target: $targetApp" }

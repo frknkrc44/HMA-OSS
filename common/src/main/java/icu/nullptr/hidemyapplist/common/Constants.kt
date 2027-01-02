@@ -13,6 +13,10 @@ object Constants {
 
     val riskyPackages = arrayOf(GMS_PACKAGE_NAME, GSF_PACKAGE_NAME, VENDING_PACKAGE_NAME)
 
+    const val INPUT_METHODS_SUBTYPE_HISTORY: String = "input_methods_subtype_history"
+    const val ENABLED_NOTIFICATION_LISTENERS: String = "enabled_notification_listeners"
+    const val ENABLED_NOTIFICATION_ASSISTANT: String = "enabled_notification_assistant"
+
     const val SETTINGS_GLOBAL = "global"
     const val SETTINGS_SYSTEM = "system"
     const val SETTINGS_SECURE = "secure"
@@ -98,10 +102,6 @@ object Constants {
 
     val packagesShouldNotHide = setOf(
         "android",
-        "android.media",
-        "android.uid.system",
-        "android.uid.shell",
-        "android.uid.systemui",
         "com.android.permissioncontroller",
         "com.android.providers.downloads",
         "com.android.providers.downloads.ui",
@@ -111,5 +111,19 @@ object Constants {
         "com.google.android.providers.media.module",
         "com.google.android.permissioncontroller",
         "com.miui.securitycenter",
+    )
+
+    val sharedUsersShouldNotHide = setOf(
+        "android.media",
+        "android.uid.system",
+        "android.uid.shell",
+        "android.uid.phone",
+        "android.uid.bluetooth",
+        "android.uid.nfc",
+        "android.uid.log",
+        "android.uid.se",
+        "android.uid.networkstack",
+        "android.uid.uwb",
+        "android.uid.systemui",
     )
 }

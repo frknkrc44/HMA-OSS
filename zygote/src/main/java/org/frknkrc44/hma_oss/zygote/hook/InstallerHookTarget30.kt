@@ -43,7 +43,7 @@ class InstallerHookTarget30 : InstallerHookTarget29() {
         super.load()
 
         hooker.apply {
-            hookBefore(
+            hookAfter(
                 pms.javaClass.name,
                 "getInstallSourceInfo",
             ) { methodName, frame, hookData ->

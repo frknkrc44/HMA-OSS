@@ -22,8 +22,6 @@ data class FilterHolder(
                 othersCount
     }
 
-    val totalCount: Int get() = filterCounts.values.sumOf { it.totalCount }
-
     companion object {
         fun parse(json: String) = encoder.decodeFromString<FilterHolder>(json)
 

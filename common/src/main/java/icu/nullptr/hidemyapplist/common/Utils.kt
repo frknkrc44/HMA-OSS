@@ -7,7 +7,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.Binder
 import android.os.Build
-import icu.nullptr.hidemyapplist.common.CollectionUtils.removeIf
+import icu.nullptr.hidemyapplist.common.CollectionUtils.removeIfWithCount
 import kotlinx.serialization.json.Json
 import java.util.zip.ZipFile
 
@@ -78,21 +78,23 @@ object Utils {
     @Suppress("DestructuringDeclaration")
     fun JsonConfig.cleanRemnantsFromConfig() {
         // STEP 1: Remove empty app and settings templates
-        templates.removeIf { _, template -> template.appList.isEmpty() }
-        settingsTemplates.removeIf { _, template -> template.settingsList.isEmpty() }
+        templates.removeIfWithCount { _, template -> template.appList.isEmpty() }
+        settingsTemplates.removeIfWithCount { _, template -> template.settingsList.isEmpty() }
 
         // STEP 2: Remove mismatching items
         for (app in scope.values) {
-            app.applyTemplates.removeIf { !templates.containsKey(it) }
-            app.applyPresets.removeIf { it !in AppPresets.instance.presetNames }
-            app.applySettingTemplates.removeIf { !settingsTemplates.containsKey(it) }
-            app.applySettingsPresets.removeIf { it !in SettingsPresets.instance.presetNames }
+            app.applyTemplates.removeIfWithCount { !templates.containsKey(it) }
+            app.applyPresets.removeIfWithCount { it !in AppPresets.instance.presetNames }
+            app.applySettingTemplates.removeIfWithCount { !settingsTemplates.containsKey(it) }
+            app.applySettingsPresets.removeIfWithCount { it !in SettingsPresets.instance.presetNames }
         }
     }
 
     fun getCallingUser() = getUserFromCallingUid(Binder.getCallingUid())
 
     fun getUserFromCallingUid(uid: Int) = uid / 100000
+
+    fun getAppIdFromCallingUid(uid: Int) = uid % 100000
 
     fun PackageManager.isPackageAvailable(packageName: String) = try {
         getPackageUid(packageName, 0) >= 0

@@ -62,6 +62,12 @@ class ListItemView @JvmOverloads constructor(
         binding.icon.isVisible = show
     }
 
+    var buttonEnabled: Boolean
+        get() = binding.button.isEnabled
+        set(value) {
+            binding.button.isEnabled = value
+        }
+
     fun showAsHeader() {
         showIcon(false)
 

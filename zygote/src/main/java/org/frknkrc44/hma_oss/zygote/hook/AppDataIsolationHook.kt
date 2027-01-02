@@ -53,6 +53,10 @@ class AppDataIsolationHook : IFrameworkHook {
         !PropertyUtils.isVoldAppDataIsolationEnabled &&
         (SystemProperties.get(FIRST_API_LEVEL_PROP).toIntOrNull() ?: 0) < Build.VERSION_CODES.Q
 
+    private val smsClazz by lazy {
+        classLoader.loadClass(STORAGE_MANAGER_SERVICE_CLASS)
+    }
+
     @SuppressLint("PrivateApi")
     override fun load() {
         if (!isAltIsolationEnabled) return
@@ -116,42 +120,42 @@ class AppDataIsolationHook : IFrameworkHook {
                 }
             }
 
-            if (OSUtils.isSamsung()) {
-                hookAfter(
-                    STORAGE_MANAGER_SERVICE_LIFECYCLE_CLASS,
-                    "onStart"
-                ) { _, frame, _ ->
-                    if (config.altVoldAppDataIsolation && !voldHookSkipped) {
-                        val fuseEnabled = SystemProperties.getBoolean(FUSE_PROP, false)
+            hookAfter(
+                STORAGE_MANAGER_SERVICE_LIFECYCLE_CLASS,
+                "onStart"
+            ) { _, frame, _ ->
+                if (config.altVoldAppDataIsolation && !voldHookSkipped) {
+                    val fuseEnabled = SystemProperties.getBoolean(FUSE_PROP, false)
 
-                        if (!fuseEnabled) {
-                            logE(TAG) { "StorageManagerService - FUSE storage is not enabled, skip vold hook" }
-                            voldHookSkipped = true
-                            return@hookAfter
-                        }
+                    if (!fuseEnabled) {
+                        logE(TAG) { "StorageManagerService - FUSE storage is not enabled, skip vold hook" }
+                        voldHookSkipped = true
+                        return@hookAfter
+                    }
 
-                        val storageManagerService = getObjectField(
-                            frame.thisObject,
-                            "mStorageManagerService",
-                        )!!
+                    val storageManagerService = getObjectField(
+                        frame.thisObject,
+                        "mStorageManagerService",
+                    )!!
 
-                        val isolationEnabled = getBooleanField(
+                    val isolationEnabled = getBooleanField(
+                        storageManagerService,
+                        VOLD_APPDATA_ISOLATION_ENABLED,
+                    )
+
+                    if (!isolationEnabled) {
+                        setBooleanField(
                             storageManagerService,
                             VOLD_APPDATA_ISOLATION_ENABLED,
+                            true,
                         )
 
-                        if (!isolationEnabled) {
-                            setBooleanField(
-                                storageManagerService,
-                                VOLD_APPDATA_ISOLATION_ENABLED,
-                                true,
-                            )
-
-                            logI(TAG) { "StorageManagerService - Vold app data isolation is forced" }
-                        }
+                        logI(TAG) { "StorageManagerService - Vold app data isolation is forced" }
                     }
                 }
-            } else {
+            }
+
+            if (!OSUtils.isSamsung()) {
                 hookBefore(
                     STORAGE_MANAGER_SERVICE_CLASS,
                     "onVolumeStateChangedLocked",
@@ -170,6 +174,7 @@ class AppDataIsolationHook : IFrameworkHook {
                         val isolationEnabled = getBooleanField(
                             storageManagerService,
                             VOLD_APPDATA_ISOLATION_ENABLED,
+                            smsClazz,
                         )
 
                         if (!isolationEnabled) {
@@ -177,6 +182,7 @@ class AppDataIsolationHook : IFrameworkHook {
                                 storageManagerService,
                                 VOLD_APPDATA_ISOLATION_ENABLED,
                                 true,
+                                smsClazz,
                             )
 
                             logI(TAG) { "StorageManagerService - Vold app data isolation is forced" }
@@ -253,7 +259,7 @@ class AppDataIsolationHook : IFrameworkHook {
                         val pidPkgMap = frame.getArgument(1) as Map<*, *>
                         val keysToRemove = mutableSetOf<Any>()
 
-                        for ((pid, value) in pidPkgMap.entrySet()) {
+                        for ([pid, value] in pidPkgMap.entrySet()) {
                             val packageName = value as String
 
                             if (packageName in systemApps || packageName == BuildConfig.APP_PACKAGE_NAME) {

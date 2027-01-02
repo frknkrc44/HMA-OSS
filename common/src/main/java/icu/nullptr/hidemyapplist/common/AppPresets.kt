@@ -3,6 +3,7 @@ package icu.nullptr.hidemyapplist.common
 import android.content.pm.ApplicationInfo
 import android.content.pm.IPackageManager
 import android.util.Log
+import icu.nullptr.hidemyapplist.common.CollectionUtils.removeIfWithCount
 import icu.nullptr.hidemyapplist.common.CollectionUtils.sync
 import icu.nullptr.hidemyapplist.common.Utils.getPackageInfoCompat
 import icu.nullptr.hidemyapplist.common.Utils.isSystemApp
@@ -77,7 +78,7 @@ class AppPresets private constructor() {
             RiskyPackageUtils.instance.removeAppsFromListIfNotExists(packageNames)
 
             presetList.values.forEach { preset ->
-                preset.packageNames.removeIf { it !in packageNames }
+                preset.packageNames.removeIfWithCount { it !in packageNames }
             }
 
             if ((packageNames - allAppsCache).isEmpty()) {

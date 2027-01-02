@@ -29,8 +29,7 @@ class BulkHooker {
     private fun findHookElement(clazz: String, method: String) =
         hooks[clazz]?.firstOrNull { it.methodName == method }
 
-    @PublishedApi
-    internal fun addHook(clazz: String, methodName: String, argumentCount: Int, impl: HookTransformer) {
+    private fun addHook(clazz: String, methodName: String, argumentCount: Int, impl: HookTransformer) {
         val element = preAddHook(clazz, methodName, argumentCount, impl)
 
         if (element != null && applyHook(clazz, element)) {
@@ -40,8 +39,7 @@ class BulkHooker {
         }
     }
 
-    @PublishedApi
-    internal fun addHookOnMethod(executable: Executable, impl: HookTransformer) {
+    private fun addHookOnMethod(executable: Executable, impl: HookTransformer) {
         val methodName = executable.name
         val clazz = executable.declaringClass.name
         val argumentCount = executable.parameterCount
@@ -57,10 +55,10 @@ class BulkHooker {
 
     private fun preAddHook(clazz: String, methodName: String, argumentCount: Int, impl: HookTransformer): HookElement? {
         val config = service?.getConfig()
-        val inDisabledHooks = config?.disabledHooks?.any {
-            clazz == it.className &&
-                    methodName == it.methodName &&
-                    argumentCount == it.argumentCount
+        val inDisabledHooks = config?.disabledHooks?.any { [val className, val method, val arguments] ->
+            clazz == className &&
+                    methodName == method &&
+                    argumentCount == arguments
         }
 
         if (inDisabledHooks == true) {
@@ -75,11 +73,11 @@ class BulkHooker {
         )
     }
 
-    inline fun hookBefore(
+    fun hookBefore(
         clazzNames: Array<String>,
         methodNames: Array<String>,
         argumentCount: Int = PARAMETER_COUNT_UNKNOWN,
-        crossinline hook: (methodName: String, frame: EmulatedStackFrame, hookData: HookData) -> Unit,
+        hook: HookCallback,
     ) = findAltMethod(clazzNames, methodNames, argumentCount)?.let { executable ->
         addHookOnMethod(executable) { original, frame ->
             val methodName = executable.name
@@ -88,31 +86,30 @@ class BulkHooker {
         }
     }
 
-    inline fun hookBefore(
+    fun hookBefore(
         clazz: String,
         methodName: String,
         argumentCount: Int = PARAMETER_COUNT_UNKNOWN,
-        crossinline hook: (methodName: String, frame: EmulatedStackFrame, hookData: HookData) -> Unit,
+        hook: HookCallback,
     ) = addHook(clazz, methodName, argumentCount) { original, frame ->
         hookBeforeCommon(methodName, original, frame, hook)
     }
 
-    @PublishedApi
-    internal inline fun hookBeforeCommon(
+    private fun hookBeforeCommon(
         methodName: String,
         original: MethodHandle,
         frame: EmulatedStackFrame,
-        crossinline hook: (methodName: String, frame: EmulatedStackFrame, hookData: HookData) -> Unit,
+        hook: HookCallback,
     ) {
         val value = HookData()
 
         try {
-            hook(methodName, frame, value)
+            hook.onHook(methodName, frame, value)
         } catch (it: Throwable) {
             logE(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on hook" }
         }
 
-        if (!value.replace) {
+        if (!value.replace && value.throwable == null) {
             try {
                 Transformers.invokeExactPlain(original, frame)
             } catch (it: Throwable) {
@@ -132,12 +129,12 @@ class BulkHooker {
         }
     }
 
-    inline fun hookAfter(
+    fun hookAfter(
         clazzNames: Array<String>,
         methodNames: Array<String>,
         argumentCount: Int = PARAMETER_COUNT_UNKNOWN,
         handleAfterThrows: Boolean = false,
-        crossinline hook: (methodName: String, frame: EmulatedStackFrame, hookData: HookData) -> Unit,
+        hook: HookCallback,
     ) = findAltMethod(clazzNames, methodNames, argumentCount)?.let { executable ->
         addHookOnMethod(executable) { original, frame ->
             val methodName = executable.name
@@ -146,43 +143,51 @@ class BulkHooker {
         }
     }
 
-    inline fun hookAfter(
+    fun hookAfter(
         clazz: String,
         methodName: String,
         argumentCount: Int = PARAMETER_COUNT_UNKNOWN,
         handleAfterThrows: Boolean = false,
-        crossinline hook: (methodName: String, frame: EmulatedStackFrame, hookData: HookData) -> Unit,
+        hook: HookCallback,
     ) = addHook(clazz, methodName, argumentCount) { original, frame ->
         hookAfterCommon(methodName, handleAfterThrows, original, frame, hook)
     }
 
-    @PublishedApi
-    internal inline fun hookAfterCommon(
+    private fun hookAfterCommon(
         methodName: String,
         handleAfterThrows: Boolean = false,
         original: MethodHandle,
         frame: EmulatedStackFrame,
-        crossinline hook: (methodName: String, frame: EmulatedStackFrame, hookData: HookData) -> Unit,
+        hook: HookCallback,
     ) {
-        val value = HookData()
+        var throwable: Throwable? = null
 
         try {
             Transformers.invokeExactPlain(original, frame)
         } catch (it: Throwable) {
             logD(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on original function" }
-            value.throwable = it
+            throwable = it
         }
 
-        if (value.throwable == null) {
-            value.result = frame.accessor().getValue(RETURN_VALUE_IDX)
+        if (!handleAfterThrows && throwable != null) {
+            ServiceUtils.clearStackTraces(throwable)
+
+            throw throwable
         }
 
-        if (handleAfterThrows || value.throwable == null) {
-            try {
-                hook(methodName, frame, value)
-            } catch (it: Throwable) {
-                logE(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on hook" }
+        val value = HookData(
+            if (throwable == null) {
+                frame.accessor().getValue(RETURN_VALUE_IDX)
+            } else {
+                null
             }
+        )
+        value.throwable = throwable
+
+        try {
+            hook.onHook(methodName, frame, value)
+        } catch (it: Throwable) {
+            logE(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on hook" }
         }
 
         value.throwable?.let {
@@ -191,21 +196,23 @@ class BulkHooker {
             throw it
         }
 
-        frame.setReturnValue(value.result)
+        if (value.replace) {
+            frame.setReturnValue(value.result)
+        }
     }
 
-    inline fun hookBeforeNAfter(
+    fun hookBeforeNAfter(
         clazz: String,
         methodName: String,
         argumentCount: Int = PARAMETER_COUNT_UNKNOWN,
         handleAfterThrows: Boolean = false,
-        crossinline hookBefore: (methodName: String, frame: EmulatedStackFrame, hookData: HookData) -> Unit,
-        crossinline hookAfter: (methodName: String, frame: EmulatedStackFrame, hookData: HookData) -> Unit,
+        hookBefore: HookCallback,
+        hookAfter: HookCallback,
     ) = addHook(clazz, methodName, argumentCount) { original, frame ->
-        val value = HookData()
+        val value = HookData(sharedData = mutableMapOf())
 
         try {
-            hookBefore(methodName, frame, value)
+            hookBefore.onHook(methodName, frame, value)
         } catch (it: Throwable) {
             logE(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on hookBefore" }
         }
@@ -226,7 +233,7 @@ class BulkHooker {
 
         if ((handleAfterThrows || valueComesFromReturn) && !value.skipAfter) {
             try {
-                hookAfter(methodName, frame, value)
+                hookAfter.onHook(methodName, frame, value)
             } catch (it: Throwable) {
                 logE(ZygoteEntry.TAG, it) { it.message ?: "Unknown error on hookAfter" }
             }
@@ -291,8 +298,7 @@ class BulkHooker {
         return true
     }
 
-    @PublishedApi
-    internal fun findAltMethod(
+    private fun findAltMethod(
         clazzNames: Array<String>,
         methodNames: Array<String>,
         argumentCount: Int = PARAMETER_COUNT_UNKNOWN,

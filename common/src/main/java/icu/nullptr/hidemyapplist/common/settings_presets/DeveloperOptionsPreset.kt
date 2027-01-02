@@ -39,6 +39,11 @@ class DeveloperOptionsPreset : BasePreset(NAME) {
             "verifier_verify_adb_installs",
             null,
         ),
+        ReplacementItem(
+            "debug_package", // this is an oplus related thing that leaks the package list
+            null,
+            Constants.SETTINGS_SECURE,
+        ),
         /*
         ReplacementItem(
             "debug.force_rtl",

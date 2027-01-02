@@ -1,6 +1,7 @@
 package icu.nullptr.hidemyapplist.common
 
 import android.content.pm.ApplicationInfo
+import icu.nullptr.hidemyapplist.common.CollectionUtils.removeIfWithCount
 import icu.nullptr.hidemyapplist.common.Utils.checkAPKFiles
 import java.util.concurrent.ConcurrentHashMap
 
@@ -47,7 +48,7 @@ class RiskyPackageUtils private constructor() {
     internal fun removeAppFromList(packageName: String) = ignoredForRiskyPackagesList.remove(packageName)
 
     internal fun removeAppsFromListIfNotExists(packageNames: Iterable<String>) =
-        ignoredForRiskyPackagesList.removeIf { it !in packageNames }
+        ignoredForRiskyPackagesList.removeIfWithCount { it !in packageNames }
 
     internal fun clearAppList() = ignoredForRiskyPackagesList.clear()
 }

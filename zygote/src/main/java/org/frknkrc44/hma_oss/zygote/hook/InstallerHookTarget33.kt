@@ -53,7 +53,7 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
         super.load()
 
         hooker.apply {
-            hookBefore(
+            hookAfter(
                 COMPUTER_ENGINE_CLASS,
                 "isCallerInstallerOfRecord",
             ) { methodName, frame, hookData ->
@@ -83,7 +83,7 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
                 }
             }
 
-            hookBefore(
+            hookAfter(
                 COMPUTER_ENGINE_CLASS,
                 "getInstallSourceInfo",
             ) { methodName, frame, hookData ->
@@ -99,7 +99,7 @@ open class InstallerHookTarget33 : InstallerHookTargetBase() {
                 }
             }
 
-            hookBefore(
+            hookAfter(
                 COMPUTER_ENGINE_CLASS,
                 "getInstallerPackageName",
             ) { methodName, frame, hookData ->
