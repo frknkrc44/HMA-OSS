@@ -73,7 +73,7 @@ class ContentProviderHook : IFrameworkHook {
                         return@hookBefore hookData.doSkipAfter()
                     }
 
-                    hookData.sharedData[SHARED_DATA_CALLER] = caller
+                    hookData.sharedData!![SHARED_DATA_CALLER] = caller
                     hookData.sharedData[SHARED_DATA_DATABASE] = database
                     hookData.sharedData[SHARED_DATA_ORIG_PROJ] = if (isNoKeysSpecified) null else projection
 
@@ -93,7 +93,7 @@ class ContentProviderHook : IFrameworkHook {
                 hookAfter = hookAfter@{ _, _, hookData ->
                     val result = hookData.result as? Cursor ?: return@hookAfter
 
-                    val caller = hookData.sharedData[SHARED_DATA_CALLER] as String
+                    val caller = hookData.sharedData!![SHARED_DATA_CALLER] as String
                     val database = hookData.sharedData[SHARED_DATA_DATABASE] as String
                     val origProj = hookData.sharedData[SHARED_DATA_ORIG_PROJ] as? Array<String>
                         ?: Array(result.columnCount) { result.getColumnName(it) }
@@ -169,13 +169,13 @@ class ContentProviderHook : IFrameworkHook {
                         return@hookBefore hookData.doSkipAfter()
                     }
 
-                    hookData.sharedData[SHARED_DATA_CALLER] = caller
+                    hookData.sharedData!![SHARED_DATA_CALLER] = caller
                     hookData.sharedData[SHARED_DATA_METHOD] = method
                     hookData.sharedData[SHARED_DATA_DATABASE] = database
                     hookData.sharedData[KEY_NAME] = name
                 },
                 hookAfter = hookAfter@{ _, _, hookData ->
-                    val caller = hookData.sharedData[SHARED_DATA_CALLER] as String
+                    val caller = hookData.sharedData!![SHARED_DATA_CALLER] as String
                     val method = hookData.sharedData[SHARED_DATA_METHOD] as String
                     val database = hookData.sharedData[SHARED_DATA_DATABASE] as String
                     val name = hookData.sharedData[KEY_NAME] as? String

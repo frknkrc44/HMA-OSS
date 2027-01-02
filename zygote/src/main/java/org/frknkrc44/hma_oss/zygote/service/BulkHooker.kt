@@ -55,10 +55,10 @@ class BulkHooker {
 
     private fun preAddHook(clazz: String, methodName: String, argumentCount: Int, impl: HookTransformer): HookElement? {
         val config = service?.getConfig()
-        val inDisabledHooks = config?.disabledHooks?.any {
-            clazz == it.className &&
-                    methodName == it.methodName &&
-                    argumentCount == it.argumentCount
+        val inDisabledHooks = config?.disabledHooks?.any { [val className, val method, val arguments] ->
+            clazz == className &&
+                    methodName == method &&
+                    argumentCount == arguments
         }
 
         if (inDisabledHooks == true) {
@@ -209,7 +209,7 @@ class BulkHooker {
         hookBefore: HookCallback,
         hookAfter: HookCallback,
     ) = addHook(clazz, methodName, argumentCount) { original, frame ->
-        val value = HookData()
+        val value = HookData(sharedData = mutableMapOf())
 
         try {
             hookBefore.onHook(methodName, frame, value)
