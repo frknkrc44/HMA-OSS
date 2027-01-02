@@ -14,6 +14,7 @@ import org.frknkrc44.hma_oss.zygote.util.Logcat.logW
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.findField
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_ENGINE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_MANAGER_SERVICE_CLASS
 import java.lang.invoke.MethodHandle
 import java.util.concurrent.ConcurrentHashMap
 
@@ -80,6 +81,10 @@ object PackageSettingsUtils {
         SystemServerHook.classLoader.loadClass(COMPUTER_ENGINE_CLASS)
     }
 
+    private val pmsClazz by lazy {
+        SystemServerHook.classLoader.loadClass(PACKAGE_MANAGER_SERVICE_CLASS)
+    }
+
     private val settingsClazz by lazy {
         SystemServerHook.classLoader.loadClass("com.android.server.pm.Settings")
     }
@@ -108,7 +113,7 @@ object PackageSettingsUtils {
             }
         } else {
             service?.pms?.let {
-                it.javaClass.getDeclaredField("mSettings").apply {
+                pmsClazz.getDeclaredField("mSettings").apply {
                     isAccessible = true
                 }.get(it)
             }
