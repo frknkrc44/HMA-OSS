@@ -137,6 +137,23 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
             }
 
             hookBefore(
+                COMPUTER_ENGINE_CLASS,
+                "getNameForUid",
+            ) { methodName, frame, hookData ->
+                applyPackageHiding(
+                    methodName,
+                    hookData,
+                    { Binder.getCallingUid() },
+                    {
+                        getPackagesForUidLocal(
+                            frame.getArgument(1) as Int).firstOrNull()
+                    },
+                    ::getPackagesForUidLocal,
+                    null,
+                )
+            }
+
+            hookBefore(
                 APPS_FILTER_IMPL_CLASS,
                 "shouldFilterApplication",
             ) { methodName, frame, hookData ->

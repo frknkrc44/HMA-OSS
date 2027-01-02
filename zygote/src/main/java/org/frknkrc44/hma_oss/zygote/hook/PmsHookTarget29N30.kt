@@ -3,6 +3,7 @@ package org.frknkrc44.hma_oss.zygote.hook
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.IntentFilter
+import android.os.Binder
 import icu.nullptr.hidemyapplist.common.Utils.getCallingUser
 import org.frknkrc44.hma_oss.zygote.service.SystemServerHook
 import org.frknkrc44.hma_oss.zygote.util.CrossUserUtils.enforceCrossUserPermissionNoThrow
@@ -76,6 +77,23 @@ abstract class PmsHookTarget29N30 : PmsHookTargetBase() {
                     hookData,
                     { frame.getArgument(3) as? Int },
                     { frame.getArgument(1) as? String },
+                    ::getPackagesForUidLocal,
+                    null,
+                )
+            }
+
+            hookBefore(
+                PACKAGE_MANAGER_SERVICE_CLASS,
+                "getNameForUid",
+            ) { methodName, frame, hookData ->
+                applyPackageHiding(
+                    methodName,
+                    hookData,
+                    { Binder.getCallingUid() },
+                    {
+                        getPackagesForUidLocal(
+                            frame.getArgument(1) as Int).firstOrNull()
+                    },
                     ::getPackagesForUidLocal,
                     null,
                 )

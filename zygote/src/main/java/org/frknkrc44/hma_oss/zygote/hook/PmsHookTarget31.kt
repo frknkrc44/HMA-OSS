@@ -11,6 +11,7 @@ import org.frknkrc44.hma_oss.zygote.util.ZLUtils.thisObject
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.APPS_FILTER_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ENFORCE_CROSS_USER_MSG_GAI
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.ENFORCE_CROSS_USER_MSG_GPI
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PACKAGE_MANAGER_SERVICE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PMS_COMPUTER_TRACKER_CLASS
 
 @RequiresApi(Build.VERSION_CODES.S)
@@ -118,6 +119,23 @@ class PmsHookTarget31 : PmsHookTargetBase() {
                     { frame.getArgument(1) as? String },
                     ::getPackagesForUidLocal,
                     -1,
+                )
+            }
+
+            hookBefore(
+                PACKAGE_MANAGER_SERVICE_CLASS,
+                "getNameForUid",
+            ) { methodName, frame, hookData ->
+                applyPackageHiding(
+                    methodName,
+                    hookData,
+                    { Binder.getCallingUid() },
+                    {
+                        getPackagesForUidLocal(
+                            frame.getArgument(1) as Int).firstOrNull()
+                    },
+                    ::getPackagesForUidLocal,
+                    null,
                 )
             }
 
