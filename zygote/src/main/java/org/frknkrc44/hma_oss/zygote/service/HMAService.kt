@@ -383,29 +383,40 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
     }
 
-    fun increasePMFilterCount(callingUid: Int?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        callingUid, amount, FilterHolder.FilterType.PACKAGE_MANAGER, ::writeFilterCount
+    fun increasePMFilterCount(callingUid: Int?, amount: Int = 1) {
+        val writeCount = dataHolder.increaseFilterCount(
+            callingUid, amount, FilterHolder.FilterType.PACKAGE_MANAGER)
+        if (writeCount) writeFilterCount()
+    }
+
+    fun increasePMFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.PACKAGE_MANAGER
     )
 
-    fun increasePMFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.PACKAGE_MANAGER, ::writeFilterCount
+    fun increaseALFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.ACTIVITY_LAUNCH
     )
 
-    fun increaseALFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.ACTIVITY_LAUNCH, ::writeFilterCount
+    fun increaseInstallerFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.INSTALLER
     )
 
-    fun increaseInstallerFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.INSTALLER, ::writeFilterCount
+    fun increaseSettingsFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.SETTINGS
     )
 
-    fun increaseSettingsFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.SETTINGS, ::writeFilterCount
+    fun increaseOthersFilterCount(caller: String?, amount: Int = 1) = increaseFilterCountInternal(
+        caller, amount, FilterHolder.FilterType.OTHERS
     )
 
-    fun increaseOthersFilterCount(caller: String?, amount: Int = 1) = dataHolder.increaseFilterCount(
-        caller, amount, FilterHolder.FilterType.OTHERS, ::writeFilterCount
-    )
+    private fun increaseFilterCountInternal(
+        caller: String?,
+        amount: Int = 1,
+        filterType: FilterHolder.FilterType,
+    ) {
+        val writeCount = dataHolder.increaseFilterCount(caller, amount, filterType)
+        if (writeCount) writeFilterCount()
+    }
 
     fun getConfig() = config.get()!!
 
@@ -635,7 +646,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             writeConfigInt(json)
         }
 
-        writeFilterCount(true)
+        writeFilterCount()
 
         writtenByManager = false
     }
@@ -674,11 +685,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
         }
     }
 
-    private fun writeFilterCount(force: Boolean = false) {
-        if (!force && dataHolder.totalFilterCount % 100 != 0) {
-            return
-        }
-
+    private fun writeFilterCount() {
         if (!ensureManagerWorkModeOK()) return
 
         synchronized(configLock) {
@@ -870,8 +877,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
 
     override fun clearFilterStats() {
         dataHolder.clearFilterCounts()
-
-        writeFilterCount(true)
+        writeFilterCount()
     }
 
     override fun getServiceVersionName() = BuildConfig.APP_VERSION_NAME

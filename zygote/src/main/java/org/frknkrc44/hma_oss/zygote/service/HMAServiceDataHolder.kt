@@ -70,24 +70,22 @@ class HMAServiceDataHolder {
         uid: Int?,
         amount: Int = 1,
         filterType: FilterHolder.FilterType,
-        writeFilterCount: () -> Unit,
-    ) {
-        if (uid == null || amount < 1) return
+    ): Boolean {
+        if (uid == null || amount < 1) return false
 
-        val caller = findCallerByUid(uid) ?: return
+        val caller = findCallerByUid(uid) ?: return false
 
-        return increaseFilterCount(caller, amount, filterType, writeFilterCount)
+        return increaseFilterCount(caller, amount, filterType)
     }
 
     fun increaseFilterCount(
         caller: String?,
         amount: Int = 1,
         filterType: FilterHolder.FilterType,
-        writeFilterCount: () -> Unit,
-    ) {
-        if (caller == null || amount < 1) return
+    ): Boolean {
+        if (caller == null || amount < 1) return false
 
-        synchronized(filterCountLock) {
+        return synchronized(filterCountLock) {
             if (!filterHolder.filterCounts.containsKey(caller)) {
                 filterHolder.filterCounts[caller] = FilterHolder.FilterCount()
             }
@@ -102,9 +100,9 @@ class HMAServiceDataHolder {
             }
 
             totalFilterCount += amount
-        }
 
-        writeFilterCount()
+            totalFilterCount % 100 == 0
+        }
     }
 
     @Volatile
