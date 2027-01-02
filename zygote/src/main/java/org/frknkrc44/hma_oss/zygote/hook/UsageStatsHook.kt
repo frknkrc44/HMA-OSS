@@ -281,7 +281,7 @@ class UsageStatsHook : IFrameworkHook {
                     logD(TAG) { "@$methodName: insecure query from $caller" }
                     service.increasePMFilterCount(caller)
 
-                    hookData.result = newStorageStats(stats)
+                    hookData.result = newStorageStats(stats, secondArg as? Int)
                 }
             }
 
@@ -504,9 +504,10 @@ class UsageStatsHook : IFrameworkHook {
     private fun UsageEvents.Event.getTaskRootClass() =
         getObjectField(this, "mTaskRootClass") as? String
 
-    private fun newStorageStats(old: StorageStats) =
+    private fun newStorageStats(old: StorageStats, uid: Int? = null) =
         StorageStats::class.java.getDeclaredConstructor().newInstance().apply {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                uid?.let { setObjectField(this, "uid", it) }
                 setObjectField(this, "userHandle",
                     getObjectField(old, "userHandle"))
             }
